@@ -1,9 +1,9 @@
 # ==============================================================================
 # @module  build-faire-cover.yml
 # @about   Ручная сборка обложки Hackaday из оригинальных фотографий.
-# @purpose Создаёт PNG 1400x500 px с центральной полосой фото 320 px и фоновым продолжением.
+# @purpose Создаёт PNG 1950x700 px с центральной полосой фото пропорционального масштаба и фоновым продолжением.
 # @author  TechLab
-# @version 4.1.0
+# @version 4.2.0
 # ==============================================================================
 
 name: Build Hackaday Cover
@@ -44,14 +44,16 @@ jobs:
           from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
           ROOT = Path.cwd()
-          OUTPUT = ROOT / "_issues/hakaday/hackaday-cover-1400x500.png"
-          SIZE = (1400, 500)
-          PHOTO_HEIGHT = 320
+          OUTPUT = ROOT / "_issues/hakaday/hackaday-cover-1950x700.png"
+          SIZE = (1950, 700)
+          SCALE_X = SIZE[0] / 1400
+          SCALE_Y = SIZE[1] / 500
+          PHOTO_HEIGHT = round(320 * SCALE_Y)
           PHOTO_TOP = (SIZE[1] - PHOTO_HEIGHT) // 2
           PHOTO_BOTTOM = PHOTO_TOP + PHOTO_HEIGHT
           DIVIDER = (248, 248, 246)
-          DIVIDER_WIDTH = 6
-          BACKGROUND_BLUR = 26
+          DIVIDER_WIDTH = round(6 * SCALE_X)
+          BACKGROUND_BLUR = round(26 * SCALE_Y)
           BACKGROUND_BRIGHTNESS = 0.72
 
           PANELS = [
@@ -64,8 +66,8 @@ jobs:
           ]
 
           # Наклонные границы повторяют расположение кадров в предыдущем коллаже.
-          TOP = [0, 340, 620, 900, 1180, 1400]
-          BOTTOM = [0, 260, 540, 820, 1100, 1400]
+          TOP = [round(x * SCALE_X) for x in [0, 340, 620, 900, 1180, 1400]]
+          BOTTOM = [round(x * SCALE_X) for x in [0, 260, 540, 820, 1100, 1400]]
 
           def boundary_at(top_x, bottom_x, y):
               return top_x + (bottom_x - top_x) * y / SIZE[1]
@@ -153,9 +155,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _issues/hakaday/hackaday-cover-1400x500.png
+          git add _issues/hakaday/hackaday-cover-1950x700.png
           if ! git diff --cached --quiet; then
-            git commit -m "Build Hackaday cover 1400x500"
+            git commit -m "Build Hackaday cover 1950x700"
             git push
           else
             echo "Обложка не изменилась"
@@ -165,6 +167,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hackaday-cover-1400x500
-          path: _issues/hakaday/hackaday-cover-1400x300.png
+          path: _issues/hakaday/hackaday-cover-1950x700.png
           if-no-files-found: error
           retention-days: 7

@@ -3,7 +3,7 @@
 # @about   Модуль автоматической сборки обложки Hackaday.
 # @purpose Собирает обложку 1950x700 px из фотографий img-cover, применяет общий фон и сохраняет результаты в репозитории.
 # @author  TechLab
-# @version 4.2.0
+# @version 4.3.0
 # ==============================================================================
 
 name: Build Hackaday Cover
@@ -44,7 +44,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+          from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 
           ROOT = Path.cwd()
           OUTPUT = ROOT / "_actions/hackaday-cover/img-cover/hackaday-cover-1950x700.png"
@@ -58,6 +58,43 @@ jobs:
           DIVIDER_WIDTH = round(6 * SCALE_X)
           BACKGROUND_BLUR = round(26 * SCALE_Y)
           BACKGROUND_BRIGHTNESS = 0.72
+
+          def enhance_photo(image):
+              """Мягкая коррекция шума, баланса белого, контраста и резкости."""
+              # Слабое подавление цветового шума с сохранением исходной фактуры.
+              softened = image.filter(ImageFilter.MedianFilter(size=3))
+              image = Image.blend(image, softened, 0.12)
+
+              # Осторожная коррекция баланса белого: ограничиваем сдвиг каналов.
+              means = ImageStat.Stat(image).mean
+              target = sum(means) / 3
+              for channel, mean in enumerate(means):
+                  gain = 1.0 if mean <= 0 else target / mean
+                  gain = max(0.97, min(1.03, 1.0 + (gain - 1.0) * 0.35))
+                  if channel == 0:
+                      red_gain = gain
+                  elif channel == 1:
+                      green_gain = gain
+                  else:
+                      blue_gain = gain
+              red, green, blue = image.split()
+              red = red.point(lambda value: min(255, round(value * red_gain)))
+              green = green.point(lambda value: min(255, round(value * green_gain)))
+              blue = blue.point(lambda value: min(255, round(value * blue_gain)))
+              image = Image.merge("RGB", (red, green, blue))
+
+              # Небольшое выравнивание яркости без агрессивного осветления.
+              brightness = ImageStat.Stat(image.convert("L")).mean[0]
+              exposure = 1.0 if brightness <= 1 else max(0.97, min(1.04, 128 / brightness))
+              image = ImageEnhance.Brightness(image).enhance(exposure)
+
+              # Локально воспринимаемая фактура и цвет — без перерисовки объектов.
+              image = ImageEnhance.Color(image).enhance(1.04)
+              image = ImageEnhance.Contrast(image).enhance(1.06)
+              image = image.filter(
+                  ImageFilter.UnsharpMask(radius=1.0, percent=55, threshold=3)
+              )
+              return image
 
           PANELS = [
               # Смещение кадра 1 влево примерно на 10% за счёт сдвига окна кадрирования вправо.
@@ -85,6 +122,8 @@ jobs:
 
               with Image.open(source_path) as opened:
                   source = ImageOps.exif_transpose(opened).convert("RGB")
+
+              source = enhance_photo(source)
 
               left_top, right_top = TOP[index], TOP[index + 1]
               left_bottom, right_bottom = BOTTOM[index], BOTTOM[index + 1]

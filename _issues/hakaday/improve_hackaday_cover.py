@@ -21,15 +21,13 @@
 """
 
 from pathlib import Path
-from urllib.request import Request, urlopen
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "hackaday-cover-1950x700.png"
-OUTPUT = ROOT / "hackaday-cover-1950x700-workshop-bg.png"
-WORKSHOP_SOURCE = ROOT / "workshop-background-pexels-32588549.jpg"
-WORKSHOP_URL = "https://images.pexels.com/photos/32588549/pexels-photo-32588549.jpeg?cs=srgb&dl=pexels-bulat843-1243575272-32588549.jpg&fm=jpg"
+OUTPUT = ROOT / "hackaday-cover-1950x700-bkg-test.png"
+WORKSHOP_SOURCE = ROOT / "bkg.jpg"
 
 WIDTH, HEIGHT = 1950, 700
 PHOTO_TOP = 126
@@ -113,34 +111,15 @@ def main() -> None:
         )
 
     if not WORKSHOP_SOURCE.is_file():
-        request = Request(
-            WORKSHOP_URL,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        with urlopen(request, timeout=60) as response:
-            WORKSHOP_SOURCE.write_bytes(response.read())
+        raise FileNotFoundError(f"Не найден общий фон: {WORKSHOP_SOURCE}")
 
     with Image.open(WORKSHOP_SOURCE) as opened:
-        workshop = opened.convert("RGB")
+        workshop = ImageOps.exif_transpose(opened).convert("RGB")
 
     result = original.copy()
 
-    # 1. Улучшение цвета, контраста и резкости только центральной полосы.
-    photo = result.crop((0, PHOTO_TOP, WIDTH, PHOTO_BOTTOM))
-    photo = ImageEnhance.Color(photo).enhance(COLOR_FACTOR)
-    photo = ImageEnhance.Contrast(photo).enhance(CONTRAST_FACTOR)
-    photo = ImageEnhance.Sharpness(photo).enhance(SHARPNESS_FACTOR)
-    photo = photo.filter(
-        ImageFilter.UnsharpMask(
-            radius=UNSHARP_RADIUS,
-            percent=UNSHARP_PERCENT,
-            threshold=UNSHARP_THRESHOLD,
-        )
-    )
-    result.paste(photo, (0, PHOTO_TOP))
-
-    # 2. Реальная фотография электронной мастерской используется только
-    #    для верхней и нижней фоновых областей. Центральные пять кадров не меняются.
+    # Общий фон из bkg.jpg используется только сверху и снизу.
+    # Центральная полоса с пятью фотографиями остаётся пиксельно неизменной.
     workshop_fill = ImageOps.fit(
         workshop,
         (WIDTH, HEIGHT),
@@ -189,7 +168,7 @@ def main() -> None:
     bottom_layer.paste(bottom_background, (0, PHOTO_BOTTOM))
     result.paste(bottom_layer, (0, 0), bottom_mask)
 
-    # 3. Восстановление белых диагональных разделителей поверх фона.
+    # Восстановление белых диагональных разделителей поверх нового фона.
     draw = ImageDraw.Draw(result)
     for index in range(1, 5):
         draw.line(

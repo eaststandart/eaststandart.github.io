@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-@version 1.3.0
+@version 1.3.1
 @purpose Аккуратно улучшает существующий коллаж Hackaday без перерисовки предметов.
 
 Запуск из папки _issues/hakaday:
@@ -120,10 +120,10 @@ def main() -> None:
 
     # Общий фон из bkg2.jpg используется только сверху и снизу.
     # Центральная полоса с пятью фотографиями остаётся пиксельно неизменной.
-    # Используем только верхнюю половину bkg.jpg и сохраняем больше деталей.
-    upper_half = workshop.crop((0, 0, workshop.width, max(1, workshop.height // 2)))
+    # Используем нижнюю половину bkg2.jpg с разноцветными стеллажами.
+    lower_half = workshop.crop((0, workshop.height // 2, workshop.width, workshop.height))
     workshop_fill = ImageOps.fit(
-        upper_half,
+        lower_half,
         (WIDTH, HEIGHT),
         method=Image.Resampling.LANCZOS,
         centering=(0.5, 0.5),

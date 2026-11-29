@@ -15,6 +15,7 @@ on:
       - ".github/workflows/hackaday-cover.yml"
       - "_actions/hackaday-cover/hackaday-cover.py"
       - "_actions/hackaday-cover/img-cover/bkg2.jpg"
+      - "_actions/hackaday-cover/img-cover/*.webp"
   workflow_dispatch:
 
 permissions:

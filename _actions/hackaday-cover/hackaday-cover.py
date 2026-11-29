@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-@version 1.3.2
+@version 1.4.0
 @purpose Собирает финальную обложку Hackaday: заменяет фоновые области готового коллажа изображением мастерской.
 
-Запуск из папки _actions/hackaday-cover/img-cover:
-    python hackaday-cover.py
+Запуск из корня репозитория:
+    python _actions/hackaday-cover/hackaday-cover.py
 
 Требуется:
     python -m pip install pillow
@@ -13,11 +13,10 @@
     hackaday-cover-1950x700.png
 
 Выход:
-    hackaday-cover-1950x700-improved.png
+    img-cover/hackaday-cover-1950x700-bkg2-test.png
 
-Скрипт умеренно улучшает цвет и резкость центральной полосы, а верхнюю и
-нижнюю области заполняет размытым фрагментом фотографии электронной мастерской.
-Исходный файл и пять центральных кадров не изменяются.
+Центральная полоса с фотографиями остаётся неизменной; верхняя и нижняя
+области заполняются размытым фоном из bkg2.jpg.
 """
 
 from pathlib import Path
@@ -99,7 +98,7 @@ def main() -> None:
     if not SOURCE.is_file():
         raise FileNotFoundError(
             f"Не найден исходный файл: {SOURCE}\n"
-            "Положите hackaday-cover-1950x700.png рядом со скриптом."
+            "Проверьте наличие исходного PNG в папке img-cover."
         )
 
     with Image.open(SOURCE) as opened:
@@ -186,7 +185,7 @@ def main() -> None:
 
     result.save(OUTPUT, "PNG", optimize=True)
     print(
-        f"[improve_hackaday_cover] Готово: {OUTPUT.name} "
+        f"[hackaday-cover] Готово: {OUTPUT.name} "
         f"({WIDTH}x{HEIGHT})"
     )
 

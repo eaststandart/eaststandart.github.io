@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-@version 1.0.0
+@version 1.1.0
 @purpose Аккуратно улучшает существующий коллаж Hackaday без перерисовки предметов.
 
 Запуск из папки _issues/hakaday:
@@ -15,18 +15,21 @@
 Выход:
     hackaday-cover-1950x700-improved.png
 
-Скрипт не генерирует новую мастерскую. Он умеренно улучшает цвет и резкость
-центральной полосы, а верхнюю и нижнюю области заполняет мягким продолжением
-краёв соответствующих фотографий. Исходный файл не изменяется.
+Скрипт умеренно улучшает цвет и резкость центральной полосы, а верхнюю и
+нижнюю области заполняет размытым фрагментом фотографии электронной мастерской.
+Исходный файл и пять центральных кадров не изменяются.
 """
 
 from pathlib import Path
+from urllib.request import Request, urlopen
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "hackaday-cover-1950x700.png"
-OUTPUT = ROOT / "hackaday-cover-1950x700-improved.png"
+OUTPUT = ROOT / "hackaday-cover-1950x700-workshop-bg.png"
+WORKSHOP_SOURCE = ROOT / "workshop-background-pexels-32588549.jpg"
+WORKSHOP_URL = "https://images.pexels.com/photos/32588549/pexels-photo-32588549.jpeg?cs=srgb&dl=pexels-bulat843-1243575272-32588549.jpg&fm=jpg"
 
 WIDTH, HEIGHT = 1950, 700
 PHOTO_TOP = 126
@@ -109,6 +112,17 @@ def main() -> None:
             f"{original.width}x{original.height}"
         )
 
+    if not WORKSHOP_SOURCE.is_file():
+        request = Request(
+            WORKSHOP_URL,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        with urlopen(request, timeout=60) as response:
+            WORKSHOP_SOURCE.write_bytes(response.read())
+
+    with Image.open(WORKSHOP_SOURCE) as opened:
+        workshop = opened.convert("RGB")
+
     result = original.copy()
 
     # 1. Улучшение цвета, контраста и резкости только центральной полосы.
@@ -125,63 +139,55 @@ def main() -> None:
     )
     result.paste(photo, (0, PHOTO_TOP))
 
-    # 2. Мягкое продолжение верхнего и нижнего краёв каждой панели.
+    # 2. Реальная фотография электронной мастерской используется только
+    #    для верхней и нижней фоновых областей. Центральные пять кадров не меняются.
+    workshop_fill = ImageOps.fit(
+        workshop,
+        (WIDTH, HEIGHT),
+        method=Image.Resampling.LANCZOS,
+        centering=(0.5, 0.52),
+    ).filter(ImageFilter.GaussianBlur(16))
+    workshop_fill = ImageEnhance.Brightness(workshop_fill).enhance(0.72)
+    workshop_fill = ImageEnhance.Color(workshop_fill).enhance(0.82)
+
+    top_background = workshop_fill.crop((0, 0, WIDTH, PHOTO_TOP))
+    bottom_background = workshop_fill.crop((0, PHOTO_BOTTOM, WIDTH, HEIGHT))
+
+    top_mask = Image.new("L", (WIDTH, HEIGHT), 0)
+    bottom_mask = Image.new("L", (WIDTH, HEIGHT), 0)
+    top_draw = ImageDraw.Draw(top_mask)
+    bottom_draw = ImageDraw.Draw(bottom_mask)
+
     for index in range(5):
         lt, rt = TOP_X[index], TOP_X[index + 1]
         lb, rb = BOTTOM_X[index], BOTTOM_X[index + 1]
 
-        x0 = min(lt, lb)
-        x1 = max(rt, rb)
-        panel_width = x1 - x0
-
-        top_sample = original.crop(
-            (
-                x0,
-                PHOTO_TOP,
-                x1,
-                PHOTO_TOP + BACKGROUND_SAMPLE_HEIGHT,
-            )
-        )
-        top_background = top_sample.resize(
-            (panel_width, PHOTO_TOP),
-            Image.Resampling.BICUBIC,
-        ).filter(ImageFilter.GaussianBlur(BACKGROUND_BLUR))
-        top_background = ImageEnhance.Brightness(
-            top_background
-        ).enhance(BACKGROUND_BRIGHTNESS)
-
-        top_patch = Image.new("RGB", (panel_width, HEIGHT), (0, 0, 0))
-        top_patch.paste(top_background, (0, 0))
-        result.paste(
-            top_patch,
-            (x0, 0),
-            make_top_mask(panel_width, x0, lt, rt, lb, rb),
+        top_left = lt + (lb - lt) * PHOTO_TOP / HEIGHT
+        top_right = rt + (rb - rt) * PHOTO_TOP / HEIGHT
+        top_draw.polygon(
+            [(lt, 0), (rt, 0), (top_right, PHOTO_TOP), (top_left, PHOTO_TOP)],
+            fill=255,
         )
 
-        bottom_height = HEIGHT - PHOTO_BOTTOM
-        bottom_sample = original.crop(
-            (
-                x0,
-                PHOTO_BOTTOM - BACKGROUND_SAMPLE_HEIGHT,
-                x1,
-                PHOTO_BOTTOM,
-            )
+        bottom_left = lt + (lb - lt) * PHOTO_BOTTOM / HEIGHT
+        bottom_right = rt + (rb - rt) * PHOTO_BOTTOM / HEIGHT
+        bottom_draw.polygon(
+            [
+                (bottom_left, PHOTO_BOTTOM),
+                (bottom_right, PHOTO_BOTTOM),
+                (rb, HEIGHT - 1),
+                (lb, HEIGHT - 1),
+            ],
+            fill=255,
         )
-        bottom_background = bottom_sample.resize(
-            (panel_width, bottom_height),
-            Image.Resampling.BICUBIC,
-        ).filter(ImageFilter.GaussianBlur(BACKGROUND_BLUR))
-        bottom_background = ImageEnhance.Brightness(
-            bottom_background
-        ).enhance(BACKGROUND_BRIGHTNESS)
 
-        bottom_patch = Image.new("RGB", (panel_width, HEIGHT), (0, 0, 0))
-        bottom_patch.paste(bottom_background, (0, PHOTO_BOTTOM))
-        result.paste(
-            bottom_patch,
-            (x0, 0),
-            make_bottom_mask(panel_width, x0, lt, rt, lb, rb),
-        )
+    top_layer = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
+    top_layer.paste(top_background, (0, 0))
+    result.paste(top_layer, (0, 0), top_mask)
+
+    bottom_layer = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
+    bottom_layer.paste(bottom_background, (0, PHOTO_BOTTOM))
+    result.paste(bottom_layer, (0, 0), bottom_mask)
 
     # 3. Восстановление белых диагональных разделителей поверх фона.
     draw = ImageDraw.Draw(result)

@@ -46,7 +46,7 @@ UNSHARP_PERCENT = 55
 UNSHARP_THRESHOLD = 4
 
 BACKGROUND_SAMPLE_HEIGHT = 26
-BACKGROUND_BLUR = 10
+BACKGROUND_BLUR = 3
 BACKGROUND_BRIGHTNESS = 0.84
 DIVIDER_COLOR = (247, 247, 244)
 DIVIDER_WIDTH = 8
@@ -120,12 +120,14 @@ def main() -> None:
 
     # Общий фон из bkg.jpg используется только сверху и снизу.
     # Центральная полоса с пятью фотографиями остаётся пиксельно неизменной.
+    # Используем только верхнюю половину bkg.jpg и сохраняем больше деталей.
+    upper_half = workshop.crop((0, 0, workshop.width, max(1, workshop.height // 2)))
     workshop_fill = ImageOps.fit(
-        workshop,
+        upper_half,
         (WIDTH, HEIGHT),
         method=Image.Resampling.LANCZOS,
-        centering=(0.5, 0.52),
-    ).filter(ImageFilter.GaussianBlur(16))
+        centering=(0.5, 0.5),
+    ).filter(ImageFilter.GaussianBlur(BACKGROUND_BLUR))
     workshop_fill = ImageEnhance.Brightness(workshop_fill).enhance(0.72)
     workshop_fill = ImageEnhance.Color(workshop_fill).enhance(0.82)
 

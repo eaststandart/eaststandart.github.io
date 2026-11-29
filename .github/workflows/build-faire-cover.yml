@@ -1,26 +1,25 @@
 # ==============================================================================
 # @module  build-faire-cover.yml
-# @about   Ручная сборка обложки Hackaday.io из видео и фотографий Faire.
-# @purpose Создаёт JPEG-артефакт 1920x400 px, не публикуя сайт и не меняя исходники.
+# @about   Ручная сборка обложки Hackaday из оригинальных фотографий.
+# @purpose Создаёт PNG 1400x300 px в _issues/hakaday без изменения исходников.
 # @author  TechLab
-# @version 1.0.0
+# @version 4.0.0
 # ==============================================================================
 
-name: Build Faire Profile Cover
+name: Build Hackaday Cover
 
 on:
   push:
     branches: ["main"]
     paths:
       - ".github/workflows/build-faire-cover.yml"
-      - ".github/workflows/scripts/build-faire-cover.py"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: faire-profile-cover
+  group: hackaday-cover
   cancel-in-progress: false
 
 jobs:
@@ -36,21 +35,96 @@ jobs:
           python-version: "3.12"
 
       - name: Install image dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          python -m pip install --disable-pip-version-check Pillow
+        run: python -m pip install --disable-pip-version-check Pillow
 
       - name: Build cover
-        run: python .github/workflows/scripts/build-faire-cover.py
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageOps
+
+          ROOT = Path.cwd()
+          OUTPUT = ROOT / "_issues/hakaday/hackaday-cover-1400x300.png"
+          SIZE = (1400, 300)
+          BACKGROUND = (24, 31, 38)
+          DIVIDER = (248, 248, 246)
+          DIVIDER_WIDTH = 6
+
+          PANELS = [
+              ("_issues/hakaday/sputnik-1-01.webp", (0.50, 0.52)),
+              ("_issues/hakaday/elektronnyj-organ-02.webp", (0.53, 0.52)),
+              ("_issues/hakaday/pano-uslovnye-oboznacheniya-01.webp", (0.50, 0.50)),
+              ("_issues/hakaday/metronom-signalnyj-21.webp", (0.50, 0.50)),
+              ("_issues/hakaday/detektor-pereliva-09.webp", (0.50, 0.50)),
+          ]
+
+          # Наклонные границы повторяют композицию референсного коллажа.
+          TOP = [0, 340, 620, 900, 1180, 1400]
+          BOTTOM = [0, 260, 540, 820, 1100, 1400]
+
+          canvas = Image.new("RGB", SIZE, BACKGROUND)
+          separators = []
+
+          for index, (relative_path, centering) in enumerate(PANELS):
+              source_path = ROOT / relative_path
+              if not source_path.is_file():
+                  raise FileNotFoundError(f"Не найден исходник: {relative_path}")
+
+              with Image.open(source_path) as opened:
+                  source = ImageOps.exif_transpose(opened).convert("RGB")
+
+              left_top, right_top = TOP[index], TOP[index + 1]
+              left_bottom, right_bottom = BOTTOM[index], BOTTOM[index + 1]
+              x0 = min(left_top, left_bottom)
+              x1 = max(right_top, right_bottom)
+              panel_width = x1 - x0
+
+              tile = ImageOps.fit(
+                  source,
+                  (panel_width, SIZE[1]),
+                  method=Image.Resampling.LANCZOS,
+                  centering=centering,
+              )
+
+              mask = Image.new("L", (panel_width, SIZE[1]), 0)
+              draw = ImageDraw.Draw(mask)
+              draw.polygon(
+                  [
+                      (left_top - x0, 0),
+                      (right_top - x0, 0),
+                      (right_bottom - x0, SIZE[1] - 1),
+                      (left_bottom - x0, SIZE[1] - 1),
+                  ],
+                  fill=255,
+              )
+              canvas.paste(tile, (x0, 0), mask)
+
+              if index < len(PANELS) - 1:
+                  separators.append(
+                      ((right_top, 0), (right_bottom, SIZE[1] - 1))
+                  )
+
+          draw = ImageDraw.Draw(canvas)
+          for start, end in separators:
+              draw.line((start, end), fill=DIVIDER, width=DIVIDER_WIDTH)
+
+          OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+          canvas.save(OUTPUT, "PNG", optimize=True)
+
+          with Image.open(OUTPUT) as result:
+              if result.size != SIZE:
+                  raise RuntimeError(f"Неверный размер: {result.size}")
+
+          print(f"[build-faire-cover] Готово: {OUTPUT} ({SIZE[0]}x{SIZE[1]})")
+          PY
 
       - name: Save cover to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add faire/hackaday-cover-1920x400.jpg
+          git add _issues/hakaday/hackaday-cover-1400x300.png
           if ! git diff --cached --quiet; then
-            git commit -m "Build Hackaday Faire profile cover"
+            git commit -m "Build Hackaday cover 1400x300"
             git push
           else
             echo "Обложка не изменилась"
@@ -59,7 +133,7 @@ jobs:
       - name: Upload cover artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hackaday-faire-cover
-          path: faire/hackaday-cover-1920x400.jpg
+          name: hackaday-cover-1400x300
+          path: _issues/hakaday/hackaday-cover-1400x300.png
           if-no-files-found: error
           retention-days: 7

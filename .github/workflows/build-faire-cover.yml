@@ -13,6 +13,7 @@ on:
     branches: ["main"]
     paths:
       - ".github/workflows/build-faire-cover.yml"
+      - "_issues/hakaday/improve_hackaday_cover.py"
   workflow_dispatch:
 
 permissions:
@@ -151,11 +152,16 @@ jobs:
           )
           PY
 
+      - name: Improve cover without redrawing objects
+        run: |
+          python _issues/hakaday/improve_hackaday_cover.py
+
       - name: Save cover to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add _issues/hakaday/hackaday-cover-1950x700.png
+          git add _issues/hakaday/hackaday-cover-1950x700-improved.png
           if ! git diff --cached --quiet; then
             git commit -m "Build Hackaday cover 1950x700"
             git push
@@ -167,6 +173,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hackaday-cover-1400x500
-          path: _issues/hakaday/hackaday-cover-1950x700.png
+          path: |
+            _issues/hakaday/hackaday-cover-1950x700.png
+            _issues/hakaday/hackaday-cover-1950x700-improved.png
           if-no-files-found: error
           retention-days: 7

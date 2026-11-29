@@ -1,9 +1,9 @@
 # ==============================================================================
 # @module  build-faire-cover.yml
 # @about   Ручная сборка обложки Hackaday из оригинальных фотографий.
-# @purpose Создаёт PNG 1400x300 px в _issues/hakaday без изменения исходников.
+# @purpose Создаёт PNG 1400x500 px с центральной полосой фото 320 px и фоновым продолжением.
 # @author  TechLab
-# @version 4.0.0
+# @version 4.1.0
 # ==============================================================================
 
 name: Build Hackaday Cover
@@ -41,28 +41,36 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          from PIL import Image, ImageDraw, ImageOps
+          from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
           ROOT = Path.cwd()
-          OUTPUT = ROOT / "_issues/hakaday/hackaday-cover-1400x300.png"
-          SIZE = (1400, 300)
-          BACKGROUND = (24, 31, 38)
+          OUTPUT = ROOT / "_issues/hakaday/hackaday-cover-1400x500.png"
+          SIZE = (1400, 500)
+          PHOTO_HEIGHT = 320
+          PHOTO_TOP = (SIZE[1] - PHOTO_HEIGHT) // 2
+          PHOTO_BOTTOM = PHOTO_TOP + PHOTO_HEIGHT
           DIVIDER = (248, 248, 246)
           DIVIDER_WIDTH = 6
+          BACKGROUND_BLUR = 26
+          BACKGROUND_BRIGHTNESS = 0.72
 
           PANELS = [
-              ("_issues/hakaday/sputnik-1-01.webp", (0.50, 0.52)),
+              # Смещение кадра 1 влево примерно на 10% за счёт сдвига окна кадрирования вправо.
+              ("_issues/hakaday/sputnik-1-01.webp", (0.60, 0.52)),
               ("_issues/hakaday/elektronnyj-organ-02.webp", (0.53, 0.52)),
               ("_issues/hakaday/pano-uslovnye-oboznachaniya-01.webp", (0.50, 0.50)),
               ("_issues/hakaday/metronom-signalnyj-21.webp", (0.50, 0.50)),
               ("_issues/hakaday/detektor-pereliva-09.webp", (0.50, 0.50)),
           ]
 
-          # Наклонные границы повторяют композицию референсного коллажа.
+          # Наклонные границы повторяют расположение кадров в предыдущем коллаже.
           TOP = [0, 340, 620, 900, 1180, 1400]
           BOTTOM = [0, 260, 540, 820, 1100, 1400]
 
-          canvas = Image.new("RGB", SIZE, BACKGROUND)
+          def boundary_at(top_x, bottom_x, y):
+              return top_x + (bottom_x - top_x) * y / SIZE[1]
+
+          canvas = Image.new("RGB", SIZE, (30, 34, 36))
           separators = []
 
           for index, (relative_path, centering) in enumerate(PANELS):
@@ -79,16 +87,18 @@ jobs:
               x1 = max(right_top, right_bottom)
               panel_width = x1 - x0
 
-              tile = ImageOps.fit(
+              # Размытое продолжение каждой исходной фотографии заполняет верх и низ холста.
+              background = ImageOps.fit(
                   source,
                   (panel_width, SIZE[1]),
                   method=Image.Resampling.LANCZOS,
                   centering=centering,
-              )
+              ).filter(ImageFilter.GaussianBlur(BACKGROUND_BLUR))
+              background = ImageEnhance.Brightness(background).enhance(BACKGROUND_BRIGHTNESS)
 
-              mask = Image.new("L", (panel_width, SIZE[1]), 0)
-              draw = ImageDraw.Draw(mask)
-              draw.polygon(
+              full_mask = Image.new("L", (panel_width, SIZE[1]), 0)
+              full_draw = ImageDraw.Draw(full_mask)
+              full_draw.polygon(
                   [
                       (left_top - x0, 0),
                       (right_top - x0, 0),
@@ -97,16 +107,34 @@ jobs:
                   ],
                   fill=255,
               )
-              canvas.paste(tile, (x0, 0), mask)
+              canvas.paste(background, (x0, 0), full_mask)
+
+              # Чёткая исходная фотография занимает центральную полосу высотой ровно 320 px.
+              photo = ImageOps.fit(
+                  source,
+                  (panel_width, PHOTO_HEIGHT),
+                  method=Image.Resampling.LANCZOS,
+                  centering=centering,
+              )
+              band_mask = Image.new("L", (panel_width, PHOTO_HEIGHT), 0)
+              band_draw = ImageDraw.Draw(band_mask)
+              band_draw.polygon(
+                  [
+                      (boundary_at(left_top, left_bottom, PHOTO_TOP) - x0, 0),
+                      (boundary_at(right_top, right_bottom, PHOTO_TOP) - x0, 0),
+                      (boundary_at(right_top, right_bottom, PHOTO_BOTTOM) - x0, PHOTO_HEIGHT - 1),
+                      (boundary_at(left_top, left_bottom, PHOTO_BOTTOM) - x0, PHOTO_HEIGHT - 1),
+                  ],
+                  fill=255,
+              )
+              canvas.paste(photo, (x0, PHOTO_TOP), band_mask)
 
               if index < len(PANELS) - 1:
-                  separators.append(
-                      ((right_top, 0), (right_bottom, SIZE[1] - 1))
-                  )
+                  separators.append(((right_top, 0), (right_bottom, SIZE[1] - 1)))
 
           draw = ImageDraw.Draw(canvas)
-          for start, end in separators:
-              draw.line((start, end), fill=DIVIDER, width=DIVIDER_WIDTH)
+          for start, finish in separators:
+              draw.line((start, finish), fill=DIVIDER, width=DIVIDER_WIDTH)
 
           OUTPUT.parent.mkdir(parents=True, exist_ok=True)
           canvas.save(OUTPUT, "PNG", optimize=True)
@@ -115,16 +143,19 @@ jobs:
               if result.size != SIZE:
                   raise RuntimeError(f"Неверный размер: {result.size}")
 
-          print(f"[build-faire-cover] Готово: {OUTPUT} ({SIZE[0]}x{SIZE[1]})")
+          print(
+              f"[build-faire-cover] Готово: {OUTPUT} ({SIZE[0]}x{SIZE[1]}), "
+              f"полоса фото {PHOTO_HEIGHT}px, фон сверху/снизу, кадр 1 смещён влево"
+          )
           PY
 
       - name: Save cover to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _issues/hakaday/hackaday-cover-1400x300.png
+          git add _issues/hakaday/hackaday-cover-1400x500.png
           if ! git diff --cached --quiet; then
-            git commit -m "Build Hackaday cover 1400x300"
+            git commit -m "Build Hackaday cover 1400x500"
             git push
           else
             echo "Обложка не изменилась"
@@ -133,7 +164,7 @@ jobs:
       - name: Upload cover artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hackaday-cover-1400x300
+          name: hackaday-cover-1400x500
           path: _issues/hakaday/hackaday-cover-1400x300.png
           if-no-files-found: error
           retention-days: 7

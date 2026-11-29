@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-@version 1.1.0
+@version 1.2.0
 @purpose Аккуратно улучшает существующий коллаж Hackaday без перерисовки предметов.
 
 Запуск из папки _issues/hakaday:
@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "hackaday-cover-1950x700.png"
-OUTPUT = ROOT / "hackaday-cover-1950x700-bkg-test.png"
+OUTPUT = ROOT / "hackaday-cover-1950x700-hand-blur-test.png"
 WORKSHOP_SOURCE = ROOT / "bkg.jpg"
 
 WIDTH, HEIGHT = 1950, 700
@@ -183,6 +183,18 @@ def main() -> None:
             fill=DIVIDER_COLOR,
             width=DIVIDER_WIDTH,
         )
+
+    # Локально размываем только руку под прибором в пятом кадре.
+    # Сам прибор и остальная часть фотографии остаются резкими.
+    hand_mask = Image.new("L", (WIDTH, HEIGHT), 0)
+    hand_draw = ImageDraw.Draw(hand_mask)
+    hand_draw.polygon(
+        [(1624, 554), (1950, 554), (1950, 574), (1620, 574)],
+        fill=255,
+    )
+    hand_mask = hand_mask.filter(ImageFilter.GaussianBlur(4))
+    hand_blurred = result.filter(ImageFilter.GaussianBlur(9))
+    result.paste(hand_blurred, (0, 0), hand_mask)
 
     result.save(OUTPUT, "PNG", optimize=True)
     print(

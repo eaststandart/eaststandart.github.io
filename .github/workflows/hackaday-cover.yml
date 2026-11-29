@@ -1,5 +1,5 @@
 # ==============================================================================
-# @module  build-faire-cover.yml
+# @module  hackaday-cover.yml
 # @about   Ручная сборка обложки Hackaday из оригинальных фотографий.
 # @purpose Создаёт PNG 1950x700 px с центральной полосой фото пропорционального масштаба и фоновым продолжением.
 # @author  TechLab
@@ -12,9 +12,9 @@ on:
   push:
     branches: ["main"]
     paths:
-      - ".github/workflows/build-faire-cover.yml"
-      - "_issues/hakaday/improve_hackaday_cover.py"
-      - "_issues/hakaday/bkg2.jpg"
+      - ".github/workflows/hackaday-cover.yml"
+      - "_actions/hackaday-cover/hackaday-cover.py"
+      - "_actions/hackaday-cover/img-cover/bkg2.jpg"
   workflow_dispatch:
 
 permissions:
@@ -46,7 +46,7 @@ jobs:
           from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
           ROOT = Path.cwd()
-          OUTPUT = ROOT / "_issues/hakaday/hackaday-cover-1950x700.png"
+          OUTPUT = ROOT / "_actions/hackaday-cover/img-cover/hackaday-cover-1950x700.png"
           SIZE = (1950, 700)
           SCALE_X = SIZE[0] / 1400
           SCALE_Y = SIZE[1] / 500
@@ -60,11 +60,11 @@ jobs:
 
           PANELS = [
               # Смещение кадра 1 влево примерно на 10% за счёт сдвига окна кадрирования вправо.
-              ("_issues/hakaday/sputnik-1-01.webp", (0.60, 0.52)),
-              ("_issues/hakaday/elektronnyj-organ-02.webp", (0.53, 0.52)),
-              ("_issues/hakaday/pano-uslovnye-oboznachaniya-01.webp", (0.50, 0.50)),
-              ("_issues/hakaday/metronom-signalnyj-21.webp", (0.50, 0.50)),
-              ("_issues/hakaday/detektor-pereliva-09.webp", (0.50, 0.50)),
+              ("_actions/hackaday-cover/img-cover/sputnik-1-01.webp", (0.60, 0.52)),
+              ("_actions/hackaday-cover/img-cover/elektronnyj-organ-02.webp", (0.53, 0.52)),
+              ("_actions/hackaday-cover/img-cover/pano-uslovnye-oboznachaniya-01.webp", (0.50, 0.50)),
+              ("_actions/hackaday-cover/img-cover/metronom-signalnyj-21.webp", (0.50, 0.50)),
+              ("_actions/hackaday-cover/img-cover/detektor-pereliva-09.webp", (0.50, 0.50)),
           ]
 
           # Наклонные границы повторяют расположение кадров в предыдущем коллаже.
@@ -148,21 +148,21 @@ jobs:
                   raise RuntimeError(f"Неверный размер: {result.size}")
 
           print(
-              f"[build-faire-cover] Готово: {OUTPUT} ({SIZE[0]}x{SIZE[1]}), "
+              f"[hackaday-cover] Готово: {OUTPUT} ({SIZE[0]}x{SIZE[1]}), "
               f"полоса фото {PHOTO_HEIGHT}px, фон сверху/снизу, кадр 1 смещён влево"
           )
           PY
 
       - name: Improve cover without redrawing objects
         run: |
-          python _issues/hakaday/improve_hackaday_cover.py
+          python _actions/hackaday-cover/hackaday-cover.py
 
       - name: Save cover to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _issues/hakaday/hackaday-cover-1950x700.png
-          git add _issues/hakaday/hackaday-cover-1950x700-bkg2-test.png
+          git add _actions/hackaday-cover/img-cover/hackaday-cover-1950x700.png
+          git add _actions/hackaday-cover/img-cover/hackaday-cover-1950x700-bkg2-test.png
           if ! git diff --cached --quiet; then
             git commit -m "Build Hackaday cover 1950x700"
             git push
@@ -175,7 +175,7 @@ jobs:
         with:
           name: hackaday-cover-1950x700-bkg2-test
           path: |
-            _issues/hakaday/hackaday-cover-1950x700.png
-            _issues/hakaday/hackaday-cover-1950x700-bkg2-test.png
+            _actions/hackaday-cover/img-cover/hackaday-cover-1950x700.png
+            _actions/hackaday-cover/img-cover/hackaday-cover-1950x700-bkg2-test.png
           if-no-files-found: error
           retention-days: 7

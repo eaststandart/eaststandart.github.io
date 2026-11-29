@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
+@module  hackaday-cover.py
+@about   Модуль обработки фоновых областей обложки Hackaday.
+@purpose Принимает базовый коллаж 1950x700 px, заменяет верхнюю и нижнюю фоновые области изображением мастерской из img-cover/bkg2.jpg, сохраняя центральную полосу фотографий без изменений.
+@author  TechLab
 @version 1.4.0
-@purpose Собирает финальную обложку Hackaday: заменяет фоновые области готового коллажа изображением мастерской.
 
 Запуск из корня репозитория:
     python _actions/hackaday-cover/hackaday-cover.py

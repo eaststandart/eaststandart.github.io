@@ -161,7 +161,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add _issues/hakaday/hackaday-cover-1950x700.png
-          git add _issues/hakaday/hackaday-cover-1950x700-bkg-test.png
+          git add _issues/hakaday/hackaday-cover-1950x700-hand-blur-test.png
           if ! git diff --cached --quiet; then
             git commit -m "Build Hackaday cover 1950x700"
             git push
@@ -172,9 +172,9 @@ jobs:
       - name: Upload cover artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hackaday-cover-1950x700-bkg-test
+          name: hackaday-cover-1950x700-hand-blur-test
           path: |
             _issues/hakaday/hackaday-cover-1950x700.png
-            _issues/hakaday/hackaday-cover-1950x700-bkg-test.png
+            _issues/hakaday/hackaday-cover-1950x700-hand-blur-test.png
           if-no-files-found: error
           retention-days: 7

@@ -53,7 +53,7 @@ jobs:
           PANELS = [
               ("_issues/hakaday/sputnik-1-01.webp", (0.50, 0.52)),
               ("_issues/hakaday/elektronnyj-organ-02.webp", (0.53, 0.52)),
-              ("_issues/hakaday/pano-uslovnye-oboznacheniya-01.webp", (0.50, 0.50)),
+              ("_issues/hakaday/pano-uslovnye-oboznachaniya-01.webp", (0.50, 0.50)),
               ("_issues/hakaday/metronom-signalnyj-21.webp", (0.50, 0.50)),
               ("_issues/hakaday/detektor-pereliva-09.webp", (0.50, 0.50)),
           ]

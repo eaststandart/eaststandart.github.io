@@ -101,15 +101,16 @@ jobs:
           )
           local_result = Image.composite(object_layer, original, mask)
 
-          # Четвёртый вариант: затемняем только среднетональный фон
-          # непосредственно за объектом, не затрагивая яркие окна.
+          # Пятый вариант: сохраняем обработку объекта из четвёртого варианта,
+          # но осветляем среднетональный фон за ним; яркие окна защищены маской.
           halo = Image.new("L", original.size, 0)
           halo_draw = ImageDraw.Draw(halo)
           halo_draw.ellipse((105, 5, 770, 700), fill=150)
           halo = halo.filter(ImageFilter.GaussianBlur(radius=72))
           halo = ImageChops.subtract(halo, mask.point(lambda value: round(value * 0.92)))
 
-          background_layer = ImageEnhance.Brightness(original).enhance(0.76)
+          background_layer = ImageEnhance.Brightness(original).enhance(1.24)
+          background_layer = ImageEnhance.Color(background_layer).enhance(1.12)
           gray = ImageOps.grayscale(original)
           midtone = gray.point(
               lambda value: 255 if value < 155 else (round((205 - value) * 5.1) if value < 205 else 0)
@@ -153,13 +154,13 @@ jobs:
           draw.text((16, 17), "ORIGINAL", fill="black")
           draw.text((thumb_width + 16, 17), "GLOBAL", fill="black")
           draw.text((thumb_width * 2 + 16, 17), "LOCAL OBJECT", fill="black")
-          draw.text((thumb_width * 3 + 16, 17), "LOCAL CONTRAST", fill="black")
+          draw.text((thumb_width * 3 + 16, 17), "BRIGHT BACKGROUND", fill="black")
           sheet.save(comparison_path, "JPEG", quality=94, optimize=True)
 
           print(f"[hackaday-satellite-test] source={source_path}")
           print(f"[hackaday-satellite-test] result={result_path} size={result.size}")
           print(f"[hackaday-satellite-test] local_result={local_path} size={local_result.size}")
-          print(f"[hackaday-satellite-test] contrast_result={contrast_path} size={contrast_result.size}")
+          print(f"[hackaday-satellite-test] bright_background_result={contrast_path} size={contrast_result.size}")
           print(f"[hackaday-satellite-test] comparison={comparison_path}")
           PY
 

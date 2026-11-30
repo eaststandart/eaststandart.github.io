@@ -47,7 +47,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hackaday-cover-enhancement-test
-          path: _actions/hackaday-cover/enhance-test/
+          path: |
+            _actions/hackaday-cover/enhance-test/
             _actions/hackaday-cover/img-cover/hackaday-cover-lively-plus-1950x700.png
           if-no-files-found: error
           retention-days: 7

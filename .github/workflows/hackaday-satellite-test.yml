@@ -1,0 +1,100 @@
+# ==============================================================================
+# @module  hackaday-satellite-test.yml
+# @about   Изолированный тест коррекции первого фото для обложки Hackaday.
+# @purpose Осветляет исходник спутника и подчёркивает медную проволоку без изменения оригинала.
+# @author  TechLab
+# @version 1.0.0
+# ==============================================================================
+
+name: Hackaday Satellite Photo Test
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/hackaday-satellite-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install image dependencies
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Enhance satellite photo
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageEnhance, ImageFilter, ImageOps, ImageDraw
+
+          source_path = Path("_actions/hackaday-cover/img-cover/sputnik-1-01.webp")
+          output_dir = Path("satellite-test")
+          output_dir.mkdir(exist_ok=True)
+          original_path = output_dir / "sputnik-01-original.webp"
+          result_path = output_dir / "sputnik-01-copper-enhanced.webp"
+          comparison_path = output_dir / "sputnik-01-comparison.jpg"
+
+          with Image.open(source_path) as opened:
+              original = ImageOps.exif_transpose(opened).convert("RGB")
+
+          # Поднимаем тени гамма-коррекцией, сохраняя светлые участки.
+          gamma_lut = [round(255 * (value / 255) ** 0.78) for value in range(256)]
+          lifted = original.point(gamma_lut * 3)
+          lifted = ImageOps.autocontrast(lifted, cutoff=(0.5, 0.3))
+          lifted = ImageEnhance.Brightness(lifted).enhance(1.05)
+          lifted = ImageEnhance.Contrast(lifted).enhance(1.20)
+          lifted = ImageEnhance.Color(lifted).enhance(1.28)
+
+          # Лёгкое потепление изображения для более выразительного медного оттенка.
+          red, green, blue = lifted.split()
+          red = red.point(lambda value: min(255, round(value * 1.035)))
+          green = green.point(lambda value: min(255, round(value * 1.005)))
+          blue = blue.point(lambda value: round(value * 0.975))
+          result = Image.merge("RGB", (red, green, blue))
+          result = result.filter(
+              ImageFilter.UnsharpMask(radius=1.35, percent=105, threshold=4)
+          )
+
+          original.save(original_path, "WEBP", quality=96, method=6)
+          result.save(result_path, "WEBP", quality=96, method=6)
+
+          # Сравнение в исходном соотношении сторон.
+          thumb_width = 960
+          thumb_height = round(original.height * thumb_width / original.width)
+          left = original.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
+          right = result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
+          sheet = Image.new("RGB", (thumb_width * 2, thumb_height + 52), "white")
+          sheet.paste(left, (0, 52))
+          sheet.paste(right, (thumb_width, 52))
+          draw = ImageDraw.Draw(sheet)
+          draw.text((16, 17), "ORIGINAL", fill="black")
+          draw.text((thumb_width + 16, 17), "BRIGHTER / COPPER", fill="black")
+          sheet.save(comparison_path, "JPEG", quality=94, optimize=True)
+
+          print(f"[hackaday-satellite-test] source={source_path}")
+          print(f"[hackaday-satellite-test] result={result_path} size={result.size}")
+          print(f"[hackaday-satellite-test] comparison={comparison_path}")
+          PY
+
+      - name: Upload original and processed comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: hackaday-satellite-photo-test
+          path: |
+            satellite-test/sputnik-01-original.webp
+            satellite-test/sputnik-01-copper-enhanced.webp
+            satellite-test/sputnik-01-comparison.jpg
+          if-no-files-found: error
+          retention-days: 7

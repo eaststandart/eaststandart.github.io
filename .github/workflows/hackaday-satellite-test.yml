@@ -3,7 +3,7 @@
 # @about   Изолированный тест коррекции первого фото для обложки Hackaday.
 # @purpose Осветляет исходник спутника и подчёркивает медную проволоку без изменения оригинала.
 # @author  TechLab
-# @version 1.2.0
+# @version 1.3.0
 # ==============================================================================
 
 name: Hackaday Satellite Photo Test
@@ -47,7 +47,7 @@ jobs:
           local_path = output_dir / "sputnik-01-local-copper.webp"
           contrast_path = output_dir / "sputnik-01-local-contrast.webp"
           comparison_path = output_dir / "sputnik-01-comparison.jpg"
-          shelves_path = output_dir / "sputnik-01-brighter-shelves.webp"
+          shelves_path = output_dir / "sputnik-01-brighter-shelves-v9.webp"
 
           with Image.open(source_path) as opened:
               original = ImageOps.exif_transpose(opened).convert("RGB")
@@ -137,21 +137,22 @@ jobs:
           # Шестой вариант: дополнительно поднимаем только тёмные участки
           # стеллажей в зоне фона. Светлые окна и сам объект исключены масками.
           shadow_mask = gray.point(
-              lambda value: 255 if value < 120 else (
-                  round((175 - value) * 4.64) if value < 175 else 0
+              lambda value: 255 if value < 190 else (
+                  round((230 - value) * 6.375) if value < 230 else 0
               )
           )
           shadow_mask = ImageChops.multiply(shadow_mask, halo)
           shadow_mask = shadow_mask.filter(ImageFilter.GaussianBlur(radius=18))
-          # Восьмой вариант: заметно сильнее осветляем тёмные и средние
-          # тона стеллажей; светлые окна исключены порогом маски.
+          # Девятый вариант: существенно поднимаем тёмные и средние тона
+          # стеллажей. Более широкая маска плавно осветляет фон, при этом
+          # спутник защищён отдельной маской, а яркие окна почти не меняются.
           shadow_lut = [
-              min(255, round(255 * (value / 255) ** 0.50))
+              min(255, round(255 * (value / 255) ** 0.36))
               for value in range(256)
           ]
           shadow_layer = contrast_background.point(shadow_lut * 3)
-          shadow_layer = ImageEnhance.Brightness(shadow_layer).enhance(1.16)
-          shadow_layer = ImageEnhance.Color(shadow_layer).enhance(1.18)
+          shadow_layer = ImageEnhance.Brightness(shadow_layer).enhance(1.22)
+          shadow_layer = ImageEnhance.Color(shadow_layer).enhance(1.20)
           shelves_result = Image.composite(
               shadow_layer, contrast_background, shadow_mask
           )
@@ -194,7 +195,7 @@ jobs:
           PY
 
       - name: Install selected satellite image and preserve original
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[install-satellite]')
         run: |
           set -euo pipefail
           image_dir="_actions/hackaday-cover/img-cover"
@@ -227,7 +228,7 @@ jobs:
             satellite-test/sputnik-01-copper-enhanced.webp
             satellite-test/sputnik-01-local-copper.webp
             satellite-test/sputnik-01-local-contrast.webp
-            satellite-test/sputnik-01-brighter-shelves.webp
+            satellite-test/sputnik-01-brighter-shelves-v9.webp
             satellite-test/sputnik-01-comparison.jpg
           if-no-files-found: error
           retention-days: 7

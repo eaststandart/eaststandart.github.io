@@ -47,6 +47,7 @@ jobs:
           local_path = output_dir / "sputnik-01-local-copper.webp"
           contrast_path = output_dir / "sputnik-01-local-contrast.webp"
           comparison_path = output_dir / "sputnik-01-comparison.jpg"
+          shelves_path = output_dir / "sputnik-01-brighter-shelves.webp"
 
           with Image.open(source_path) as opened:
               original = ImageOps.exif_transpose(opened).convert("RGB")
@@ -133,10 +134,27 @@ jobs:
           )
           contrast_result = Image.composite(strong_object, contrast_background, mask)
 
+          # Шестой вариант: дополнительно поднимаем только тёмные участки
+          # стеллажей в зоне фона. Светлые окна и сам объект исключены масками.
+          shadow_mask = gray.point(
+              lambda value: 255 if value < 105 else (
+                  round((155 - value) * 5.1) if value < 155 else 0
+              )
+          )
+          shadow_mask = ImageChops.multiply(shadow_mask, halo)
+          shadow_mask = shadow_mask.filter(ImageFilter.GaussianBlur(radius=12))
+          shadow_layer = ImageEnhance.Brightness(contrast_background).enhance(1.22)
+          shadow_layer = ImageEnhance.Color(shadow_layer).enhance(1.10)
+          shelves_result = Image.composite(
+              shadow_layer, contrast_background, shadow_mask
+          )
+          shelves_result = Image.composite(strong_object, shelves_result, mask)
+
           original.save(original_path, "WEBP", quality=96, method=6)
           result.save(result_path, "WEBP", quality=96, method=6)
           local_result.save(local_path, "WEBP", quality=96, method=6)
           contrast_result.save(contrast_path, "WEBP", quality=96, method=6)
+          shelves_result.save(shelves_path, "WEBP", quality=96, method=6)
 
           # Сравнение в исходном соотношении сторон.
           thumb_width = 960
@@ -145,22 +163,26 @@ jobs:
           right = result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
           local_thumb = local_result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
           contrast_thumb = contrast_result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
-          sheet = Image.new("RGB", (thumb_width * 4, thumb_height + 52), "white")
+          shelves_thumb = shelves_result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
+          sheet = Image.new("RGB", (thumb_width * 5, thumb_height + 52), "white")
           sheet.paste(left, (0, 52))
           sheet.paste(right, (thumb_width, 52))
           sheet.paste(local_thumb, (thumb_width * 2, 52))
           sheet.paste(contrast_thumb, (thumb_width * 3, 52))
+          sheet.paste(shelves_thumb, (thumb_width * 4, 52))
           draw = ImageDraw.Draw(sheet)
           draw.text((16, 17), "ORIGINAL", fill="black")
           draw.text((thumb_width + 16, 17), "GLOBAL", fill="black")
           draw.text((thumb_width * 2 + 16, 17), "LOCAL OBJECT", fill="black")
           draw.text((thumb_width * 3 + 16, 17), "BRIGHT BACKGROUND", fill="black")
+          draw.text((thumb_width * 4 + 16, 17), "BRIGHTER DARK SHELVES", fill="black")
           sheet.save(comparison_path, "JPEG", quality=94, optimize=True)
 
           print(f"[hackaday-satellite-test] source={source_path}")
           print(f"[hackaday-satellite-test] result={result_path} size={result.size}")
           print(f"[hackaday-satellite-test] local_result={local_path} size={local_result.size}")
           print(f"[hackaday-satellite-test] bright_background_result={contrast_path} size={contrast_result.size}")
+          print(f"[hackaday-satellite-test] brighter_shelves_result={shelves_path} size={shelves_result.size}")
           print(f"[hackaday-satellite-test] comparison={comparison_path}")
           PY
 
@@ -173,6 +195,7 @@ jobs:
             satellite-test/sputnik-01-copper-enhanced.webp
             satellite-test/sputnik-01-local-copper.webp
             satellite-test/sputnik-01-local-contrast.webp
+            satellite-test/sputnik-01-brighter-shelves.webp
             satellite-test/sputnik-01-comparison.jpg
           if-no-files-found: error
           retention-days: 7

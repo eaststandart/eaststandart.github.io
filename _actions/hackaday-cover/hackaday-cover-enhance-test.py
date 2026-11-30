@@ -5,7 +5,7 @@
 @about   Изолированный тест пересборки обложки Hackaday из исходных фотографий.
 @purpose Проверяет цвет, детализацию и мягкое соединение фотографий с единым фоном bkg2.
 @author  TechLab
-@version 1.5.0
+@version 1.6.0
 
 Запуск из корня репозитория:
     python _actions/hackaday-cover/hackaday-cover-enhance-test.py
@@ -64,6 +64,11 @@ LEVELS = {
         "bg_brightness": 0.99, "bg_color": 1.16, "bg_contrast": 1.075,
         "bg_blur": 2.8, "fade": 42,
     },
+    "punchy": {
+        "photo_color": 1.27, "vibrance": 0.38, "photo_contrast": 1.13, "photo_sharp": 1.16,
+        "bg_brightness": 0.94, "bg_color": 1.08, "bg_contrast": 1.09,
+        "bg_blur": 3.0, "fade": 38, "preserve_tone": True,
+    },
 }
 
 
@@ -85,31 +90,33 @@ def add_vibrance(image: Image.Image, amount: float) -> Image.Image:
 
 
 def enhance_photo(image: Image.Image, settings: dict) -> Image.Image:
-    """Сдержанная коррекция цвета и фактуры без перерисовки объектов."""
-    softened = image.filter(ImageFilter.MedianFilter(size=3))
-    image = Image.blend(image, softened, 0.12)
+    """Усиливает цвет и фактуру, сохраняя исходный цветовой баланс."""
+    if not settings.get("preserve_tone"):
+        softened = image.filter(ImageFilter.MedianFilter(size=3))
+        image = Image.blend(image, softened, 0.12)
 
-    means = ImageStat.Stat(image).mean
-    target = sum(means) / 3
-    gains = []
-    for mean in means:
-        gain = 1.0 if mean <= 0 else target / mean
-        gains.append(max(0.97, min(1.03, 1.0 + (gain - 1.0) * 0.35)))
+        means = ImageStat.Stat(image).mean
+        target = sum(means) / 3
+        gains = []
+        for mean in means:
+            gain = 1.0 if mean <= 0 else target / mean
+            gains.append(max(0.97, min(1.03, 1.0 + (gain - 1.0) * 0.35)))
 
-    red, green, blue = image.split()
-    red = red.point(lambda value: min(255, round(value * gains[0])))
-    green = green.point(lambda value: min(255, round(value * gains[1])))
-    blue = blue.point(lambda value: min(255, round(value * gains[2])))
-    image = Image.merge("RGB", (red, green, blue))
+        red, green, blue = image.split()
+        red = red.point(lambda value: min(255, round(value * gains[0])))
+        green = green.point(lambda value: min(255, round(value * gains[1])))
+        blue = blue.point(lambda value: min(255, round(value * gains[2])))
+        image = Image.merge("RGB", (red, green, blue))
 
-    brightness = ImageStat.Stat(image.convert("L")).mean[0]
-    exposure = 1.0 if brightness <= 1 else max(0.97, min(1.04, 128 / brightness))
-    image = ImageEnhance.Brightness(image).enhance(exposure)
+        brightness = ImageStat.Stat(image.convert("L")).mean[0]
+        exposure = 1.0 if brightness <= 1 else max(0.97, min(1.04, 128 / brightness))
+        image = ImageEnhance.Brightness(image).enhance(exposure)
+
     image = ImageEnhance.Color(image).enhance(settings["photo_color"])
     image = add_vibrance(image, settings.get("vibrance", 0.0))
     image = ImageEnhance.Contrast(image).enhance(settings["photo_contrast"])
     image = ImageEnhance.Sharpness(image).enhance(settings["photo_sharp"])
-    return image.filter(ImageFilter.UnsharpMask(radius=1.0, percent=55, threshold=3))
+    return image.filter(ImageFilter.UnsharpMask(radius=1.0, percent=65, threshold=3))
 
 
 def boundary_at(top_x: int, bottom_x: int, y: float) -> float:

@@ -2,18 +2,16 @@
 # -*- coding: utf-8 -*-
 """
 @module  hackaday-cover-enhance-test.py
-@about   Изолированный тест цветокоррекции фотографий и фона шапки Hackaday.
-@purpose Сравнивает три варианта улучшения цвета с мягким переходом от фотографий к общему фону.
+@about   Изолированный тест улучшения готовой обложки Hackaday.
+@purpose Сохраняет точную исходную композицию, мягко заменяет только фоновые зоны
+         и умеренно корректирует центральную полосу фотографий.
 @author  TechLab
-@version 1.1.0
+@version 1.2.0
 
 Запуск из корня репозитория:
     python _actions/hackaday-cover/hackaday-cover-enhance-test.py
 
-Зависимость:
-    python -m pip install pillow
-
-Исходники не изменяются. Результаты записываются только в
+Исходники и рабочая обложка не изменяются. Результаты записываются только в
 _actions/hackaday-cover/enhance-test/.
 """
 
@@ -27,174 +25,146 @@ OUTPUT_DIR = ROOT / "_actions" / "hackaday-cover" / "enhance-test"
 
 WIDTH, HEIGHT = 1950, 700
 PHOTO_TOP, PHOTO_BOTTOM = 126, 574
-PHOTO_HEIGHT = PHOTO_BOTTOM - PHOTO_TOP
-DIVIDER = (248, 248, 246)
-DIVIDER_WIDTH = 8
-
-# Точная геометрия из рабочего hackaday-cover.py.
 TOP_X = [0, 474, 864, 1254, 1646, 1950]
 BOTTOM_X = [0, 362, 753, 1142, 1532, 1950]
+DIVIDER_COLOR = (247, 247, 244)
+DIVIDER_WIDTH = 8
+EDGE_FEATHER = 9
 
-PANELS = [
-    ("sputnik-1-01.webp", (0.60, 0.52)),
-    ("elektronnyj-organ-02.webp", (0.53, 0.52)),
-    ("pano-uslovnye-oboznachaniya-01.webp", (0.50, 0.50)),
-    ("metronom-signalnyj-21.webp", (0.50, 0.50)),
-    ("detektor-pereliva-09.webp", (0.50, 0.50)),
-]
+SOURCE = IMG_DIR / "hackaday-cover-1950x700.png"
+WORKSHOP_SOURCE = IMG_DIR / "bkg2.jpg"
 
-# Параметры подобраны так, чтобы различия были видны, но не выглядели
-# как чрезмерная HDR-обработка.
 LEVELS = {
     "natural": {
-        "color": 1.00, "contrast": 1.025, "brightness": 1.00,
-        "sharpness": 1.04, "unsharp": 28,
-        "bg_brightness": 0.94, "bg_color": 1.08,
-        "bg_contrast": 1.035, "bg_blur": 2.0, "feather": 28,
+        "color": 1.025, "contrast": 1.015, "brightness": 1.005,
+        "sharpness": 1.04, "unsharp": 18,
+        "bg_brightness": 0.88, "bg_color": 1.02,
+        "bg_contrast": 1.025, "bg_blur": 2.4,
     },
     "balanced": {
-        "color": 1.10, "contrast": 1.065, "brightness": 1.025,
-        "sharpness": 1.10, "unsharp": 38,
-        "bg_brightness": 0.99, "bg_color": 1.16,
-        "bg_contrast": 1.06, "bg_blur": 1.8, "feather": 32,
+        "color": 1.075, "contrast": 1.035, "brightness": 1.015,
+        "sharpness": 1.08, "unsharp": 26,
+        "bg_brightness": 0.94, "bg_color": 1.10,
+        "bg_contrast": 1.045, "bg_blur": 2.0,
     },
     "vivid": {
-        "color": 1.16, "contrast": 1.09, "brightness": 1.035,
-        "sharpness": 1.14, "unsharp": 42,
-        "bg_brightness": 1.02, "bg_color": 1.22,
-        "bg_contrast": 1.08, "bg_blur": 1.5, "feather": 36,
+        "color": 1.12, "contrast": 1.055, "brightness": 1.02,
+        "sharpness": 1.11, "unsharp": 32,
+        "bg_brightness": 0.98, "bg_color": 1.16,
+        "bg_contrast": 1.06, "bg_blur": 1.8,
     },
 }
 
 
-def enhance_photo(image: Image.Image, settings: dict) -> Image.Image:
-    """Умеренная цвето- и тонокоррекция без изменения содержимого кадра."""
-    image = ImageEnhance.Brightness(image).enhance(settings["brightness"])
-    image = ImageEnhance.Color(image).enhance(settings["color"])
-    image = ImageEnhance.Contrast(image).enhance(settings["contrast"])
-    image = ImageEnhance.Sharpness(image).enhance(settings["sharpness"])
-    return image.filter(
-        ImageFilter.UnsharpMask(
-            radius=0.9,
-            percent=settings["unsharp"],
-            threshold=4,
-        )
-    )
+def load_rgb(path: Path) -> Image.Image:
+    if not path.is_file():
+        raise FileNotFoundError(f"Не найден файл: {path}")
+    with Image.open(path) as opened:
+        return ImageOps.exif_transpose(opened).convert("RGB")
 
 
-def make_background(settings: dict) -> Image.Image:
-    source_path = IMG_DIR / "bkg2.jpg"
-    if not source_path.is_file():
-        raise FileNotFoundError(f"Не найден фон: {source_path}")
-
-    with Image.open(source_path) as opened:
-        source = ImageOps.exif_transpose(opened).convert("RGB")
-
-    background = ImageOps.fit(
-        source,
-        (WIDTH, HEIGHT),
-        method=Image.Resampling.LANCZOS,
-        centering=(0.5, 0.5),
-    )
-    background = ImageEnhance.Brightness(background).enhance(
-        settings["bg_brightness"]
-    )
-    background = ImageEnhance.Color(background).enhance(settings["bg_color"])
-    background = ImageEnhance.Contrast(background).enhance(
-        settings["bg_contrast"]
-    )
-    return background.filter(
-        ImageFilter.GaussianBlur(settings["bg_blur"])
-    )
-
-
-def make_photo_layer(settings: dict) -> Image.Image:
-    """Собирает пять резких панелей по геометрии рабочего скрипта."""
-    layer = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
-
-    for index, (filename, centering) in enumerate(PANELS):
-        source_path = IMG_DIR / filename
-        if not source_path.is_file():
-            raise FileNotFoundError(f"Не найден исходник: {source_path}")
-
-        with Image.open(source_path) as opened:
-            source = ImageOps.exif_transpose(opened).convert("RGB")
-        source = enhance_photo(source, settings)
-
-        lt, rt = TOP_X[index], TOP_X[index + 1]
-        lb, rb = BOTTOM_X[index], BOTTOM_X[index + 1]
-        x0 = min(lt, lb)
-        x1 = max(rt, rb)
-        panel_width = x1 - x0
-
-        photo = ImageOps.fit(
-            source,
-            (panel_width, PHOTO_HEIGHT),
-            method=Image.Resampling.LANCZOS,
-            centering=centering,
-        )
-
-        def edge(top_x: int, bottom_x: int, y: int) -> float:
-            return top_x + (bottom_x - top_x) * y / HEIGHT
-
-        left_top = edge(lt, lb, PHOTO_TOP)
-        right_top = edge(rt, rb, PHOTO_TOP)
-        left_bottom = edge(lt, lb, PHOTO_BOTTOM)
-        right_bottom = edge(rt, rb, PHOTO_BOTTOM)
-
-        mask = Image.new("L", (panel_width, PHOTO_HEIGHT), 0)
-        draw = ImageDraw.Draw(mask)
+def photo_region_mask() -> Image.Image:
+    """Точная маска центральной фотополосы из геометрии рабочего скрипта."""
+    mask = Image.new("L", (WIDTH, HEIGHT), 0)
+    draw = ImageDraw.Draw(mask)
+    for i in range(5):
+        lt, rt = TOP_X[i], TOP_X[i + 1]
+        lb, rb = BOTTOM_X[i], BOTTOM_X[i + 1]
+        left_top = lt + (lb - lt) * PHOTO_TOP / HEIGHT
+        right_top = rt + (rb - rt) * PHOTO_TOP / HEIGHT
+        left_bottom = lt + (lb - lt) * PHOTO_BOTTOM / HEIGHT
+        right_bottom = rt + (rb - rt) * PHOTO_BOTTOM / HEIGHT
         draw.polygon(
             [
-                (round(left_top - x0), 0),
-                (round(right_top - x0), 0),
-                (round(right_bottom - x0), PHOTO_HEIGHT - 1),
-                (round(left_bottom - x0), PHOTO_HEIGHT - 1),
+                (round(left_top), PHOTO_TOP),
+                (round(right_top), PHOTO_TOP),
+                (round(right_bottom), PHOTO_BOTTOM),
+                (round(left_bottom), PHOTO_BOTTOM),
             ],
             fill=255,
         )
-        layer.paste(photo, (x0, PHOTO_TOP), mask)
-
-    return layer
-
-
-def make_vertical_feather(feather: int) -> Image.Image:
-    """Создаёт плавную альфа-маску только по верхнему и нижнему краю фото."""
-    mask = Image.new("L", (WIDTH, HEIGHT), 0)
-    pixels = mask.load()
-
-    for y in range(PHOTO_TOP, PHOTO_BOTTOM):
-        if y < PHOTO_TOP + feather:
-            t = (y - PHOTO_TOP) / feather
-            alpha = round(255 * (t * t * (3 - 2 * t)))
-        elif y >= PHOTO_BOTTOM - feather:
-            t = (PHOTO_BOTTOM - 1 - y) / feather
-            t = max(0.0, min(1.0, t))
-            alpha = round(255 * (t * t * (3 - 2 * t)))
-        else:
-            alpha = 255
-
-        for x in range(WIDTH):
-            pixels[x, y] = alpha
-
     return mask
 
 
-def compose(level: str) -> Image.Image:
-    settings = LEVELS[level]
-    background = make_background(settings)
-    photo_layer = make_photo_layer(settings)
-    alpha = make_vertical_feather(settings["feather"])
+def background_masks() -> tuple[Image.Image, Image.Image]:
+    """Маски фоновых трапеций; небольшое смягчение только у стыка с фото."""
+    top = Image.new("L", (WIDTH, HEIGHT), 0)
+    bottom = Image.new("L", (WIDTH, HEIGHT), 0)
+    td, bd = ImageDraw.Draw(top), ImageDraw.Draw(bottom)
 
-    # Единый фон находится под всей фотокомпозицией. Переход выполняется
-    # только по верхней и нижней границам фото, а не размывает диагонали.
-    result = Image.composite(photo_layer, background, alpha)
+    for i in range(5):
+        lt, rt = TOP_X[i], TOP_X[i + 1]
+        lb, rb = BOTTOM_X[i], BOTTOM_X[i + 1]
+        xlt = lt + (lb - lt) * PHOTO_TOP / HEIGHT
+        xrt = rt + (rb - rt) * PHOTO_TOP / HEIGHT
+        xlb = lt + (lb - lt) * PHOTO_BOTTOM / HEIGHT
+        xrb = rt + (rb - rt) * PHOTO_BOTTOM / HEIGHT
+        td.polygon(
+            [(lt, 0), (rt, 0), (xrt, PHOTO_TOP), (xlt, PHOTO_TOP)],
+            fill=255,
+        )
+        bd.polygon(
+            [(xlb, PHOTO_BOTTOM), (xrb, PHOTO_BOTTOM),
+             (rb, HEIGHT - 1), (lb, HEIGHT - 1)],
+            fill=255,
+        )
+
+    # Feather применяется к маске фона, а не к отдельным фотографиям.
+    # Поэтому центральная область кадров остаётся пиксельно идентичной
+    # исходной обложке; смешивание ограничено узкой кромкой стыка.
+    blur = EDGE_FEATHER / 2.5
+    return (
+        top.filter(ImageFilter.GaussianBlur(blur)),
+        bottom.filter(ImageFilter.GaussianBlur(blur)),
+    )
+
+
+def build(level: str) -> Image.Image:
+    s = LEVELS[level]
+    original = load_rgb(SOURCE)
+    if original.size != (WIDTH, HEIGHT):
+        raise ValueError(f"Ожидался размер {WIDTH}x{HEIGHT}, получен {original.size}")
+
+    workshop = load_rgb(WORKSHOP_SOURCE)
+    workshop = ImageOps.fit(
+        workshop, (WIDTH, HEIGHT),
+        method=Image.Resampling.LANCZOS,
+        centering=(0.5, 0.5),
+    )
+    workshop = ImageEnhance.Brightness(workshop).enhance(s["bg_brightness"])
+    workshop = ImageEnhance.Color(workshop).enhance(s["bg_color"])
+    workshop = ImageEnhance.Contrast(workshop).enhance(s["bg_contrast"])
+    workshop = workshop.filter(ImageFilter.GaussianBlur(s["bg_blur"]))
+
+    # Корректируется только фотополоса готового коллажа, без пересборки кадров.
+    enhanced = ImageEnhance.Brightness(original).enhance(s["brightness"])
+    enhanced = ImageEnhance.Color(enhanced).enhance(s["color"])
+    enhanced = ImageEnhance.Contrast(enhanced).enhance(s["contrast"])
+    enhanced = ImageEnhance.Sharpness(enhanced).enhance(s["sharpness"])
+    enhanced = enhanced.filter(
+        ImageFilter.UnsharpMask(radius=0.8, percent=s["unsharp"], threshold=4)
+    )
+    photo_mask = photo_region_mask()
+    result = Image.composite(enhanced, original, photo_mask)
+
+    top_mask, bottom_mask = background_masks()
+    result.paste(workshop.crop((0, 0, WIDTH, PHOTO_TOP)), (0, 0))
+    # paste с маской после подготовки полного слоя — сохраняет feather alpha.
+    top_layer = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
+    top_layer.paste(workshop.crop((0, 0, WIDTH, PHOTO_TOP)), (0, 0))
+    result = Image.composite(top_layer, result, top_mask)
+
+    bottom_layer = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
+    bottom_layer.paste(
+        workshop.crop((0, PHOTO_BOTTOM, WIDTH, HEIGHT)), (0, PHOTO_BOTTOM)
+    )
+    result = Image.composite(bottom_layer, result, bottom_mask)
 
     draw = ImageDraw.Draw(result)
-    for index in range(1, 5):
+    for i in range(1, 5):
         draw.line(
-            (TOP_X[index], 0, BOTTOM_X[index], HEIGHT - 1),
-            fill=DIVIDER,
+            (TOP_X[i], 0, BOTTOM_X[i], HEIGHT - 1),
+            fill=DIVIDER_COLOR,
             width=DIVIDER_WIDTH,
         )
     return result
@@ -203,36 +173,24 @@ def compose(level: str) -> Image.Image:
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     results = []
-
     for level in LEVELS:
-        result = compose(level)
-        output_path = OUTPUT_DIR / f"hackaday-cover-{level}-1950x700.png"
-        result.save(output_path, "PNG", optimize=True)
-        results.append((level, result))
-        print(
-            f"[hackaday-cover-enhance-test] level={level} "
-            f"saved={output_path} size={result.size}"
-        )
+        image = build(level)
+        target = OUTPUT_DIR / f"hackaday-cover-{level}-1950x700.png"
+        image.save(target, "PNG", optimize=True)
+        results.append((level, image))
+        print(f"[hackaday-cover-enhance-test] level={level} saved={target}")
 
-    thumb_width = 1170
-    thumb_height = round(HEIGHT * thumb_width / WIDTH)
+    thumb_w = 1170
+    thumb_h = round(HEIGHT * thumb_w / WIDTH)
     header = 44
-    sheet = Image.new(
-        "RGB",
-        (thumb_width * len(results), thumb_height + header),
-        "white",
-    )
+    sheet = Image.new("RGB", (thumb_w * len(results), thumb_h + header), "white")
     draw = ImageDraw.Draw(sheet)
-
-    for index, (level, result) in enumerate(results):
-        thumb = result.resize(
-            (thumb_width, thumb_height),
-            Image.Resampling.LANCZOS,
+    for i, (name, image) in enumerate(results):
+        sheet.paste(
+            image.resize((thumb_w, thumb_h), Image.Resampling.LANCZOS),
+            (i * thumb_w, header),
         )
-        x = index * thumb_width
-        sheet.paste(thumb, (x, header))
-        draw.text((x + 16, 14), level.upper(), fill=(20, 20, 20))
-
+        draw.text((i * thumb_w + 16, 14), name.upper(), fill=(20, 20, 20))
     comparison = OUTPUT_DIR / "hackaday-cover-enhance-comparison.jpg"
     sheet.save(comparison, "JPEG", quality=94, optimize=True)
     print(f"[hackaday-cover-enhance-test] comparison={comparison}")

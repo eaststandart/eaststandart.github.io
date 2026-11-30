@@ -5,7 +5,7 @@
 @about   Изолированный тест пересборки обложки Hackaday из исходных фотографий.
 @purpose Проверяет цвет, детализацию и мягкое соединение фотографий с единым фоном bkg2.
 @author  TechLab
-@version 1.7.0
+@version 1.8.0
 
 Запуск из корня репозитория:
     python _actions/hackaday-cover/hackaday-cover-enhance-test.py
@@ -15,6 +15,7 @@ _actions/hackaday-cover/enhance-test/.
 """
 
 from pathlib import Path
+import shutil
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 
@@ -229,6 +230,12 @@ def build(level: str) -> Image.Image:
 
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    reference = IMG_DIR / "hackaday-cover-1900x800.png"
+    if reference.is_file():
+        shutil.copy2(reference, OUTPUT_DIR / "hackaday-cover-1900x800-reference.png")
+        print(f"[hackaday-cover-enhance-test] reference={reference}")
+    else:
+        raise FileNotFoundError(f"Не найден эталонный коллаж: {reference}")
     results = []
     for level in LEVELS:
         image = build(level)

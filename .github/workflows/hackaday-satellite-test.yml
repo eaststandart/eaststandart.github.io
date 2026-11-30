@@ -3,7 +3,7 @@
 # @about   Изолированный тест коррекции первого фото для обложки Hackaday.
 # @purpose Осветляет исходник спутника и подчёркивает медную проволоку без изменения оригинала.
 # @author  TechLab
-# @version 1.0.0
+# @version 1.1.0
 # ==============================================================================
 
 name: Hackaday Satellite Photo Test
@@ -44,6 +44,7 @@ jobs:
           output_dir.mkdir(exist_ok=True)
           original_path = output_dir / "sputnik-01-original.webp"
           result_path = output_dir / "sputnik-01-copper-enhanced.webp"
+          local_path = output_dir / "sputnik-01-local-copper.webp"
           comparison_path = output_dir / "sputnik-01-comparison.jpg"
 
           with Image.open(source_path) as opened:
@@ -67,24 +68,61 @@ jobs:
               ImageFilter.UnsharpMask(radius=1.35, percent=105, threshold=4)
           )
 
+          # Локальная версия: усиливаем только спутник и подставку.
+          # Полигон охватывает каркас, дуги и основание; мягкая растушёвка
+          # не создаёт заметной границы коррекции на исходном фоне.
+          mask = Image.new("L", original.size, 0)
+          draw_mask = ImageDraw.Draw(mask)
+          draw_mask.polygon(
+              [
+                  (455, 45), (590, 45), (735, 35), (840, 80),
+                  (820, 245), (765, 390), (770, 520),
+                  (910, 565), (925, 665), (845, 715),
+                  (385, 715), (390, 570), (470, 520),
+                  (490, 400), (475, 280), (445, 170)
+              ],
+              fill=255,
+          )
+          mask = mask.filter(ImageFilter.GaussianBlur(radius=32))
+
+          # Осветляем тёмные участки объекта, сохраняя светлые блики меди.
+          local_lut = [round(255 * (value / 255) ** 0.70) for value in range(256)]
+          object_layer = original.point(local_lut * 3)
+          object_layer = ImageEnhance.Contrast(object_layer).enhance(1.34)
+          object_layer = ImageEnhance.Color(object_layer).enhance(1.42)
+          rr, gg, bb = object_layer.split()
+          rr = rr.point(lambda value: min(255, round(value * 1.055)))
+          gg = gg.point(lambda value: min(255, round(value * 1.012)))
+          bb = bb.point(lambda value: round(value * 0.955))
+          object_layer = Image.merge("RGB", (rr, gg, bb))
+          object_layer = object_layer.filter(
+              ImageFilter.UnsharpMask(radius=1.5, percent=135, threshold=3)
+          )
+          local_result = Image.composite(object_layer, original, mask)
+
           original.save(original_path, "WEBP", quality=96, method=6)
           result.save(result_path, "WEBP", quality=96, method=6)
+          local_result.save(local_path, "WEBP", quality=96, method=6)
 
           # Сравнение в исходном соотношении сторон.
           thumb_width = 960
           thumb_height = round(original.height * thumb_width / original.width)
           left = original.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
           right = result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
-          sheet = Image.new("RGB", (thumb_width * 2, thumb_height + 52), "white")
+          local_thumb = local_result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
+          sheet = Image.new("RGB", (thumb_width * 3, thumb_height + 52), "white")
           sheet.paste(left, (0, 52))
           sheet.paste(right, (thumb_width, 52))
+          sheet.paste(local_thumb, (thumb_width * 2, 52))
           draw = ImageDraw.Draw(sheet)
           draw.text((16, 17), "ORIGINAL", fill="black")
-          draw.text((thumb_width + 16, 17), "BRIGHTER / COPPER", fill="black")
+          draw.text((thumb_width + 16, 17), "GLOBAL", fill="black")
+          draw.text((thumb_width * 2 + 16, 17), "LOCAL OBJECT", fill="black")
           sheet.save(comparison_path, "JPEG", quality=94, optimize=True)
 
           print(f"[hackaday-satellite-test] source={source_path}")
           print(f"[hackaday-satellite-test] result={result_path} size={result.size}")
+          print(f"[hackaday-satellite-test] local_result={local_path} size={local_result.size}")
           print(f"[hackaday-satellite-test] comparison={comparison_path}")
           PY
 
@@ -95,6 +133,7 @@ jobs:
           path: |
             satellite-test/sputnik-01-original.webp
             satellite-test/sputnik-01-copper-enhanced.webp
+            satellite-test/sputnik-01-local-copper.webp
             satellite-test/sputnik-01-comparison.jpg
           if-no-files-found: error
           retention-days: 7

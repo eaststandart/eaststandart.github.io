@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 """
 @module  hackaday-cover-enhance-test.py
-@about   Изолированный тест цветокоррекции готовой обложки Hackaday.
-@purpose Сохраняет геометрию коллажа и проверяет более живую цветопередачу
+@about   Изолированный тест цветокоррекции с ориентиром на старую обложку Hackaday.
+@purpose Сохраняет геометрию коллажа и проверяет более живую цветопередачу и подъём средних тонов
          с ориентиром на img-cover/hackaday-cover-1900x800.png.
 @author  TechLab
-@version 1.9.0
+@version 2.0.0
 
 Запуск из корня репозитория:
     python _actions/hackaday-cover/hackaday-cover-enhance-test.py
@@ -30,17 +30,17 @@ REFERENCE = IMG_DIR / "hackaday-cover-1900x800.png"
 # Настройки цветокоррекции всей готовой композиции.
 # Не меняют кадрирование, фон, расположение или разделители.
 LEVELS = {
-    "natural": {
-        "brightness": 1.015, "color": 1.12, "vibrance": 0.12,
-        "contrast": 1.055, "sharpness": 1.08, "local_contrast": 0.0,
-    },
     "balanced": {
-        "brightness": 1.02, "color": 1.19, "vibrance": 0.20,
+        "brightness": 1.02, "gamma": 1.0, "color": 1.19, "vibrance": 0.20,
         "contrast": 1.075, "sharpness": 1.12, "local_contrast": 0.12,
     },
-    "lively": {
-        "brightness": 1.025, "color": 1.27, "vibrance": 0.30,
-        "contrast": 1.095, "sharpness": 1.16, "local_contrast": 0.18,
+    "reference": {
+        "brightness": 1.035, "gamma": 0.965, "color": 1.31, "vibrance": 0.34,
+        "contrast": 1.085, "sharpness": 1.14, "local_contrast": 0.20,
+    },
+    "reference-plus": {
+        "brightness": 1.045, "gamma": 0.945, "color": 1.39, "vibrance": 0.42,
+        "contrast": 1.10, "sharpness": 1.16, "local_contrast": 0.24,
     },
 }
 
@@ -56,6 +56,13 @@ def add_vibrance(image: Image.Image, amount: float) -> Image.Image:
 
 
 def grade(image: Image.Image, settings: dict) -> Image.Image:
+    # Небольшой подъём средних тонов: яркость растёт, светлые участки
+    # не выбиваются в белое, а тёмные детали не теряются.
+    gamma = settings["gamma"]
+    if gamma != 1.0:
+        lut = [min(255, round(255 * ((value / 255) ** gamma))) for value in range(256)]
+        image = image.point(lut * 3)
+
     result = ImageEnhance.Brightness(image).enhance(settings["brightness"])
     result = ImageEnhance.Color(result).enhance(settings["color"])
     result = add_vibrance(result, settings["vibrance"])

@@ -95,16 +95,18 @@ def background_masks() -> tuple[Image.Image, Image.Image]:
     for i in range(5):
         lt, rt = TOP_X[i], TOP_X[i + 1]
         lb, rb = BOTTOM_X[i], BOTTOM_X[i + 1]
-        xlt = lt + (lb - lt) * PHOTO_TOP / HEIGHT
-        xrt = rt + (rb - rt) * PHOTO_TOP / HEIGHT
-        xlb = lt + (lb - lt) * PHOTO_BOTTOM / HEIGHT
-        xrb = rt + (rb - rt) * PHOTO_BOTTOM / HEIGHT
+        top_edge_y = PHOTO_TOP + EDGE_FEATHER
+        bottom_edge_y = PHOTO_BOTTOM - EDGE_FEATHER
+        xlt = lt + (lb - lt) * top_edge_y / HEIGHT
+        xrt = rt + (rb - rt) * top_edge_y / HEIGHT
+        xlb = lt + (lb - lt) * bottom_edge_y / HEIGHT
+        xrb = rt + (rb - rt) * bottom_edge_y / HEIGHT
         td.polygon(
-            [(lt, 0), (rt, 0), (xrt, PHOTO_TOP), (xlt, PHOTO_TOP)],
+            [(lt, 0), (rt, 0), (xrt, top_edge_y), (xlt, top_edge_y)],
             fill=255,
         )
         bd.polygon(
-            [(xlb, PHOTO_BOTTOM), (xrb, PHOTO_BOTTOM),
+            [(xlb, bottom_edge_y), (xrb, bottom_edge_y),
              (rb, HEIGHT - 1), (lb, HEIGHT - 1)],
             fill=255,
         )

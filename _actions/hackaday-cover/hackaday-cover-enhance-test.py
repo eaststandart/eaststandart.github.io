@@ -29,7 +29,7 @@ TOP_X = [0, 474, 864, 1254, 1646, 1950]
 BOTTOM_X = [0, 362, 753, 1142, 1532, 1950]
 DIVIDER_COLOR = (247, 247, 244)
 DIVIDER_WIDTH = 8
-EDGE_FEATHER = 9
+EDGE_FEATHER = 12
 
 SOURCE = IMG_DIR / "hackaday-cover-1950x700.png"
 WORKSHOP_SOURCE = IMG_DIR / "bkg2.jpg"
@@ -109,14 +109,21 @@ def background_masks() -> tuple[Image.Image, Image.Image]:
             fill=255,
         )
 
-    # Feather применяется к маске фона, а не к отдельным фотографиям.
-    # Поэтому центральная область кадров остаётся пиксельно идентичной
-    # исходной обложке; смешивание ограничено узкой кромкой стыка.
-    blur = EDGE_FEATHER / 2.5
-    return (
-        top.filter(ImageFilter.GaussianBlur(blur)),
-        bottom.filter(ImageFilter.GaussianBlur(blur)),
-    )
+    # Растушёвываем только горизонтальный стык с фотополосой.
+    # Диагональные границы панелей остаются чёткими.
+    top_pixels = top.load()
+    bottom_pixels = bottom.load()
+    for y in range(PHOTO_TOP - EDGE_FEATHER, PHOTO_TOP + EDGE_FEATHER + 1):
+        t = (PHOTO_TOP + EDGE_FEATHER - y) / (2 * EDGE_FEATHER)
+        alpha = round(255 * max(0.0, min(1.0, t)))
+        for x in range(WIDTH):
+            top_pixels[x, y] = top_pixels[x, y] * alpha // 255
+    for y in range(PHOTO_BOTTOM - EDGE_FEATHER, PHOTO_BOTTOM + EDGE_FEATHER + 1):
+        t = (y - (PHOTO_BOTTOM - EDGE_FEATHER)) / (2 * EDGE_FEATHER)
+        alpha = round(255 * max(0.0, min(1.0, t)))
+        for x in range(WIDTH):
+            bottom_pixels[x, y] = bottom_pixels[x, y] * alpha // 255
+    return top, bottom
 
 
 def build(level: str) -> Image.Image:
@@ -148,8 +155,7 @@ def build(level: str) -> Image.Image:
     result = Image.composite(enhanced, original, photo_mask)
 
     top_mask, bottom_mask = background_masks()
-    result.paste(workshop.crop((0, 0, WIDTH, PHOTO_TOP)), (0, 0))
-    # paste с маской после подготовки полного слоя — сохраняет feather alpha.
+    # Фон смешивается поверх исходной обложки только в пределах масок.
     top_layer = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
     top_layer.paste(workshop.crop((0, 0, WIDTH, PHOTO_TOP)), (0, 0))
     result = Image.composite(top_layer, result, top_mask)

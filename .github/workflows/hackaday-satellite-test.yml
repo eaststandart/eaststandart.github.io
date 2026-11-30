@@ -3,7 +3,7 @@
 # @about   Изолированный тест коррекции первого фото для обложки Hackaday.
 # @purpose Осветляет исходник спутника и подчёркивает медную проволоку без изменения оригинала.
 # @author  TechLab
-# @version 1.1.0
+# @version 1.2.0
 # ==============================================================================
 
 name: Hackaday Satellite Photo Test
@@ -37,7 +37,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          from PIL import Image, ImageEnhance, ImageFilter, ImageOps, ImageDraw
+          from PIL import Image, ImageEnhance, ImageFilter, ImageOps, ImageDraw, ImageChops
 
           source_path = Path("_actions/hackaday-cover/img-cover/sputnik-1-01.webp")
           output_dir = Path("satellite-test")
@@ -45,6 +45,7 @@ jobs:
           original_path = output_dir / "sputnik-01-original.webp"
           result_path = output_dir / "sputnik-01-copper-enhanced.webp"
           local_path = output_dir / "sputnik-01-local-copper.webp"
+          contrast_path = output_dir / "sputnik-01-local-contrast.webp"
           comparison_path = output_dir / "sputnik-01-comparison.jpg"
 
           with Image.open(source_path) as opened:
@@ -100,9 +101,41 @@ jobs:
           )
           local_result = Image.composite(object_layer, original, mask)
 
+          # Четвёртый вариант: затемняем только среднетональный фон
+          # непосредственно за объектом, не затрагивая яркие окна.
+          halo = Image.new("L", original.size, 0)
+          halo_draw = ImageDraw.Draw(halo)
+          halo_draw.ellipse((105, 5, 770, 700), fill=150)
+          halo = halo.filter(ImageFilter.GaussianBlur(radius=72))
+          halo = ImageChops.subtract(halo, mask.point(lambda value: round(value * 0.92)))
+
+          background_layer = ImageEnhance.Brightness(original).enhance(0.76)
+          gray = ImageOps.grayscale(original)
+          midtone = gray.point(
+              lambda value: 255 if value < 155 else (round((205 - value) * 5.1) if value < 205 else 0)
+          )
+          halo = ImageChops.multiply(halo, midtone)
+          contrast_background = Image.composite(background_layer, original, halo)
+
+          # Сам объект получает более сильный локальный контраст и медный оттенок.
+          strong_lut = [round(255 * (value / 255) ** 0.62) for value in range(256)]
+          strong_object = original.point(strong_lut * 3)
+          strong_object = ImageEnhance.Contrast(strong_object).enhance(1.58)
+          strong_object = ImageEnhance.Color(strong_object).enhance(1.72)
+          sr, sg, sb = strong_object.split()
+          sr = sr.point(lambda value: min(255, round(value * 1.10)))
+          sg = sg.point(lambda value: min(255, round(value * 1.025)))
+          sb = sb.point(lambda value: round(value * 0.92))
+          strong_object = Image.merge("RGB", (sr, sg, sb))
+          strong_object = strong_object.filter(
+              ImageFilter.UnsharpMask(radius=1.6, percent=165, threshold=2)
+          )
+          contrast_result = Image.composite(strong_object, contrast_background, mask)
+
           original.save(original_path, "WEBP", quality=96, method=6)
           result.save(result_path, "WEBP", quality=96, method=6)
           local_result.save(local_path, "WEBP", quality=96, method=6)
+          contrast_result.save(contrast_path, "WEBP", quality=96, method=6)
 
           # Сравнение в исходном соотношении сторон.
           thumb_width = 960
@@ -110,19 +143,23 @@ jobs:
           left = original.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
           right = result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
           local_thumb = local_result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
-          sheet = Image.new("RGB", (thumb_width * 3, thumb_height + 52), "white")
+          contrast_thumb = contrast_result.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS)
+          sheet = Image.new("RGB", (thumb_width * 4, thumb_height + 52), "white")
           sheet.paste(left, (0, 52))
           sheet.paste(right, (thumb_width, 52))
           sheet.paste(local_thumb, (thumb_width * 2, 52))
+          sheet.paste(contrast_thumb, (thumb_width * 3, 52))
           draw = ImageDraw.Draw(sheet)
           draw.text((16, 17), "ORIGINAL", fill="black")
           draw.text((thumb_width + 16, 17), "GLOBAL", fill="black")
           draw.text((thumb_width * 2 + 16, 17), "LOCAL OBJECT", fill="black")
+          draw.text((thumb_width * 3 + 16, 17), "LOCAL CONTRAST", fill="black")
           sheet.save(comparison_path, "JPEG", quality=94, optimize=True)
 
           print(f"[hackaday-satellite-test] source={source_path}")
           print(f"[hackaday-satellite-test] result={result_path} size={result.size}")
           print(f"[hackaday-satellite-test] local_result={local_path} size={local_result.size}")
+          print(f"[hackaday-satellite-test] contrast_result={contrast_path} size={contrast_result.size}")
           print(f"[hackaday-satellite-test] comparison={comparison_path}")
           PY
 
@@ -134,6 +171,7 @@ jobs:
             satellite-test/sputnik-01-original.webp
             satellite-test/sputnik-01-copper-enhanced.webp
             satellite-test/sputnik-01-local-copper.webp
+            satellite-test/sputnik-01-local-contrast.webp
             satellite-test/sputnik-01-comparison.jpg
           if-no-files-found: error
           retention-days: 7

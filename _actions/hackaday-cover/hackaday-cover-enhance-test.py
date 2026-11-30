@@ -5,7 +5,7 @@
 @about   Изолированный тест пересборки обложки Hackaday из исходных фотографий.
 @purpose Проверяет цвет, детализацию и мягкое соединение фотографий с единым фоном bkg2.
 @author  TechLab
-@version 1.3.0
+@version 1.4.0
 
 Запуск из корня репозитория:
     python _actions/hackaday-cover/hackaday-cover-enhance-test.py
@@ -47,17 +47,17 @@ LEVELS = {
     "natural": {
         "photo_color": 1.035, "photo_contrast": 1.045, "photo_sharp": 1.05,
         "bg_brightness": 0.84, "bg_color": 0.92, "bg_contrast": 1.02,
-        "bg_blur": 4.0, "fade": 12,
+        "bg_blur": 4.0, "fade": 30,
     },
     "balanced": {
         "photo_color": 1.07, "photo_contrast": 1.06, "photo_sharp": 1.10,
         "bg_brightness": 0.91, "bg_color": 1.02, "bg_contrast": 1.04,
-        "bg_blur": 3.2, "fade": 16,
+        "bg_blur": 3.2, "fade": 38,
     },
     "vivid": {
         "photo_color": 1.11, "photo_contrast": 1.075, "photo_sharp": 1.13,
         "bg_brightness": 0.96, "bg_color": 1.12, "bg_contrast": 1.055,
-        "bg_blur": 2.8, "fade": 20,
+        "bg_blur": 2.8, "fade": 46,
     },
 }
 

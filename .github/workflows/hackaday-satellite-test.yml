@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   process:
@@ -193,6 +193,31 @@ jobs:
           print(f"[hackaday-satellite-test] comparison={comparison_path}")
           PY
 
+      - name: Install selected satellite image and preserve original
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          image_dir="_actions/hackaday-cover/img-cover"
+          original="$image_dir/sputnik-1-01.webp"
+          preserved="$image_dir/sputnik-1-01_origin.webp"
+          processed="satellite-test/sputnik-01-brighter-shelves.webp"
+
+          test -s "$original"
+          test -s "$processed"
+          if [ -e "$preserved" ]; then
+            echo "Preserved original already exists; refusing to overwrite it."
+            exit 1
+          fi
+
+          git mv "$original" "$preserved"
+          cp "$processed" "$original"
+          git add "$preserved" "$original"
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Use brighter shelves satellite photo for Hackaday cover"
+          git push
+          
       - name: Upload original and processed comparison
         uses: actions/upload-artifact@v4
         with:

@@ -3,7 +3,7 @@
 """
 @module  hackaday-cover-enhance-test.py
 @about   Изолированный тест улучшения готовой обложки Hackaday.
-@purpose Сохраняет точную исходную композицию, мягко заменяет только фоновые зоны
+@purpose Сохраняет композицию базовой обложки с bkg2, корректирует фотополосу и фон
          и умеренно корректирует центральную полосу фотографий.
 @author  TechLab
 @version 1.2.0
@@ -31,7 +31,7 @@ DIVIDER_COLOR = (247, 247, 244)
 DIVIDER_WIDTH = 8
 EDGE_FEATHER = 12
 
-SOURCE = IMG_DIR / "hackaday-cover-1950x700.png"
+SOURCE = IMG_DIR / "hackaday-cover-1950x700-bkg2-test.png"
 WORKSHOP_SOURCE = IMG_DIR / "bkg2.jpg"
 
 LEVELS = {

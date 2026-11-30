@@ -5,7 +5,7 @@
 @about   Изолированный тест пересборки обложки Hackaday из исходных фотографий.
 @purpose Проверяет цвет, детализацию и мягкое соединение фотографий с единым фоном bkg2.
 @author  TechLab
-@version 1.6.0
+@version 1.7.0
 
 Запуск из корня репозитория:
     python _actions/hackaday-cover/hackaday-cover-enhance-test.py
@@ -33,7 +33,8 @@ BOTTOM = [round(x * SCALE_X) for x in [0, 260, 540, 820, 1100, 1400]]
 DIVIDER = (248, 248, 246)
 DIVIDER_WIDTH = round(6 * SCALE_X)
 
-WORKSHOP_SOURCE = IMG_DIR / "bkg2.jpg"
+BACKGROUND_BLUR = round(26 * SCALE_Y)
+BACKGROUND_BRIGHTNESS = 0.72
 PANELS = [
     ("sputnik-1-01.webp", (0.60, 0.52)),
     ("elektronnyj-organ-02.webp", (0.53, 0.52)),
@@ -161,20 +162,9 @@ def panel_mask(index: int, fade: int) -> Image.Image:
 
 def build(level: str) -> Image.Image:
     settings = LEVELS[level]
-
-    # Единый непрерывный фон мастерской под всеми пятью фотографиями.
-    workshop = load_rgb(WORKSHOP_SOURCE)
-    background = ImageOps.fit(
-        workshop, (WIDTH, HEIGHT),
-        method=Image.Resampling.LANCZOS,
-        centering=(0.5, 0.5),
-    )
-    background = ImageEnhance.Brightness(background).enhance(settings["bg_brightness"])
-    background = ImageEnhance.Color(background).enhance(settings["bg_color"])
-    background = ImageEnhance.Contrast(background).enhance(settings["bg_contrast"])
-    result = background.filter(ImageFilter.GaussianBlur(settings["bg_blur"]))
-
+    canvas = Image.new("RGB", (WIDTH, HEIGHT), (30, 34, 36))
     separators = []
+
     for index, (filename, centering) in enumerate(PANELS):
         source = enhance_photo(load_rgb(IMG_DIR / filename), settings)
 
@@ -184,22 +174,57 @@ def build(level: str) -> Image.Image:
         x1 = max(right_top, right_bottom)
         panel_width = x1 - x0
 
+        # Фон каждого кадра — продолжение именно его исходной фотографии,
+        # как в рабочей сборке. Не подменяем его общим изображением мастерской.
+        background = ImageOps.fit(
+            source,
+            (panel_width, HEIGHT),
+            method=Image.Resampling.LANCZOS,
+            centering=centering,
+        ).filter(ImageFilter.GaussianBlur(BACKGROUND_BLUR))
+        background = ImageEnhance.Brightness(background).enhance(BACKGROUND_BRIGHTNESS)
+
+        full_mask = Image.new("L", (panel_width, HEIGHT), 0)
+        full_draw = ImageDraw.Draw(full_mask)
+        full_draw.polygon(
+            [
+                (left_top - x0, 0),
+                (right_top - x0, 0),
+                (right_bottom - x0, HEIGHT - 1),
+                (left_bottom - x0, HEIGHT - 1),
+            ],
+            fill=255,
+        )
+        canvas.paste(background, (x0, 0), full_mask)
+
+        # Центральная полоса повторяет рабочую геометрию 320 px до масштабирования.
         photo = ImageOps.fit(
             source,
             (panel_width, PHOTO_HEIGHT),
             method=Image.Resampling.LANCZOS,
             centering=centering,
         )
-        result.paste(photo, (x0, PHOTO_TOP), panel_mask(index, settings["fade"]))
+        band_mask = Image.new("L", (panel_width, PHOTO_HEIGHT), 0)
+        band_draw = ImageDraw.Draw(band_mask)
+        band_draw.polygon(
+            [
+                (boundary_at(left_top, left_bottom, PHOTO_TOP) - x0, 0),
+                (boundary_at(right_top, right_bottom, PHOTO_TOP) - x0, 0),
+                (boundary_at(right_top, right_bottom, PHOTO_BOTTOM) - x0, PHOTO_HEIGHT - 1),
+                (boundary_at(left_top, left_bottom, PHOTO_BOTTOM) - x0, PHOTO_HEIGHT - 1),
+            ],
+            fill=255,
+        )
+        canvas.paste(photo, (x0, PHOTO_TOP), band_mask)
 
         if index < len(PANELS) - 1:
             separators.append(((right_top, 0), (right_bottom, HEIGHT - 1)))
 
-    draw = ImageDraw.Draw(result)
+    draw = ImageDraw.Draw(canvas)
     for start, finish in separators:
         draw.line((start, finish), fill=DIVIDER, width=DIVIDER_WIDTH)
 
-    return result
+    return canvas
 
 
 def main() -> None:

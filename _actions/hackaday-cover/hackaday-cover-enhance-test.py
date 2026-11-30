@@ -5,7 +5,7 @@
 @about   Изолированный тест пересборки обложки Hackaday из исходных фотографий.
 @purpose Проверяет цвет, детализацию и мягкое соединение фотографий с единым фоном bkg2.
 @author  TechLab
-@version 1.4.0
+@version 1.5.0
 
 Запуск из корня репозитория:
     python _actions/hackaday-cover/hackaday-cover-enhance-test.py
@@ -59,6 +59,11 @@ LEVELS = {
         "bg_brightness": 0.96, "bg_color": 1.12, "bg_contrast": 1.055,
         "bg_blur": 2.8, "fade": 46,
     },
+    "lively": {
+        "photo_color": 1.16, "vibrance": 0.24, "photo_contrast": 1.095, "photo_sharp": 1.12,
+        "bg_brightness": 0.99, "bg_color": 1.16, "bg_contrast": 1.075,
+        "bg_blur": 2.8, "fade": 42,
+    },
 }
 
 
@@ -67,6 +72,16 @@ def load_rgb(path: Path) -> Image.Image:
         raise FileNotFoundError(f"Не найден файл: {path}")
     with Image.open(path) as opened:
         return ImageOps.exif_transpose(opened).convert("RGB")
+
+
+def add_vibrance(image: Image.Image, amount: float) -> Image.Image:
+    """Поднимает приглушённые цвета сильнее уже насыщенных."""
+    hsv = image.convert("HSV")
+    hue, saturation, value = hsv.split()
+    saturation = saturation.point(
+        lambda s: min(255, round(s + (255 - s) * amount * (s / 255)))
+    )
+    return Image.merge("HSV", (hue, saturation, value)).convert("RGB")
 
 
 def enhance_photo(image: Image.Image, settings: dict) -> Image.Image:
@@ -91,6 +106,7 @@ def enhance_photo(image: Image.Image, settings: dict) -> Image.Image:
     exposure = 1.0 if brightness <= 1 else max(0.97, min(1.04, 128 / brightness))
     image = ImageEnhance.Brightness(image).enhance(exposure)
     image = ImageEnhance.Color(image).enhance(settings["photo_color"])
+    image = add_vibrance(image, settings.get("vibrance", 0.0))
     image = ImageEnhance.Contrast(image).enhance(settings["photo_contrast"])
     image = ImageEnhance.Sharpness(image).enhance(settings["photo_sharp"])
     return image.filter(ImageFilter.UnsharpMask(radius=1.0, percent=55, threshold=3))

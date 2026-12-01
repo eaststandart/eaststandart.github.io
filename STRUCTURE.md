@@ -4,10 +4,26 @@
 eaststandart.github.io/
 ├── .github/
 │   └── workflows/
+│       ├── comment-builder.yml     # Приём сигнала от репозитория конструктора и публикация комментариев.
 │       ├── deploy.yml              # Сценарий автоматической сборки и публикации сайта GitHub Pages.
 │       ├── journal-attendance.yml  # Модуль формирования Журнала посещений.
 │       └── media-receiver-test.yml # Временный тестовый робот приема сигналов медиа-шлюза.
 ├── _actions/
+│   ├── comment_builder/
+│   │   ├── cb_comment_builder.py     # Модуль публикации комментариев в GitHub Discussions.
+│   │   ├── cb_comment_dispatcher.py  # Модуль выбора форматтера по номеру Discussion.
+│   │   ├── cb_data_parser.py         # Модуль получения и проверки комплекта комментария.
+│   │   ├── cb_discussion_0.py        # Форматтер комментариев по умолчанию.
+│   │   ├── cb_discussion_44.py       # Форматтер комментариев для Discussion #44.
+│   │   ├── cb_discussion_83.py       # Форматтер комментариев для Discussion #83.
+│   │   ├── cb_gate_closer.py         # Модуль очистки обработанного комплекта.
+│   │   ├── cb_media_uploader.py      # Модуль загрузки медиафайлов в GitHub Attachments.
+│   │   ├── cb_published_archiver.py  # Модуль архивирования опубликованного манифеста.
+│   │   ├── cb_tgbot_notify.py        # Модуль публичных уведомлений в Telegram.
+│   │   ├── cb_tgbot_personal.py      # Модуль персональных уведомлений в Telegram.
+│   │   ├── cb_wabot_personal.py      # Модуль персональных уведомлений в WhatsApp.
+│   │   ├── comment_builder.py       # Главный диспетчер конвейера публикации комментариев.
+│   │   └── README.md
 │   └── journal_attendance/
 │       ├── __init__.py           # Пустой файл-маркер, обозначающий каталог journal_attendance как Python-пакет.
 │       ├── ja_data_parser.py     # Модуль сетевого парсинга и сборщика отчетов.

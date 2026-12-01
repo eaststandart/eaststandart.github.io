@@ -91,12 +91,12 @@
 | 📑 [Компоненты разметки и Liquid-модули](./_includes/README.md) | Сборка страниц. | `_includes/` |
 | 📐 [Шаблоны оформления сайта (Layouts)](./_layouts/README.md) | Шаблоны страниц. | `_layouts/` |
 | 🖥️ [Системные разделы и агрегаторы](./_pages/README.md) | Разделы сайта. | `_pages/` |
+| 📁 [Статические ресурсы сайта (assets)](./assets/README.md) | Структура ресурсов. | `assets/` |
 | 🛠️ [Пакетные файлы автоматизации (.bat)](./assets/batchfiles/README.md) | Утилиты Windows. | `assets/batchfiles/` |
-| 💻 [Интерактивные скрипты проекта (.js)](./assets/js/README.md) | Клиентские модули сайта. | `assets/js/` |
 | 🖌️ [Каскадные таблицы стилей (.css)](./assets/css/README.md) | Оформление сайта. | `assets/css/` |
 | 🖼️ [Графические ресурсы сайта (icons)](./assets/icons/README.md) | Иконки и изображения. | `assets/icons/` |
 | 🖼️ [Графические ресурсы (img)](./assets/img/) | Изображения публикаций. | `assets/img/` |
-| 📁 [Статические ресурсы сайта (assets)](./assets/README.md) | Структура ресурсов. | `assets/` |
+| 💻 [Интерактивные скрипты проекта (.js)](./assets/js/README.md) | Клиентские модули сайта. | `assets/js/` |
 
 ### 🧩 Подсистемы сайта
 

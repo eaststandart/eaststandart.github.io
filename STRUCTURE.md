@@ -6,8 +6,7 @@ eaststandart.github.io/
 │   └── workflows/
 │       ├── comment-builder.yml     # Приём сигнала от репозитория конструктора и публикация комментариев.
 │       ├── deploy.yml              # Сценарий автоматической сборки и публикации сайта GitHub Pages.
-│       ├── journal-attendance.yml  # Модуль формирования Журнала посещений.
-│       └── media-receiver-test.yml # Временный тестовый робот приема сигналов медиа-шлюза.
+│       └── journal-attendance.yml  # Модуль формирования Журнала посещений.
 ├── _actions/
 │   ├── comment_builder/
 │   │   ├── cb_comment_builder.py     # Модуль публикации комментариев в GitHub Discussions.

@@ -156,7 +156,7 @@ def _format_video_block(title, description, media_content):
         details = [
             "<details>",
             " <summary>Смотреть видео-материалы 👀</summary>",
-            "&thinsp;",
+            "<p></p>",
             "",
             "<div>",
             "",
@@ -232,6 +232,7 @@ def format_comment(markdown: str, metadata=None) -> str:
         if formatted_block:
             formatted_media_blocks.append({
                 "content": formatted_block,
+                "type": block["type"],
                 "has_title": bool(heading),
             })
 
@@ -242,10 +243,7 @@ def format_comment(markdown: str, metadata=None) -> str:
             index + 1 < len(formatted_media_blocks)
             and formatted_media_blocks[index + 1]["has_title"]
         )
-        has_following_user_text = index == len(formatted_media_blocks) - 1 and bool(extra_footer)
-        if not next_block_has_title and (
-            index + 1 < len(formatted_media_blocks) or has_following_user_text
-        ):
+        if block["type"] == "photo" and not next_block_has_title:
             result.extend(["", "<p></p>"])
 
     if extra_footer:

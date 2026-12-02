@@ -244,20 +244,36 @@ def format_comment(markdown: str, metadata=None) -> str:
     if main_text:
         result.extend(["", main_text])
 
-    for block in _extract_media_blocks(lines):
+    media_blocks = _extract_media_blocks(lines)
+    formatted_media_blocks = []
+    for block in media_blocks:
         block_lines = block["lines"]
         block_title = _extract_block_field(block_lines, "### Заголовок блока")
         description = _extract_block_field(block_lines, "### Описание блока")
         media_content = _extract_block_field(block_lines, "### Медиафайлы")
-
         heading = _format_media_title(block_title, block["type"])
+
         if block["type"] == "photo":
             formatted_block = _format_photo_block(heading, description, media_content)
         else:
             formatted_block = _format_video_block(heading, description, media_content)
 
         if formatted_block:
-            result.extend(["", formatted_block])
+            formatted_media_blocks.append({
+                "content": formatted_block,
+                "type": block["type"],
+                "has_title": bool(heading),
+            })
+
+    for index, block in enumerate(formatted_media_blocks):
+        result.extend(["", block["content"]])
+
+        next_block_has_title = (
+            index + 1 < len(formatted_media_blocks)
+            and formatted_media_blocks[index + 1]["has_title"]
+        )
+        if block["type"] == "photo" and not next_block_has_title:
+            result.extend(["", "<p></p>"])
 
     if extra_footer:
         result.extend(["", extra_footer])

@@ -65,7 +65,7 @@ def main():
         return
 
     print("[PREPROCESS] Аргументы не переданы. Запускаю полный обход репозитория...")
-    exclude_dirs = {'_site', '.sass-cache', '.git', '.github', 'bin'}
+    exclude_dirs = {'_site', '.sass-cache', '.git', '.github', 'bin', '_drafts', '_issues'}
     
     md_count = 0
     for root, dirs, files in os.walk(root_dir):

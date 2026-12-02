@@ -243,10 +243,7 @@ def format_comment(markdown: str, metadata=None) -> str:
             index + 1 < len(formatted_media_blocks)
             and formatted_media_blocks[index + 1]["has_title"]
         )
-        has_following_user_text = index == len(formatted_media_blocks) - 1 and bool(extra_footer)
-        if block["type"] == "photo" and not next_block_has_title and (
-            index + 1 < len(formatted_media_blocks) or has_following_user_text
-        ):
+        if block["type"] == "photo" and not next_block_has_title:
             result.extend(["", "<p></p>"])
 
     if extra_footer:

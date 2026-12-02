@@ -156,7 +156,7 @@ def _format_video_block(title, description, media_content):
         details = [
             "<details>",
             " <summary>Смотреть видео-материалы 👀</summary>",
-            "&thinsp;",
+            "<p></p>",
             "",
             "<div>",
             "",

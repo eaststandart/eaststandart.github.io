@@ -7,18 +7,29 @@ author: ["TechLab"]
 keywords: [электроника, радиоэлектроника, радиотехника, датчики, сенсоры, измерительная техника, сбор данных, логгирование, мониторинг, осциллограф, спектроанализатор, АЦП, микроконтроллеры, встраиваемые системы, ИИ, искусственный интеллект, инженерные эксперименты, открытое оборудование, автоматизация измерений]
 ---
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24807289.svg)](https://doi.org/10.5281/zenodo.24807289)
+
 > **Статус документа:** Концептуальный манифест (техническая концепция)  
 > **Автор:** TechLab (eaststandart) (Творческая лаборатория познавательного развития)  
 > **Дата фиксации:** 4 декабря 2026  
 > **Лицензия:** CC BY 4.0 (свободное использование и цитирование с обязательным указанием автора)
 
-### Аннотация (Abstract)
+### Аннотация
 
 В документе представлена концепция открытой модульной системы мониторинга и документирования инженерных экспериментов. Её основа: совместное использование классических измерительных приборов (осциллографов, спектроанализаторов, мультиметров, генераторов и источников питания) и дополнительных датчиков, которые можно самостоятельно разрабатывать, изготавливать и размещать непосредственно на исследуемом устройстве или в экспериментальной установке.
 
 В отличие от традиционного измерительного стенда, ориентированного преимущественно на регистрацию электрических сигналов, предлагаемая система должна фиксировать более широкий контекст эксперимента: температуру компонентов, токи и напряжения питания, механические колебания, акустические явления, состояние окружающей среды и другие параметры. Программная платформа объединяет потоки данных, временные отметки, настройки оборудования и действия исследователя в единую хронологическую запись.
 
 Искусственный интеллект рассматривается не как замена измерительным приборам и не как источник неподтверждённых измерений, а как инструмент обработки и интерпретации накопленной информации: сопоставления событий, обнаружения изменений, подготовки пояснений и формирования лабораторного журнала. Концепция ориентирована прежде всего на электронику и радиоэлектронику, но допускает расширение на другие инженерные направления.
+
+#### Abstract
+
+This document presents the concept of an open, modular system for monitoring and documenting engineering experiments. Its foundation is the combined use of conventional measurement instruments (oscilloscopes, spectrum analyzers, multimeters, signal generators, and power supplies) and additional sensors that can be independently designed, built, and deployed directly on the device under test or within the experimental setup.
+
+Unlike traditional measurement setups, which focus primarily on recording electrical signals, the proposed system is designed to capture a broader context of an experiment, including component temperatures, supply currents and voltages, mechanical vibrations, acoustic phenomena, environmental conditions, and other relevant parameters. The software platform brings together data streams, timestamps, equipment settings, and researcher activities into a unified chronological record.
+
+Artificial intelligence is considered neither a replacement for measurement instruments nor a source of unverified measurements, but rather a tool for processing and interpreting the collected information. Its functions include correlating events, detecting changes, preparing explanations, and compiling laboratory logs. The concept is primarily intended for electronics and radio electronics, while allowing for expansion into other engineering fields.
+
 
 ### 1. Проблема: измерительный прибор не описывает эксперимент целиком
 
@@ -258,4 +269,4 @@ keywords: [электроника, радиоэлектроника, радио�
 
 Если вы используете эту концепцию для разработки, обучения или собственных проектов, пожалуйста, указывайте автора:
 
-> TechLab (eaststandart). *Открытая система мониторинга электронных экспериментов: датчики, измерительные приборы и ИИ-документирование*. GitHub, 2026.
+> TechLab (eaststandart). *Открытая система мониторинга электронных экспериментов: датчики, измерительные приборы и ИИ-документирование*. GitHub, 2026. DOI: [10.5281/zenodo.24807289](https://doi.org/10.5281/zenodo.24807289)

@@ -14,11 +14,15 @@ keywords: [радиоэлектроника, радиотехника, элек�
 > **Дата фиксации:** 23 ноября 2026  
 > **Лицензия:** CC BY 4.0 (свободное использование и цитирование с обязательным указанием автора)
 
-### Аннотация (Abstract)
+### Аннотация
 
 В документе представлена концепция открытого, легковесного и кроссплатформенного программно-аппаратного комплекса для анализа низкочастотных сигналов в реальном времени. Проект призван стать функциональной заменой классическому измерительному «Комплексу Шмелёва» на базе открытых стандартов и ОС Linux. Рассмотрена архитектура программного обеспечения, способного масштабироваться от настольных рабочих станций до ультракомпактных встраиваемых систем (на примере карманного терминала **ClockworkPi PicoCalc** с вычислительным модулем **Luckfox Lyra**). Обоснован выбор стека технологий, позволяющего выполнять прецизионный спектральный анализ (БПФ) на маломощных ARM-процессорах без потери точности и скорости отрисовки интерфейса.
 
 ![](github/eaststandart.github.io/assets/img/2026-11-23-otkrytyj-analizator-signalov-1795404772562-2026-11-23.webp)
+
+### Abstract
+
+This document presents the concept of an open-source, lightweight, and cross-platform software-hardware complex for real-time low-frequency signal analysis. The project aims to serve as a functional replacement for the classic Shmelev Measurement Complex based on open standards and Linux OS. The architecture is designed to scale seamlessly from desktop workstations to ultra-compact embedded handheld terminals (such as the ClockworkPi PicoCalc with a Luckfox Lyra module), enabling high-precision FFT spectral analysis on low-power ARM processors without sacrificing accuracy or UI responsiveness.
 
 ### 1. В чём проблема классических измерительных комплексов
 

@@ -38,7 +38,6 @@ Unlike traditional measurement setups, which focus primarily on recording electr
 
 Artificial intelligence is considered neither a replacement for measurement instruments nor a source of unverified measurements, but rather a tool for processing and interpreting the collected information. Its functions include correlating events, detecting changes, preparing explanations, and compiling laboratory logs. The concept is primarily intended for electronics and radio electronics, while allowing for expansion into other engineering fields.
 
-
 ### 1. Проблема: измерительный прибор не описывает эксперимент целиком
 
 Осциллограф показывает форму сигнала и его изменение во времени. Спектроанализатор позволяет исследовать спектральный состав, гармоники и побочные составляющие. Мультиметр фиксирует электрические параметры, а лабораторный источник питания фиксирует задаваемые режимы и, в зависимости от модели, потребляемый ток.
@@ -200,8 +199,6 @@ Artificial intelligence is considered neither a replacement for measurement inst
 8. выводы исследователя и вопросы для следующего опыта.
 
 При этом система должна сохранять ссылки на исходные файлы и конкретные фрагменты данных, на которых основано каждое существенное утверждение. Текст, сформированный ИИ, является подготовленным описанием, а не заменой первичного протокола измерений.
-
-
 
 ### 6. Практические сценарии применения
 

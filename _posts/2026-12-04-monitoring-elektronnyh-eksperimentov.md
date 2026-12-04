@@ -14,6 +14,14 @@ keywords: [электроника, радиоэлектроника, радио�
 > **Дата фиксации:** 4 декабря 2026  
 > **Лицензия:** CC BY 4.0 (свободное использование и цитирование с обязательным указанием автора)
 
+### Описание
+
+The document presents a concept for an open, modular system that combines conventional electronic measurement instruments with independently developed sensors to monitor and document engineering experiments. It explores an integrated approach to collecting experimental data, synchronizing measurements, and using artificial intelligence to support analysis and laboratory documentation. The concept is primarily focused on electronics and radio electronics and is intended as a foundation for further development and practical implementation.
+
+### Description
+
+Документ представляет концепцию открытой модульной системы, объединяющей классические электронные измерительные приборы и самостоятельно разрабатываемые датчики для мониторинга и документирования инженерных экспериментов. Рассматривается комплексный подход к сбору экспериментальных данных, синхронизации измерений и применению искусственного интеллекта для поддержки анализа и ведения лабораторной документации. Концепция ориентирована прежде всего на электронику и радиоэлектронику и служит основой для дальнейшей разработки и практической реализации.
+
 ### Аннотация
 
 В документе представлена концепция открытой модульной системы мониторинга и документирования инженерных экспериментов. Её основа: совместное использование классических измерительных приборов (осциллографов, спектроанализаторов, мультиметров, генераторов и источников питания) и дополнительных датчиков, которые можно самостоятельно разрабатывать, изготавливать и размещать непосредственно на исследуемом устройстве или в экспериментальной установке.

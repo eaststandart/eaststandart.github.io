@@ -1,7 +1,7 @@
 ---
 layout: page
-title: "Открытая система мониторинга электронных экспериментов"
-description: "Концепция модульной системы, объединяющей самостоятельно изготовленные датчики, электронные измерительные приборы и ИИ для регистрации, анализа и документирования инженерных экспериментов."
+title: "Система мониторинга электронных экспериментов"
+description: "Открытая система мониторинга электронных экспериментов. Концепция модульной системы, объединяющей самостоятельно изготовленные датчики, электронные измерительные приборы и ИИ для регистрации, анализа и документирования инженерных экспериментов."
 date: 2026-12-04
 author: ["TechLab"]
 keywords: [электроника, радиоэлектроника, радиотехника, датчики, сенсоры, измерительная техника, сбор данных, логгирование, мониторинг, осциллограф, спектроанализатор, АЦП, микроконтроллеры, встраиваемые системы, ИИ, искусственный интеллект, инженерные эксперименты, открытое оборудование, автоматизация измерений]
@@ -16,11 +16,11 @@ keywords: [электроника, радиоэлектроника, радио�
 
 ### Описание
 
-The document presents a concept for an open, modular system that combines conventional electronic measurement instruments with independently developed sensors to monitor and document engineering experiments. It explores an integrated approach to collecting experimental data, synchronizing measurements, and using artificial intelligence to support analysis and laboratory documentation. The concept is primarily focused on electronics and radio electronics and is intended as a foundation for further development and practical implementation.
+Документ представляет концепцию открытой модульной системы, объединяющей классические электронные измерительные приборы и самостоятельно разрабатываемые датчики для мониторинга и документирования инженерных экспериментов. Рассматривается комплексный подход к сбору экспериментальных данных, синхронизации измерений и применению искусственного интеллекта для поддержки анализа и ведения лабораторной документации. Концепция ориентирована прежде всего на электронику и радиоэлектронику и служит основой для дальнейшей разработки и практической реализации.
 
 ### Description
 
-Документ представляет концепцию открытой модульной системы, объединяющей классические электронные измерительные приборы и самостоятельно разрабатываемые датчики для мониторинга и документирования инженерных экспериментов. Рассматривается комплексный подход к сбору экспериментальных данных, синхронизации измерений и применению искусственного интеллекта для поддержки анализа и ведения лабораторной документации. Концепция ориентирована прежде всего на электронику и радиоэлектронику и служит основой для дальнейшей разработки и практической реализации.
+The document presents a concept for an open, modular system that combines conventional electronic measurement instruments with independently developed sensors to monitor and document engineering experiments. It explores an integrated approach to collecting experimental data, synchronizing measurements, and using artificial intelligence to support analysis and laboratory documentation. The concept is primarily focused on electronics and radio electronics and is intended as a foundation for further development and practical implementation.
 
 ### Аннотация
 

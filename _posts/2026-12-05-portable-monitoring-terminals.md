@@ -1,7 +1,7 @@
 ---
 layout: page
-title: "Портативные измерительно-вычислительные терминалы в системе мониторинга электронных экспериментов"
-description: "Концепция применения карманных компьютеров, кибердеков и других портативных вычислительных платформ в качестве терминалов для подключения датчиков, сбора экспериментальных данных и взаимодействия с внешними системами анализа на основе ИИ."
+title: "Портативные терминалы мониторинга электронных экспериментов"
+description: "Портативные измерительно-вычислительные терминалы в системе мониторинга электронных экспериментов. Концепция применения карманных компьютеров, кибердеков и других портативных вычислительных платформ в качестве терминалов для подключения датчиков, сбора экспериментальных данных и взаимодействия с внешними системами анализа на основе ИИ."
 date: 2026-12-05
 author: ["TechLab"]
 keywords: [портативные терминалы, карманные компьютеры, кибердеки, портативные компьютеры, clockworkpi, picocalc, raspberry pi pico, rp2040, rp2350, электроника, радиоэлектроника, датчики, сенсоры, сбор данных, мониторинг, измерительная техника, микроконтроллеры, встраиваемые системы, открытое оборудование, искусственный интеллект, лабораторная автоматизация, инженерные эксперименты]
@@ -13,15 +13,13 @@ published: false
 > **Дата фиксации:** 4 декабря 2026  
 > **Лицензия:** CC BY 4.0 (свободное использование и цитирование с обязательным указанием автора)
 
-
 ### Описание
-
-The document explores the use of portable computing devices — including handheld computers, cyberdecks, and compact single-board platforms — as measurement and data-acquisition terminals in an open system for monitoring engineering experiments. It describes how such devices can connect external sensors, collect and preprocess experimental data, display and store measurements, and transmit them to external computers or servers for further analysis. ClockworkPi PicoCalc is examined as a practical hardware example, with particular attention to its interfaces, capabilities, limitations, and integration into distributed monitoring architectures with AI-assisted analysis.
-
-### Description
 
 Документ рассматривает применение портативных вычислительных устройств — карманных компьютеров, кибердеков и компактных одноплатных платформ — в качестве измерительно-вычислительных терминалов открытой системы мониторинга инженерных экспериментов. Описывается подключение внешних датчиков, сбор и предварительная обработка экспериментальных данных, отображение и локальное сохранение измерений, а также передача информации на внешние компьютеры и серверы для дальнейшего анализа. В качестве практического аппаратного примера подробно рассматривается ClockworkPi PicoCalc, его интерфейсы, возможности и ограничения, а также варианты интеграции в распределённую систему мониторинга с использованием ИИ.
 
+### Description
+
+The document explores the use of portable computing devices — including handheld computers, cyberdecks, and compact single-board platforms — as measurement and data-acquisition terminals in an open system for monitoring engineering experiments. It describes how such devices can connect external sensors, collect and preprocess experimental data, display and store measurements, and transmit them to external computers or servers for further analysis. ClockworkPi PicoCalc is examined as a practical hardware example, with particular attention to its interfaces, capabilities, limitations, and integration into distributed monitoring architectures with AI-assisted analysis.
 
 ### Связь с основной концепцией
 

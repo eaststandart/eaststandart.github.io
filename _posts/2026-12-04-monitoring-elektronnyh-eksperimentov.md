@@ -22,7 +22,7 @@ keywords: [электроника, радиоэлектроника, радио�
 
 Искусственный интеллект рассматривается не как замена измерительным приборам и не как источник неподтверждённых измерений, а как инструмент обработки и интерпретации накопленной информации: сопоставления событий, обнаружения изменений, подготовки пояснений и формирования лабораторного журнала. Концепция ориентирована прежде всего на электронику и радиоэлектронику, но допускает расширение на другие инженерные направления.
 
-#### Abstract
+### Abstract
 
 This document presents the concept of an open, modular system for monitoring and documenting engineering experiments. Its foundation is the combined use of conventional measurement instruments (oscilloscopes, spectrum analyzers, multimeters, signal generators, and power supplies) and additional sensors that can be independently designed, built, and deployed directly on the device under test or within the experimental setup.
 

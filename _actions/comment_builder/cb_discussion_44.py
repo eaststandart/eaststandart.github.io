@@ -174,9 +174,10 @@ def _format_video_block(title, description, media_content):
 
 def _parse_footer(footer):
     """Извлекает переопределения автора, места и источника; остальные строки сохраняет."""
-    values = {"author": None, "place": None, "source": None}
+    values = {"author": None, "work": None, "place": None, "source": None}
     labels = {
         "автор": "author",
+        "проект": "work",
         "место": "place",
         "источник": "source",
     }
@@ -258,6 +259,7 @@ def format_comment(markdown: str, metadata=None) -> str:
         "",
         f"👨🏻‍🎓 **Автор:**{(' ' + author) if author else ''}",
         f"👨‍🏫 **Преподаватель:** {teacher}",
+        *([f"🛠️ **Проект:** {footer_values['work']}"] if footer_values["work"] else []),
         f"🏢 **Место:** {place}",
         f"🌐 **Источник:** {source}",
     ])

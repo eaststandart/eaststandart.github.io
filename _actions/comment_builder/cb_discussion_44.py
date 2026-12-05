@@ -177,7 +177,7 @@ def _parse_footer(footer):
     values = {"author": None, "work": None, "place": None, "source": None}
     labels = {
         "автор": "author",
-        "в работе": "work",
+        "проект": "work",
         "место": "place",
         "источник": "source",
     }
@@ -259,7 +259,7 @@ def format_comment(markdown: str, metadata=None) -> str:
         "",
         f"👨🏻‍🎓 **Автор:**{(' ' + author) if author else ''}",
         f"👨‍🏫 **Преподаватель:** {teacher}",
-        *([f"🛠️ **В работе:** {footer_values['work']}"] if footer_values["work"] else []),
+        *([f"🛠️ **Проект:** {footer_values['work']}"] if footer_values["work"] else []),
         f"🏢 **Место:** {place}",
         f"🌐 **Источник:** {source}",
     ])

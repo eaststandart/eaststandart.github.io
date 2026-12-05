@@ -258,8 +258,8 @@ def format_comment(markdown: str, metadata=None) -> str:
     result.extend([
         "",
         f"👨🏻‍🎓 **Автор:**{(' ' + author) if author else ''}",
-        *([f"🛠️ **Проект:** {footer_values['work']}"] if footer_values["work"] else []),
         f"👨‍🏫 **Преподаватель:** {teacher}",
+        *([f"🛠️ **Проект:** {footer_values['work']}"] if footer_values["work"] else []),
         f"🏢 **Место:** {place}",
         f"🌐 **Источник:** {source}",
     ])

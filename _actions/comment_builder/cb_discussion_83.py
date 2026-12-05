@@ -203,8 +203,8 @@ def _format_video_block(title, description, media_content):
 
 
 def _parse_footer(footer):
-    """Извлекает переопределения В кадре, Места и Источника."""
-    values = {"В кадре": None, "Место": None, "Источник": None}
+    """Извлекает переопределения В кадре, В работе, Места и Источника."""
+    values = {"В кадре": None, "В работе": None, "Место": None, "Источник": None}
     labels = {key.casefold(): key for key in values}
     remaining = []
 
@@ -287,6 +287,7 @@ def format_comment(markdown: str, metadata=None) -> str:
         "",
         f"🎬 **В кадре:** {in_frame}",
         f"👨‍🏫 **Преподаватель:** {teacher}",
+        *([f"🛠️ **В работе:** {footer_values['В работе']}"] if footer_values["В работе"] else []),
         f"🏢 **Место:** {place}",
         f"🌐 **Источник:** {source}",
     ])

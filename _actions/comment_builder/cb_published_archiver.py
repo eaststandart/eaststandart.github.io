@@ -194,16 +194,35 @@ def _build_archived_manifest(package, publish_result):
                 replacement = f"![{attachment_name}|200]({url})"
             archived_body = pattern.sub(replacement, archived_body)
 
-        archived_body = re.sub(
-            r"(?m)^(!\[[^\]\r\n]*\]\([^\r\n]*\))\r?\n[ \t]*\r?\n(?=!\[)",
-            r"\1\n",
-            archived_body,
-        )
-        archived_body = re.sub(
-            r"(?m)^(\[[^\]\r\n]*\]\([^\r\n]*\))\r?\n[ \t]*\r?\n(?=\[)",
-            r"\1\n",
-            archived_body,
-        )
+        photo_names = [
+            re.escape(upload_names[name])
+            for name, item in media_by_name.items()
+            if item.get("type") == "photo"
+            or (item.get("type") not in ("photo", "video")
+                and os.path.splitext(name)[1].lower() == ".webp")
+        ]
+        video_names = [
+            re.escape(upload_names[name])
+            for name, item in media_by_name.items()
+            if item.get("type") == "video"
+            or (item.get("type") not in ("photo", "video")
+                and os.path.splitext(name)[1].lower() != ".webp")
+        ]
+
+        for names, prefix, suffix in (
+            (photo_names, r"!\[", r"\|200\]"),
+            (video_names, r"\[", r"\]"),
+        ):
+            if not names:
+                continue
+            names_pattern = "(?:" + "|".join(names) + ")"
+            media_line = prefix + names_pattern + suffix + r"\([^\r\n]*\)"
+            pattern = re.compile(
+                r"(?m)^(" + media_line + r")\r?\n[ \t]*\r?\n(?=" +
+                media_line + r"$)"
+            )
+            while pattern.search(archived_body):
+                archived_body = pattern.sub(r"\1\n", archived_body)
     except Exception as error:
         raise CommentBuilderArchiveError(
             f"Не удалось заменить ссылки на медиа в исходном манифесте: {error}"

@@ -195,13 +195,13 @@ def _build_archived_manifest(package, publish_result):
             archived_body = pattern.sub(replacement, archived_body)
 
         archived_body = re.sub(
-            r"(?m)^(!\\[[^\\]\\r\\n]*\\]\\([^\\r\\n]*\\))\\r?\\n[ \\t]*\\r?\\n(?=!\\[)",
-            r"\\1\\n",
+            r"(?m)^(!\[[^\]\r\n]*\]\([^\r\n]*\))\r?\n[ \t]*\r?\n(?=!\[)",
+            r"\1\n",
             archived_body,
         )
         archived_body = re.sub(
-            r"(?m)^(\\[[^\\]\\r\\n]*\\]\\([^\\r\\n]*\\))\\r?\\n[ \\t]*\\r?\\n(?=\\[)",
-            r"\\1\\n",
+            r"(?m)^(\[[^\]\r\n]*\]\([^\r\n]*\))\r?\n[ \t]*\r?\n(?=\[)",
+            r"\1\n",
             archived_body,
         )
     except Exception as error:

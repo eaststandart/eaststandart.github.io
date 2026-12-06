@@ -194,42 +194,24 @@ def _build_archived_manifest(package, publish_result):
                 replacement = f"![{attachment_name}|200]({url})"
             archived_body = pattern.sub(replacement, archived_body)
 
-        photo_names = [
+        media_names = [
             re.escape(upload_names[name])
-            for name, item in media_by_name.items()
-            if item.get("type") == "photo"
-            or (item.get("type") not in ("photo", "video")
-                and os.path.splitext(name)[1].lower() == ".webp")
+            for name in media_by_name
         ]
-        video_names = [
-            re.escape(upload_names[name])
-            for name, item in media_by_name.items()
-            if item.get("type") == "video"
-            or (item.get("type") not in ("photo", "video")
-                and os.path.splitext(name)[1].lower() != ".webp")
-        ]
-
-        media_patterns = []
-        if photo_names:
-            photo_names_pattern = "(?:" + "|".join(photo_names) + ")"
-            media_patterns.append(re.compile(
-                r"(?m)^(!\[" + photo_names_pattern +
-                r"\|200\]\([^\r\n]*\))\r?\n[ \t]*\r?\n(?=!\["
-                + photo_names_pattern + r"\|200\]\([^\r\n]*\)$)"
-            ))
-        if video_names:
-            video_names_pattern = "(?:" + "|".join(video_names) + ")"
-            media_patterns.append(re.compile(
-                r"(?m)^(\[" + video_names_pattern +
-                r"\]\([^\r\n]*\))\r?\n[ \t]*\r?\n(?=\["
-                + video_names_pattern + r"\]\([^\r\n]*\)$)"
-            ))
+        media_pattern = None
+        if media_names:
+            names_pattern = "(?:" + "|".join(media_names) + ")"
+            media_line = r"!?\[" + names_pattern + r"(?:\|200)?\]\([^\r\n]*\)"
+            media_pattern = re.compile(
+                r"(?m)^(" + media_line + r")\r?\n[ \t]*\r?\n(?=" +
+                media_line + r"$)"
+            )
 
         def compact_media_block(match):
             block = match.group(2)
-            for pattern in media_patterns:
-                while pattern.search(block):
-                    block = pattern.sub(r"\1\n", block)
+            if media_pattern is not None:
+                while media_pattern.search(block):
+                    block = media_pattern.sub(r"\1\n", block)
             return match.group(1) + block
 
         archived_body = re.sub(

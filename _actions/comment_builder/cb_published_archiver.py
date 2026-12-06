@@ -193,6 +193,17 @@ def _build_archived_manifest(package, publish_result):
             else:
                 replacement = f"![{attachment_name}|200]({url})"
             archived_body = pattern.sub(replacement, archived_body)
+
+        archived_body = re.sub(
+            r"(?m)^(!\\[[^\\]\\r\\n]*\\]\\([^\\r\\n]*\\))\\r?\\n[ \\t]*\\r?\\n(?=!\\[)",
+            r"\\1\\n",
+            archived_body,
+        )
+        archived_body = re.sub(
+            r"(?m)^(\\[[^\\]\\r\\n]*\\]\\([^\\r\\n]*\\))\\r?\\n[ \\t]*\\r?\\n(?=\\[)",
+            r"\\1\\n",
+            archived_body,
+        )
     except Exception as error:
         raise CommentBuilderArchiveError(
             f"Не удалось заменить ссылки на медиа в исходном манифесте: {error}"

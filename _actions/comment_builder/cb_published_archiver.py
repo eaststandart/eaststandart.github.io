@@ -209,20 +209,34 @@ def _build_archived_manifest(package, publish_result):
                 and os.path.splitext(name)[1].lower() != ".webp")
         ]
 
-        for names, prefix, suffix in (
-            (photo_names, r"!\[", r"\|200\]"),
-            (video_names, r"\[", r"\]"),
-        ):
-            if not names:
-                continue
-            names_pattern = "(?:" + "|".join(names) + ")"
-            media_line = prefix + names_pattern + suffix + r"\([^\r\n]*\)"
-            pattern = re.compile(
-                r"(?m)^(" + media_line + r")\r?\n[ \t]*\r?\n(?=" +
-                media_line + r"$)"
-            )
-            while pattern.search(archived_body):
-                archived_body = pattern.sub(r"\1\n", archived_body)
+        media_patterns = []
+        if photo_names:
+            photo_names_pattern = "(?:" + "|".join(photo_names) + ")"
+            media_patterns.append(re.compile(
+                r"(?m)^(!\[" + photo_names_pattern +
+                r"\|200\]\([^\r\n]*\))\r?\n[ \t]*\r?\n(?=!\["
+                + photo_names_pattern + r"\|200\]\([^\r\n]*\)$)"
+            ))
+        if video_names:
+            video_names_pattern = "(?:" + "|".join(video_names) + ")"
+            media_patterns.append(re.compile(
+                r"(?m)^(\[" + video_names_pattern +
+                r"\]\([^\r\n]*\))\r?\n[ \t]*\r?\n(?=\["
+                + video_names_pattern + r"\]\([^\r\n]*\)$)"
+            ))
+
+        def compact_media_block(match):
+            block = match.group(2)
+            for pattern in media_patterns:
+                while pattern.search(block):
+                    block = pattern.sub(r"\1\n", block)
+            return match.group(1) + block
+
+        archived_body = re.sub(
+            r"(?ms)(^### Медиафайлы[ \t]*\r?\n)(.*?)(?=^#{1,3}[ \t]+|\Z)",
+            compact_media_block,
+            archived_body,
+        )
     except Exception as error:
         raise CommentBuilderArchiveError(
             f"Не удалось заменить ссылки на медиа в исходном манифесте: {error}"

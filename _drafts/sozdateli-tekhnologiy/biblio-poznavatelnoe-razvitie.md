@@ -329,7 +329,17 @@ published: false
 
 **Финансирование и благодарности:** в статье выражена благодарность за поддержку MIT Portugal Program, Texas Instruments и Coilcraft. Это следует учитывать при оценке контекста разработки курса и аппаратной платформы; сама статья не сообщает о финансировании со стороны Arduino или LEGO.
 
-### 9.2. Assessing the impact of LEGO® construction training on spatial and mathematical skills
+### 9.2. Computer Engineering Education Experiences with RISC-V Architectures—From Computer Architecture to Microcontrollers
+
+**Авторы:** Peter Jamieson, Huan Le, Nathan Martin, Tyler McGrew, Yicheng Qian, Eric Schonauer, Alan Ehret, Michel A. Kinsy. **Год:** 2022.  
+**Издание:** *Journal of Low Power Electronics and Applications*, 12(3), 45.  
+**DOI:** [10.3390/jlpea12030045](https://doi.org/10.3390/jlpea12030045).
+
+**Изучалось:** описаны два учебных проекта студентов компьютерной инженерии: разработка процессора RISC-V на FPGA и создание Arduino-подобного микроконтроллера на основе готового ядра RISC-V с реализацией аппаратных и программных средств ввода-вывода, таймеров и прерываний.
+
+**Для нас:** работа показывает, что использование готовой платформы и изучение аппаратной основы могут сочетаться в учебной программе. Однако это описание университетского опыта, а не сравнительное исследование и не проверка влияния такого подхода на познавательное развитие детей.
+
+### 9.3. Assessing the impact of LEGO® construction training on spatial and mathematical skills
 
 **Авторы:** Emily McDougal, Priya Silverstein, Oscar Treleaven, Lewis Jerrom, Katie Gilligan-Lee, Camilla Gilmore, Emily K. Farran. **Год:** 2024 (впервые опубликовано онлайн 5 июля 2023 года).  
 **Издание:** *Developmental Science*, 27(2), e13432.  

@@ -276,7 +276,7 @@ published: false
 
 ### 8.2. Bridging inquiry-based science and constructionism: Exploring the alignment between students tinkering with code of computational models and goals of inquiry
 
-**Авторы:** исследовательская группа под руководством Wagh и коллег. **Год:** 2017.  
+**Авторы:** Aditi Wagh, Kate Cook-Whitt, Uri Wilensky. **Год:** 2017.  
 **Издание:** *Journal of Research in Science Teaching*, 54(5), 615–641.  
 **DOI:** [10.1002/tea.21379](https://doi.org/10.1002/tea.21379)  
 **Тип:** качественный анализ видеозаписей и интервью с 11 учащимися 10-го класса.

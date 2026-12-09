@@ -2569,7 +2569,7 @@ published: false
 
 ### 29.4. The Effects of Integrated STEM Education on K12 Students’ Achievements: A Meta-Analysis
 
-**Авторы:** Boyin Chen, Juanjuan Chen и соавторы. **Год:** 2025 (опубликовано онлайн 27 февраля 2025 года; выпуск журнала — 2026).  
+**Авторы:** Boyin Chen, Juanjuan Chen, Minhong Wang, Chin-Chung Tsai, Paul A. Kirschner. **Год:** 2025 (опубликовано онлайн 27 февраля 2025 года; выпуск журнала — 2026).  
 **Издание:** *Review of Educational Research*, 96(2), 619–668.  
 **Тип:** метаанализ 124 исследований интегрированного STEM-образования в K–12, опубликованных в 2010–2022 годах.  
 **DOI:** [10.3102/00346543251318297](https://doi.org/10.3102/00346543251318297).

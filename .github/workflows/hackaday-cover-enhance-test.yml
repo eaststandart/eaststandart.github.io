@@ -13,7 +13,7 @@ on:
     branches: ["main"]
     paths:
       - ".github/workflows/hackaday-cover-enhance-test.yml"
-      - "_actions/hackaday-cover/tests/enhancement/test-enhancement.py"
+      - "_actions/hackaday-cover/build/enhancement.py"
       - "_actions/hackaday-cover/assets/source/*.webp"
       - "_actions/hackaday-cover/assets/background/bkg2.jpg"
       - "_actions/hackaday-cover/assets/reference/hackaday-cover-1900x800.png"
@@ -43,13 +43,13 @@ jobs:
         run: python -m pip install --disable-pip-version-check Pillow
 
       - name: Generate enhancement variants
-        run: python _actions/hackaday-cover/tests/enhancement/test-enhancement.py
+        run: python _actions/hackaday-cover/build/enhancement.py
 
       - name: Upload comparison and full-size variants
         uses: actions/upload-artifact@v4
         with:
           name: hackaday-cover-enhancement-test
           path: |
-            _actions/hackaday-cover/tests/enhancement/results/
+            _actions/hackaday-cover/output/enhancement/
           if-no-files-found: error
           retention-days: 7

@@ -9,8 +9,8 @@
 - `assets/source/` — фотографии для основной сборки и теста спутника.
 - `assets/background/` — общий фон мастерской.
 - `assets/reference/` — исходные, исторические и сравнительные материалы.
-- `tests/satellite/` — тест обработки фотографии спутника.
-- `tests/enhancement/` — тест вариантов цветокоррекции.
+- `build/satellite.py` — экспериментальная обработка фотографии спутника; результаты теста сохраняются в `output/satellite/`.
+- `build/enhancement.py` — экспериментальные варианты цветокоррекции; результаты сохраняются в `output/enhancement/`.
 - `output/` — результаты основной сборки обложки.
 
 ## Workflows
@@ -19,4 +19,4 @@
 - `.github/workflows/hackaday-satellite-test.yml` — тест обработки спутника. Установка выбранного результата выполняется только при наличии маркера `[install-satellite]` в сообщении push.
 - `.github/workflows/hackaday-cover-enhance-test.yml` — тест цветокоррекции без изменения исходников и публикации обложки.
 
-Результаты тестов сохраняются в `tests/*/results/` и передаются как GitHub Actions artifacts.
+Результаты тестов сохраняются в `output/satellite/` и `output/enhancement/` и передаются как GitHub Actions artifacts.

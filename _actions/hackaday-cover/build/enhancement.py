@@ -9,7 +9,7 @@
 @version 2.2.0
 
 Исходный коллаж и фотографии не изменяются.
-Результаты записываются только в _actions/hackaday-cover/tests/enhancement/results/.
+Результаты записываются только в _actions/hackaday-cover/output/enhancement/.
 """
 
 from pathlib import Path
@@ -17,10 +17,10 @@ import shutil
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 BASE_DIR = ROOT / "_actions" / "hackaday-cover"
 ASSETS_DIR = BASE_DIR / "assets"
-OUTPUT_DIR = BASE_DIR / "tests" / "enhancement" / "results"
+OUTPUT_DIR = BASE_DIR / "output" / "enhancement"
 
 SOURCE = BASE_DIR / "output" / "hackaday-cover-1950x700-bkg2-test.png"
 REFERENCE = ASSETS_DIR / "reference" / "hackaday-cover-1900x800.png"

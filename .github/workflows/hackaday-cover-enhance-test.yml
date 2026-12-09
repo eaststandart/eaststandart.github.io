@@ -14,8 +14,10 @@ on:
     paths:
       - ".github/workflows/hackaday-cover-enhance-test.yml"
       - "_actions/hackaday-cover/tests/enhancement/test-enhancement.py"
-      - "_actions/hackaday-cover/img-cover/*.webp"
-      - "_actions/hackaday-cover/img-cover/bkg2.jpg"
+      - "_actions/hackaday-cover/assets/source/*.webp"
+      - "_actions/hackaday-cover/assets/background/bkg2.jpg"
+      - "_actions/hackaday-cover/assets/reference/hackaday-cover-1900x800.png"
+      - "_actions/hackaday-cover/output/hackaday-cover-1950x700-bkg2-test.png"
   workflow_dispatch:
 
 permissions:

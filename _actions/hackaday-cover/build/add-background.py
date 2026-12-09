@@ -3,12 +3,12 @@
 """
 @module  hackaday-cover.py
 @about   Модуль обработки фоновых областей обложки Hackaday.
-@purpose Принимает базовый коллаж 1950x700 px, заменяет верхнюю и нижнюю фоновые области изображением мастерской из img-cover/bkg2.jpg, сохраняя центральную полосу фотографий без изменений.
+@purpose Принимает базовый коллаж 1950x700 px, заменяет верхнюю и нижнюю фоновые области изображением мастерской из assets/background/bkg2.jpg, сохраняя центральную полосу фотографий без изменений.
 @author  TechLab
 @version 1.4.0
 
 Запуск из корня репозитория:
-    python _actions/hackaday-cover/hackaday-cover.py
+    python _actions/hackaday-cover/build/add-background.py
 
 Требуется:
     python -m pip install pillow
@@ -17,7 +17,7 @@
     hackaday-cover-1950x700.png
 
 Выход:
-    img-cover/hackaday-cover-1950x700-bkg2-test.png
+    output/hackaday-cover-1950x700-bkg2-test.png
 
 Центральная полоса с фотографиями остаётся неизменной; верхняя и нижняя
 области заполняются размытым фоном из bkg2.jpg.
@@ -28,10 +28,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-IMG_DIR = ROOT / "img-cover"
-SOURCE = IMG_DIR / "hackaday-cover-1950x700.png"
-OUTPUT = IMG_DIR / "hackaday-cover-1950x700-bkg2-test.png"
-WORKSHOP_SOURCE = IMG_DIR / "bkg2.jpg"
+ASSETS_DIR = ROOT / "assets"
+SOURCE = ROOT / "output" / "hackaday-cover-1950x700.png"
+OUTPUT = ROOT / "output" / "hackaday-cover-1950x700-bkg2-test.png"
+WORKSHOP_SOURCE = ASSETS_DIR / "background" / "bkg2.jpg"
 
 WIDTH, HEIGHT = 1950, 700
 PHOTO_TOP = 126
@@ -102,7 +102,7 @@ def main() -> None:
     if not SOURCE.is_file():
         raise FileNotFoundError(
             f"Не найден исходный файл: {SOURCE}\n"
-            "Проверьте наличие исходного PNG в папке img-cover."
+            "Проверьте наличие исходного PNG в папке output."
         )
 
     with Image.open(SOURCE) as opened:

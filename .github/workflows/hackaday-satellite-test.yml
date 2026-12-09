@@ -14,7 +14,7 @@ on:
     paths:
       - ".github/workflows/hackaday-satellite-test.yml"
       - "_actions/hackaday-cover/tests/satellite/test-satellite.py"
-      - "_actions/hackaday-cover/img-cover/sputnik-1-01.webp"
+      - "_actions/hackaday-cover/assets/source/sputnik-1-01.webp"
   workflow_dispatch:
 
 permissions:
@@ -43,21 +43,21 @@ jobs:
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[install-satellite]')
         run: |
           set -euo pipefail
-          image_dir="_actions/hackaday-cover/img-cover"
-          original="$image_dir/sputnik-1-01.webp"
-          preserved="$image_dir/sputnik-1-01_origin.webp"
+          source_dir="_actions/hackaday-cover/assets/source"
+          reference_dir="_actions/hackaday-cover/assets/reference"
+          original="$source_dir/sputnik-1-01.webp"
+          preserved="$reference_dir/sputnik-1-01_origin.webp"
           processed="_actions/hackaday-cover/tests/satellite/results/sputnik-01-brighter-shelves-v9.webp"
 
           test -s "$original"
           test -s "$processed"
-          if [ -e "$preserved" ]; then
-            echo "Preserved original already exists; refusing to overwrite it."
-            exit 1
+          if [ ! -s "$preserved" ]; then
+            cp "$original" "$preserved"
+            git add "$preserved"
           fi
 
-          git mv "$original" "$preserved"
           cp "$processed" "$original"
-          git add "$preserved" "$original"
+          git add "$original"
           git diff --cached --check
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

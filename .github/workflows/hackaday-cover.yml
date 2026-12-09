@@ -1,7 +1,7 @@
 # ==============================================================================
 # @module  hackaday-cover.yml
 # @about   Модуль автоматической сборки обложки Hackaday.
-# @purpose Собирает обложку 1950x700 px из фотографий img-cover, применяет общий фон и сохраняет результаты в репозитории.
+# @purpose Собирает обложку 1950x700 px из исходных фотографий, применяет общий фон и сохраняет результаты в репозитории.
 # @author  TechLab
 # @version 4.3.1
 # ==============================================================================
@@ -15,8 +15,8 @@ on:
       - ".github/workflows/hackaday-cover.yml"
       - "_actions/hackaday-cover/build/build-cover.py"
       - "_actions/hackaday-cover/build/add-background.py"
-      - "_actions/hackaday-cover/img-cover/bkg2.jpg"
-      - "_actions/hackaday-cover/img-cover/*.webp"
+      - "_actions/hackaday-cover/assets/background/bkg2.jpg"
+      - "_actions/hackaday-cover/assets/source/*.webp"
   workflow_dispatch:
 
 permissions:
@@ -46,12 +46,12 @@ jobs:
         with:
           name: hackaday-cover-source-images
           path: |
-            _actions/hackaday-cover/img-cover/bkg2.jpg
-            _actions/hackaday-cover/img-cover/sputnik-1-01.webp
-            _actions/hackaday-cover/img-cover/elektronnyj-organ-02.webp
-            _actions/hackaday-cover/img-cover/pano-uslovnye-oboznachaniya-01.webp
-            _actions/hackaday-cover/img-cover/metronom-signalnyj-21.webp
-            _actions/hackaday-cover/img-cover/detektor-pereliva-09.webp
+            _actions/hackaday-cover/assets/background/bkg2.jpg
+            _actions/hackaday-cover/assets/source/sputnik-1-01.webp
+            _actions/hackaday-cover/assets/source/elektronnyj-organ-02.webp
+            _actions/hackaday-cover/assets/source/pano-uslovnye-oboznachaniya-01.webp
+            _actions/hackaday-cover/assets/source/metronom-signalnyj-21.webp
+            _actions/hackaday-cover/assets/source/detektor-pereliva-09.webp
           if-no-files-found: error
           retention-days: 7
 
@@ -66,8 +66,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _actions/hackaday-cover/img-cover/hackaday-cover-1950x700.png
-          git add _actions/hackaday-cover/img-cover/hackaday-cover-1950x700-bkg2-test.png
+          git add _actions/hackaday-cover/output/hackaday-cover-1950x700.png
+          git add _actions/hackaday-cover/output/hackaday-cover-1950x700-bkg2-test.png
           if ! git diff --cached --quiet; then
             git commit -m "Build Hackaday cover 1950x700"
             git push
@@ -80,7 +80,7 @@ jobs:
         with:
           name: hackaday-cover-1950x700-bkg2-test
           path: |
-            _actions/hackaday-cover/img-cover/hackaday-cover-1950x700.png
-            _actions/hackaday-cover/img-cover/hackaday-cover-1950x700-bkg2-test.png
+            _actions/hackaday-cover/output/hackaday-cover-1950x700.png
+            _actions/hackaday-cover/output/hackaday-cover-1950x700-bkg2-test.png
           if-no-files-found: error
           retention-days: 7

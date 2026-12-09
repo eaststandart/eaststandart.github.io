@@ -19,12 +19,12 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[4]
 BASE_DIR = ROOT / "_actions" / "hackaday-cover"
-IMG_DIR = BASE_DIR / "img-cover"
+ASSETS_DIR = BASE_DIR / "assets"
 OUTPUT_DIR = BASE_DIR / "tests" / "enhancement" / "results"
 
-SOURCE = IMG_DIR / "hackaday-cover-1950x700-bkg2-test.png"
-REFERENCE = IMG_DIR / "hackaday-cover-1900x800.png"
-WORKSHOP_SOURCE = IMG_DIR / "bkg2.jpg"
+SOURCE = BASE_DIR / "output" / "hackaday-cover-1950x700-bkg2-test.png"
+REFERENCE = ASSETS_DIR / "reference" / "hackaday-cover-1900x800.png"
+WORKSHOP_SOURCE = ASSETS_DIR / "background" / "bkg2.jpg"
 
 WIDTH, HEIGHT = 1950, 700
 PHOTO_TOP, PHOTO_BOTTOM = 126, 574

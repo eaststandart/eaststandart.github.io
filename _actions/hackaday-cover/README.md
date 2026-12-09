@@ -16,7 +16,7 @@
 ## Workflows
 
 - `.github/workflows/hackaday-cover.yml` — основная сборка и сохранение двух итоговых PNG.
-- `.github/workflows/hackaday-satellite-test.yml` — тест обработки спутника. Установка выбранного результата выполняется только при наличии маркера `[install-satellite]` в сообщении push.
-- `.github/workflows/hackaday-cover-enhance-test.yml` — тест цветокоррекции без изменения исходников и публикации обложки.
+- `.github/workflows/hackaday-satellite.yml` — тест обработки спутника. Установка выбранного результата выполняется только при наличии маркера `[install-satellite]` в сообщении push.
+- `.github/workflows/hackaday-cover-enhance.yml` — тест цветокоррекции без изменения исходников и публикации обложки.
 
 Результаты тестов сохраняются в `output/satellite/` и `output/enhancement/` и передаются как GitHub Actions artifacts.

@@ -1,18 +1,18 @@
 # ==============================================================================
-# @module  hackaday-satellite-test.yml
+# @module  hackaday-satellite.yml
 # @about   Изолированный тест коррекции первого фото для обложки Hackaday.
 # @purpose Осветляет исходник спутника и подчёркивает медную проволоку без изменения оригинала.
 # @author  TechLab
 # @version 1.3.0
 # ==============================================================================
 
-name: Hackaday Satellite Photo Test
+name: Hackaday Satellite Photo
 
 on:
   push:
     branches: ["main"]
     paths:
-      - ".github/workflows/hackaday-satellite-test.yml"
+      - ".github/workflows/hackaday-satellite.yml"
       - "_actions/hackaday-cover/build/satellite.py"
       - "_actions/hackaday-cover/assets/source/sputnik-1-01.webp"
   workflow_dispatch:

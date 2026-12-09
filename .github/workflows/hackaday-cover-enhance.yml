@@ -1,18 +1,18 @@
 # ==============================================================================
-# @module  hackaday-cover-enhance-test.yml
+# @module  hackaday-cover-enhance.yml
 # @about   Изолированный тест улучшения цвета фотографий и фона шапки Hackaday.
 # @purpose Создаёт сравнительные варианты без изменения исходников и публикации обложки.
 # @author  TechLab
 # @version 1.0.0
 # ==============================================================================
 
-name: Hackaday Cover Enhancement Test
+name: Hackaday Cover Enhancement
 
 on:
   push:
     branches: ["main"]
     paths:
-      - ".github/workflows/hackaday-cover-enhance-test.yml"
+      - ".github/workflows/hackaday-cover-enhance.yml"
       - "_actions/hackaday-cover/build/enhancement.py"
       - "_actions/hackaday-cover/assets/source/*.webp"
       - "_actions/hackaday-cover/assets/background/bkg2.jpg"

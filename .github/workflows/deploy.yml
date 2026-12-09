@@ -24,6 +24,7 @@ on:
       - 'TRADEMARKS.md'
       - '.github/workflows/**'
       - '_actions/**'
+      - '_drafts/**'      
       - '_issues/**'
       - 'assets/js/**/*.js'
       - 'assets/batchfiles/**'

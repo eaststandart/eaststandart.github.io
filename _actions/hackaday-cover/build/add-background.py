@@ -27,7 +27,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 IMG_DIR = ROOT / "img-cover"
 SOURCE = IMG_DIR / "hackaday-cover-1950x700.png"
 OUTPUT = IMG_DIR / "hackaday-cover-1950x700-bkg2-test.png"

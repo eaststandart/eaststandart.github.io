@@ -14,7 +14,7 @@ on:
     paths:
       - ".github/workflows/hackaday-cover.yml"
       - "_actions/hackaday-cover/build/build-cover.py"
-      - "_actions/hackaday-cover/hackaday-cover.py"
+      - "_actions/hackaday-cover/build/add-background.py"
       - "_actions/hackaday-cover/img-cover/bkg2.jpg"
       - "_actions/hackaday-cover/img-cover/*.webp"
   workflow_dispatch:
@@ -60,7 +60,7 @@ jobs:
 
       - name: Improve cover without redrawing objects
         run: |
-          python _actions/hackaday-cover/hackaday-cover.py
+          python _actions/hackaday-cover/build/add-background.py
 
       - name: Save cover to repository
         run: |

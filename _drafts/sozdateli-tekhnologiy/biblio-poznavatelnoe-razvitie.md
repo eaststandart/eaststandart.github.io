@@ -164,7 +164,7 @@ published: false
 ### 5.1. Can guidance during play enhance children's learning and development in educational contexts? A systematic review and meta-analysis
 **ID:** R12
 
-**Авторы:** Kayleigh Skene, Christine M. O'Farrelly, Elizabeth M. Byrne, Natalie Kirby, Eloise C. Stevens, Paul G. Ramchandani. **Год:** 2022.  
+**Авторы:** Kayleigh Skene, Christine M. O’Farrelly, Elizabeth M. Byrne, Natalie Kirby, Eloise C. Stevens, Paul G. Ramchandani. **Год:** 2022.  
 **Издание:** *Child Development*, 93(4), 1162–1180.  
 **Тип:** систематический обзор 39 исследований и метаанализ 17 исследований, общий объём выборки 3893 ребёнка в возрасте 1–8 лет.  
 **DOI:** [10.1111/cdev.13730](https://doi.org/10.1111/cdev.13730)
@@ -360,6 +360,7 @@ published: false
 
 **Авторы:** Peter Jamieson, Huan Le, Nathan Martin, Tyler McGrew, Yicheng Qian, Eric Schonauer, Alan Ehret, Michel A. Kinsy. **Год:** 2022.  
 **Издание:** *Journal of Low Power Electronics and Applications*, 12(3), 45.  
+**Тип:** описание двух университетских учебных проектов по компьютерной архитектуре и микроконтроллерам; не сравнительное исследование образовательных эффектов.  
 **DOI:** [10.3390/jlpea12030045](https://doi.org/10.3390/jlpea12030045).
 
 **Изучалось:** описаны два учебных проекта студентов компьютерной инженерии: разработка процессора RISC-V на FPGA и создание Arduino-подобного микроконтроллера на основе готового ядра RISC-V с реализацией аппаратных и программных средств ввода-вывода, таймеров и прерываний.

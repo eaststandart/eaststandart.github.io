@@ -320,7 +320,7 @@ published: false
 
 **Для концепции познавательного развития:** полезен анализ того, как материальный объект становится частью процесса создания знания, а не только итоговым продуктом. Но исследование посвящено совместным изобретательским проектам подростков и не является прямой проверкой того, как самостоятельно созданные измерительные средства влияют на познавательное развитие.
 
-### 8.5. Research on K-12 maker education in the early 2020s – a systematic literature review
+### 8.4. Research on K-12 maker education in the early 2020s – a systematic literature review
 **ID:** R22
 
 **Авторы:** Sini Davies, Pirita Seitamaa-Hakkarainen. **Год:** опубликовано онлайн в 2024 году; том журнала за 2025 год.  
@@ -558,7 +558,7 @@ published: false
 ### 13.5. Epistemic Conflict and Sensemaking in Elementary Students' Navigation of an Engineering Design Task
 **ID:** R35
 
-**Авторы:** Tejaswini Dalvi, Kristen Wendell. **Год:** 2024.  
+**Авторы:** Tejaswini Dalvi, Kristen Bethke Wendell. **Год:** 2024.  
 **Издание:** *Science Education*.  
 **Тип:** интерпретативное исследование одной команды третьеклассников, самостоятельно проходившей инженерную задачу при минимальном вмешательстве взрослых.  
 **DOI:** [10.1002/sce.21865](https://doi.org/10.1002/sce.21865).
@@ -768,7 +768,7 @@ published: false
 ### 15.2. Scientific Inquiry before Engineering Activities: Using an AI-based Mixed-Reality System to Investigate Transfer
 **ID:** R39
 
-**Авторы:** Nesra Yannier, Julia Li, Henry Chang, Sara Pavlinek, Megan Yim, Scott E. Hudson, Kenneth R. Koedinger и соавторы. **Год:** опубликовано 22 декабря 2025 года; том журнала за 2026 год.  
+**Авторы:** Nesra Yannier, Julia Li, Henry Chang, Sara Pavlinek, Megan Yim, Scott E. Hudson, Kenneth R. Koedinger и соавторы. **Год:** опубликовано онлайн 22 декабря 2025 года; том журнала за 2026 год.  
 **Издание:** *Journal of Science Education and Technology*, 35, 810–822.  
 **Тип:** экспериментальное сравнение последовательности научного исследования и открытого инженерного конструирования.  
 **DOI:** [10.1007/s10956-025-10282-5](https://doi.org/10.1007/s10956-025-10282-5).
@@ -2351,7 +2351,8 @@ published: false
 **Авторы:** National Academies of Sciences, Engineering, and Medicine. **Год:** 2018.  
 **Издательство:** The National Academies Press, Washington, DC.  
 **Тип:** консенсусный научный доклад Национальных академий США.  
-**Источник:** [National Academies Press](https://doi.org/10.17226/24783).
+**DOI:** [10.17226/24783](https://doi.org/10.17226/24783).  
+**Полный текст:** [National Academies Press](https://www.nationalacademies.org/read/24783).
 
 **Рассматривается:** взаимосвязь развития мозга, когнитивных процессов, опыта, среды и обучения на протяжении жизни.
 
@@ -2405,8 +2406,10 @@ published: false
 ### 32.1. Возникновение и развитие реляционного мышления
 **ID:** R124
 
-**Источник:** обзор *Emergence of relational reasoning*, *Current Opinion in Behavioral Sciences*, 2021.  
-**Тип:** обзор исследований развития реляционного мышления.
+**Авторы:** Keith J. Holyoak, Hongjing Lu. **Год:** 2021.  
+**Издание:** *Current Opinion in Behavioral Sciences*, 37, 118–124.  
+**Тип:** обзор теоретических и эмпирических исследований развития реляционного мышления.  
+**DOI:** [10.1016/j.cobeha.2020.11.012](https://doi.org/10.1016/j.cobeha.2020.11.012).
 
 **Содержание и значение:** обзор описывает раннее появление способности обнаруживать отношения между объектами и событиями и постепенное развитие более сложных форм реляционного мышления. В раннем детстве появляются базовые способы соотнесения и сравнения; около трёх лет становится заметно развитие более сложной системы реляционного рассуждения. Способность объединять несколько отношений, удерживать их одновременно и отвлекаться от поверхностных признаков продолжает совершенствоваться.
 

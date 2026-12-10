@@ -768,7 +768,7 @@ published: false
 ### 15.2. Scientific Inquiry before Engineering Activities: Using an AI-based Mixed-Reality System to Investigate Transfer
 **ID:** R39
 
-**Авторы:** Nesra Yannier, Julia Li, Henry Chang, Sara Pavlinek, Megan Yim, Scott E. Hudson, Kenneth R. Koedinger и соавторы. **Год:** опубликовано онлайн 22 декабря 2025 года; том журнала за 2026 год.  
+**Авторы:** Nesra Yannier, Julia Li, Henry Chang, Sara Pavlinek, Megan Yim, Scott E. Hudson, Kenneth R. Koedinger и соавторы. **Год:** опубликовано онлайн 22 декабря 2025 года; том журнала 2026 года.  
 **Издание:** *Journal of Science Education and Technology*, 35, 810–822.  
 **Тип:** экспериментальное сравнение последовательности научного исследования и открытого инженерного конструирования.  
 **DOI:** [10.1007/s10956-025-10282-5](https://doi.org/10.1007/s10956-025-10282-5).
@@ -1860,7 +1860,7 @@ published: false
 ### 24.4. Characterizing elementary students' authentic navigation through an engineering design task using a design space lens
 **ID:** R93
 
-**Авторы:** Tejaswini Dalvi, Kristen Wendell. **Год:** 2024.  
+**Авторы:** Tejaswini Dalvi, Kristen Bethke Wendell. **Год:** 2024.  
 **Издание:** *School Science and Mathematics*, 124(6), 376–388.  
 **Тип:** качественное исследование одной команды третьеклассников, выполнявшей инженерную задачу при минимальном вмешательстве взрослого.  
 **DOI:** [10.1111/ssm.12654](https://doi.org/10.1111/ssm.12654).  

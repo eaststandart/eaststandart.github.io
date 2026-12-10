@@ -559,7 +559,7 @@ published: false
 ### 13.5. Epistemic Conflict and Sensemaking in Elementary Students' Navigation of an Engineering Design Task
 **ID:** R35
 
-**Авторы:** Tejaswini Dalvi, Kristen Bethke Wendell. **Год:** 2024.  
+**Авторы:** Tejaswini Dalvi, Kristen Wendell. **Год:** 2024.  
 **Издание:** *Science Education*.  
 **Тип:** интерпретативное исследование одной команды третьеклассников, самостоятельно проходившей инженерную задачу при минимальном вмешательстве взрослых.  
 **DOI:** [10.1002/sce.21865](https://doi.org/10.1002/sce.21865).
@@ -1791,7 +1791,7 @@ published: false
 ### 23.4. Characterizing elementary students' authentic navigation through an engineering design task using a design space lens
 **ID:** R93
 
-**Авторы:** Tejaswini Dalvi, Kristen Bethke Wendell. **Год:** 2024.  
+**Авторы:** Tejaswini Dalvi, Kristen Wendell. **Год:** 2024.  
 **Издание:** *School Science and Mathematics*, 124(6), 376–388.  
 **Тип:** качественное исследование траектории одной команды третьеклассников при решении инженерной задачи с ограниченным вмешательством взрослых.  
 **DOI:** [10.1111/ssm.12654](https://doi.org/10.1111/ssm.12654).
@@ -1861,7 +1861,7 @@ published: false
 ### 24.4. Characterizing elementary students' authentic navigation through an engineering design task using a design space lens
 **ID:** R93
 
-**Авторы:** Tejaswini Dalvi, Kristen Bethke Wendell. **Год:** 2024.  
+**Авторы:** Tejaswini Dalvi, Kristen Wendell. **Год:** 2024.  
 **Издание:** *School Science and Mathematics*, 124(6), 376–388.  
 **Тип:** качественное исследование одной команды третьеклассников, выполнявшей инженерную задачу при минимальном вмешательстве взрослого.  
 **DOI:** [10.1111/ssm.12654](https://doi.org/10.1111/ssm.12654).  

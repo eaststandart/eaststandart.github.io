@@ -192,7 +192,7 @@ published: false
 **Для концепции познавательного развития:** это конкретный экспериментальный пример связи самостоятельного графомоторного опыта с последующей обработкой букв. Он показывает один из частных механизмов взаимодействия восприятия и действия. Письмо не представляет собой модель всего процесса технического изготовления, который включает более широкий комплекс преобразований материала, решений, инструментальных операций и проверки результата; конкретный эффект этого исследования нельзя напрямую переносить на техническое изготовление.
 
 ### 6.2. The Cognitive Architecture of Digital Externalization
-**Номер источника:** 4
+**Полная библиографическая запись:** [4] — см. раздел 2.1.
 
 **Автор:** Alexander Skulmowski. **Год:** 2023.  
 **Издание:** *Educational Psychology Review*, 35, статья 101.  
@@ -575,7 +575,7 @@ published: false
 **Ограничения:** это исследование одной команды и одной задачи. Оно раскрывает процесс осмысления, но не позволяет делать статистические выводы о распространённости эффекта и не сравнивает разные способы обучения.
 
 ### 13.6. Forms of Participation in an Engineering Maker-Based Inquiry in Physics
-**Номер источника:** 19
+**Полная библиографическая запись:** [19] — см. раздел 8.1.
 
 **Авторы:** Shulamit Kapon, Maayan Schvartzer, Tal Peer. **Год:** 2021 (первая онлайн-публикация — 16 августа 2020 года).  
 **Издание:** *Journal of Research in Science Teaching*, 58(2), 249–281.  
@@ -769,7 +769,7 @@ published: false
 **Ограничения:** небольшая экспериментальная группа, четыре занятия, конкретная тема движения воды. Результат нельзя автоматически обобщать на другие области физики или считать доказательством универсального превосходства самостоятельного изготовления над использованием готовых систем.
 
 ### 15.2. Scientific Inquiry before Engineering Activities: Using an AI-based Mixed-Reality System to Investigate Transfer
-**Номер источника:** 39
+**Полная библиографическая запись:** [39] — см. раздел 14.2.
 
 **Авторы:** Nesra Yannier, Julia Li, Henry Chang, Sara Pavlinek, Megan Yim, Scott E. Hudson, Kenneth R. Koedinger. **Год:** опубликовано онлайн 22 декабря 2025 года; том журнала 2026 года.  
 **Издание:** *Journal of Science Education and Technology*, 35, 810–822.  
@@ -1062,7 +1062,7 @@ published: false
 ## 18. Нейрокогнитивные основы самостоятельного действия, изготовления и владения орудиями
 
 ### 18.1. The effects of handwriting experience on functional brain development in pre-literate children
-**Номер источника:** 13
+**Полная библиографическая запись:** [13] — см. раздел 6.1.
 
 **Авторы:** Karin H. James, Laura Engelhardt. **Год:** 2012.  
 **Издание:** *Trends in Neuroscience and Education*, 1(1), 32–42.  
@@ -1249,7 +1249,7 @@ published: false
 **Ограничения:** корреляционное исследование не доказывает, что тренировка ручных навыков сама по себе вызывает рост когнитивных способностей. Оно также не изучает изготовление технических устройств.
 
 ### 18.12. Associations Between Motor Competence and Executive Functions in Children and Adolescents: A Systematic Review and Meta-analysis
-**Номер источника:** 10
+**Полная библиографическая запись:** [10] — см. раздел 4.3.
 
 **Авторы:** Ran Bao, Levi Wade, Angus A. Leahy, Katherine B. Owen, Charles H. Hillman, Timo Jaakkola, David Revalds Lubans. **Год:** 2024.  
 **Издание:** *Sports Medicine*, 54(8), 2141–2156.  
@@ -1266,7 +1266,7 @@ published: false
 **Ограничения:** показатель моторной компетентности охватывает разные виды двигательных навыков и не является прямой мерой самостоятельного изготовления, мелкой моторики при работе с инструментами или инженерного проектирования. Общая величина связи невелика; экспериментальная база ограничена.
 
 ### 18.13. Keep the hands in mind: A meta-analysis of correlations between fine motor skills and reading, writing, mathematics, and cognitive development in children and adolescents
-**Номер источника:** 11
+**Полная библиографическая запись:** [11] — см. раздел 4.4.
 
 **Авторы:** Sebastian P. Suggate, Viktoria L. Karle, Tanja Kipfelsberger, Heidrun Stoeger. **Год:** 2025.  
 **Издание:** *Educational Research Review*, статья 100748.  
@@ -1686,7 +1686,7 @@ published: false
 **Ограничения:** простые лабораторные задачи с игрушечными причинными системами; не исследовалось создание измерительных приборов или долговременное развитие.
 
 ### 22.4. The effect of prior experience on children's tool innovation
-**Номер источника:** 81
+**Полная библиографическая запись:** [81] — см. раздел 21.6.
 
 **Авторы:** Clare L. Whalley, Nicola Cutting, Sarah R. Beck. **Год:** 2017.  
 **Издание:** *Journal of Experimental Child Psychology*, 161, 81–94.  
@@ -1703,7 +1703,7 @@ published: false
 **Ограничения:** оценивалось решение конкретной задачи на изготовление крючка, а не долговременное развитие мозга, понятийное мышление или создание научных инструментов.
 
 ### 22.5. The development of tool manufacture in humans: what helps young children make innovative tools?
-**Номер источника:** 80
+**Полная библиографическая запись:** [80] — см. раздел 21.5.
 
 **Авторы:** Jackie Chappell, Nicola Cutting, Ian A. Apperly, Sarah R. Beck. **Год:** 2013.  
 **Издание:** *Philosophical Transactions of the Royal Society B*, 368(1630), 20120409.  
@@ -1740,7 +1740,7 @@ published: false
 ## 23. Педагогическая поддержка самостоятельного действия без подмены деятельности ребёнка
 
 ### 23.1. Science and Engineering in Preschool Through Elementary Grades: The Brilliance of Children and the Strengths of Educators
-**Номер источника:** 88
+**Полная библиографическая запись:** [88] — см. раздел 22.1.
 
 **Авторы:** National Academies of Sciences, Engineering, and Medicine (NASEM). **Год:** 2022.  
 **Издание:** National Academies Press.  
@@ -1757,7 +1757,7 @@ published: false
 **Ограничения:** доклад отмечает, что имеющиеся исследования часто не позволяют разделить влияние созревания, обучения и контекста. Он не задаёт универсальную норму объёма помощи и не доказывает превосходство конкретной образовательной модели.
 
 ### 23.2. Can guidance during play enhance children’s learning and development in educational contexts? A systematic review and meta-analysis
-**Номер источника:** 12
+**Полная библиографическая запись:** [12] — см. раздел 5.1.
 
 **Авторы:** Kayleigh Skene, Christine M. O’Farrelly, Elizabeth M. Byrne, Natalie Kirby, Eloise C. Stevens, Paul G. Ramchandani. **Год:** 2022.  
 **Издание:** *Child Development*, 93(4), 1162–1180.  
@@ -1844,7 +1844,7 @@ published: false
 **Ограничения:** возрастной диапазон широк; изучались исследовательские задачи в математике и естественных науках, а не самостоятельное изготовление технических средств. Метаанализ не определяет единственно правильный объём помощи и не позволяет вывести универсальную норму для концепции познавательного развития.
 
 ### 24.3. Can guidance during play enhance children's learning and development in educational contexts? A systematic review and meta-analysis
-**Номер источника:** 12
+**Полная библиографическая запись:** [12] — см. раздел 5.1.
 
 **Авторы:** Kayleigh Skene, Christine M. O’Farrelly, Elizabeth M. Byrne, Natalie Kirby, Eloise C. Stevens, Paul G. Ramchandani. **Год:** 2022.  
 **Издание:** *Child Development*, 93(4), 1162–1180.  
@@ -1861,7 +1861,7 @@ published: false
 **Ограничения:** изучалась преимущественно игровая деятельность детей до восьми лет, а не техническое проектирование и изготовление. Результаты не позволяют утверждать, что guided play универсально лучше свободной игры или прямого обучения.
 
 ### 24.4. Characterizing elementary students' authentic navigation through an engineering design task using a design space lens
-**Номер источника:** 93
+**Полная библиографическая запись:** [93] — см. раздел 23.4.
 
 **Авторы:** Tejaswini Dalvi, Kristen Wendell. **Год:** 2024.  
 **Издание:** *School Science and Mathematics*, 124(6), 376–388.  
@@ -1898,7 +1898,7 @@ published: false
 **Ограничения:** небольшое качественное исследование в конкретном Fab Lab, основанное в значительной степени на обратной связи инструкторов. Оно не измеряет долговременное познавательное развитие и не устанавливает причинную эффективность определённой методики. Его ценность — подробное описание реальных дилемм организации самостоятельного участия.
 
 ### 25.2. Reflective Decision-Making in Elementary Students' Engineering Design
-**Номер источника:** 36
+**Полная библиографическая запись:** [36] — см. раздел 13.7.
 
 **Авторы:** Kristen Bethke Wendell, Christopher G. Wright, Patricia Paugh. **Год:** 2017.  
 **Издание:** *Journal of Engineering Education*, 106(3), 356–397.  
@@ -2883,7 +2883,7 @@ published: false
 **Ограничения:** эксперименты проверяли отдельные задачи с крючком для извлечения предмета из трубы, а не долговременное развитие после систематического использования готовых инструментов. Исследование не сравнивало образовательные программы и не проверяло изготовление сложных технических устройств. Оно не означает, что готовый инструмент лишает ребёнка всякого познавательного опыта: результаты показывают, что выбор готового средства и его изготовление предъявляют разные требования.
 
 ### 34.8. The development of tool manufacture in humans: what helps young children make innovative tools?
-**Номер источника:** 80
+**Полная библиографическая запись:** [80] — см. раздел 21.5.
 
 **Авторы:** Jackie Chappell, Nicola Cutting, Ian A. Apperly, Sarah R. Beck. **Год:** 2013.  
 **Издание:** *Philosophical Transactions of the Royal Society B: Biological Sciences*, 368(1630), статья 20120409.  
@@ -2917,7 +2917,7 @@ published: false
 **Ограничения:** исследовалась одна лабораторная задача с простым орудием; работа не сравнивала самостоятельное изготовление с использованием готовых технических модулей в образовательном курсе и не измеряла долговременное развитие.
 
 ### 34.10. Is tool-making knowledge robust over time and across problems?
-**Номер источника:** 99
+**Полная библиографическая запись:** [99] — см. раздел 26.2.
 
 **Авторы:** Sarah R. Beck, Nicola Cutting, Ian A. Apperly, Zoe Demery, Leila Iliffe, Sonia Rishi, Jackie Chappell. **Год:** 2014.  
 **Издание:** *Frontiers in Psychology*, 5, статья 1395.  
@@ -2967,7 +2967,7 @@ published: false
 **Ограничения:** выявлена связь между характером tinkering и успешностью решения задачи, а не причинный эффект такого поведения на долговременное развитие мышления. Участники выполняли краткую экспериментальную задачу; образовательные форматы с готовыми модулями не сравнивались.
 
 ### 34.13. Development and practice of learning materials for an engineering oriented circuit design workshop for elementary school student
-**Номер источника:** 110
+**Полная библиографическая запись:** [110] — см. раздел 29.1.
 
 **Авторы:** Tadashi Ishibashi, Jun Moriyama. **Год:** оригинал — 2023; англоязычный перевод впервые опубликован онлайн 2 декабря 2023 года, выпуск — 2024.  
 **Издание:** *IEEJ Transactions on Fundamentals and Materials*, 143(11), 348–355; переводная публикация — *Electronics and Communications in Japan*, 107, e12436.  
@@ -3270,7 +3270,7 @@ published: false
 
 
 ### 34.31. Paper Circuits vs. Breadboards: Materializing Learners’ Powerful Ideas Around Circuitry and Layout Design
-**Номер источника:** 111
+**Полная библиографическая запись:** [111] — см. раздел 29.2.
 
 **Авторы:** Kylie A. Peppler, R. Mishael Sedas, Naomi Thompson. **Год:** 2023.  
 **Издание:** *Journal of Science Education and Technology*, 32, 469–492.  
@@ -3286,7 +3286,7 @@ published: false
 **Ограничения:** небольшая выборка (21 участник) и короткое вмешательство (три часа занятий). Компоненты — светодиоды, батареи и держатели — были готовыми в обеих группах; сравнивались способы сборки и компоновки, а не самостоятельное изготовление компонентов против готовых модулей. Долговременный перенос не оценивался.
 
 ### 34.32. Learning Circuits and Coding with Arduino Board in Higher Education Using Tangible and Graphical User Interfaces
-**Номер источника:** 113
+**Полная библиографическая запись:** [113] — см. раздел 29.4.
 
 **Авторы:** Sokratis Tselegkaridis, Theodosios Sapounidis, Dimitrios Papakostas. **Год:** 2024.  
 **Издание:** *Information*, 15(5), 245.  
@@ -3385,7 +3385,7 @@ published: false
 **Ограничения:** небольшая пилотная выборка из 15 учащихся разных возрастов; работа посвящена разработке диагностических заданий и наблюдению за групповой деятельностью, а не контролируемому сравнению готовых и самостоятельно изготовленных компонентов. Нельзя использовать её как доказательство сравнительной эффективности LEGO или предварительно собранных узлов.
 
 ### 34.38. Hands-on tasks make learning visible: a learning analytics lens on the development of mechanistic problem-solving expertise in makerspaces
-**Номер источника:** 169
+**Полная библиографическая запись:** [169] — см. раздел 34.29.
 
 **Авторы:** Richard Lee Davis, Bertrand Schneider, Leah F. Rosenbaum, Paulo Blikstein. **Год:** 2024 (том 72; первая онлайн-публикация — 28 ноября 2023 года).  
 **Издание:** *Educational Technology Research and Development*, 72, 109–132.  
@@ -3402,7 +3402,7 @@ published: false
 
 
 ### 34.39. From simulations to real: Investigating young students’ learning and transfer from simulations to real tasks
-**Номер источника:** 108
+**Полная библиографическая запись:** [108] — см. раздел 28.5.
 
 **Автор:** Garry Falloon. **Год:** 2020 (том 51, выпуск 3; первая онлайн-публикация — 15 октября 2019 года).  
 **Издание:** *British Journal of Educational Technology*, 51(3), 778–797.  

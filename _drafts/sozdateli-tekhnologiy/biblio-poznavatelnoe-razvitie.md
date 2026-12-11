@@ -3362,7 +3362,7 @@ published: false
 **Номер источника:** 176
 
 **Авторы:** Tania K. Morimoto, He Liu, Cristian H. Tharin, Carolyn L. Sandoval, Christopher John Cassidy, Huihui Qi. **Год:** 2021.  
-**Издание:** *Proceedings of the 2021 ASEE Annual Conference & Exposition*, paper ID #34090.  
+**Издание:** *Proceedings of the 2021 ASEE Annual Conference & Exposition*, paper ID #34090, DOI [10.18260/1-2--36903](https://doi.org/10.18260/1-2--36903).  
 **Тип:** описание разработки учебного аппаратного комплекта и его применения в курсе проектирования для студентов первого курса инженерной программы.  
 **Полный текст:** [ASEE, PDF](https://peer.asee.org/design-and-build-at-home-development-of-a-low-cost-and-versatile-hardware-kit-for-a-remote-first-year-mechanical-engineering-design-class.pdf).
 
@@ -3378,7 +3378,7 @@ published: false
 **Номер источника:** 177
 
 **Автор:** Amanda Sterling. **Год:** 2025.  
-**Издание:** *Proceedings of the 2025 ASEE Annual Conference & Exposition*, paper ID #46389.  
+**Издание:** *Proceedings of the 2025 ASEE Annual Conference & Exposition*, paper ID #46389, DOI [10.18260/1-2--56114](https://doi.org/10.18260/1-2--56114).  
 **Тип:** описание учебного проекта по проектированию и изготовлению механической машины с ограничением на использование клеевых соединений; оценка знаний механических компонентов и характеристик изделий.  
 **Полный текст:** [ASEE, PDF](https://peer.asee.org/coming-unglued-restricting-adhesives-in-undergraduate-mechanical-engineering-design-and-build-projects-marble-machine-edition.pdf).
 

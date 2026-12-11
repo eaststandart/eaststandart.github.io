@@ -2116,7 +2116,7 @@ published: false
 ### 28.5. From Simulations to Real: Investigating Young Students’ Learning and Transfer From Simulations to Real Tasks
 **Номер источника:** 108
 
-**Автор:** Garry Falloon. **Год:** 2020 (опубликовано online 15 октября 2019 года).  
+**Автор:** Garry Falloon. **Год:** 2020 (том 51, выпуск 3; первая онлайн-публикация — 15 октября 2019 года).  
 **Издание:** *British Journal of Educational Technology*, 51(3), 778–797.  
 **Тип:** исследование 40 детей пяти лет; четыре занятия по 40 минут с последующим выполнением задач на реальном электрическом оборудовании.  
 **DOI:** [10.1111/bjet.12885](https://doi.org/10.1111/bjet.12885).  
@@ -2156,7 +2156,7 @@ published: false
 **Номер источника:** 110
 
 **Авторы:** Tadashi Ishibashi, Jun Moriyama. **Год:** 2023.  
-**Издание:** *IEEJ Transactions on Fundamentals and Materials*, 143(11), 348–355; англоязычная версия опубликована в *Electrical Engineering in Japan*, 207(1), e12436.  
+**Издание:** оригинал — *IEEJ Transactions on Fundamentals and Materials*, 143(11), 348–355 (2023); англоязычный перевод — *Electrical Engineering in Japan*, 107(1), e12436 (первая онлайн-публикация 2 декабря 2023 года; выпуск 2024).  
 **Тип:** разработка учебных материалов и практическое проведение инженерного мастер-класса для учащихся начальной школы.  
 **DOI:** [10.1541/ieejfms.143.348](https://doi.org/10.1541/ieejfms.143.348); англоязычная версия: [10.1002/ecj.12436](https://doi.org/10.1002/ecj.12436).  
 **Описание исследования:** [J-STAGE](https://www.jstage.jst.go.jp/article/ieejfms/143/11/143_348/_article/-char/en); [Wiley](https://onlinelibrary.wiley.com/doi/10.1002/ecj.12436).
@@ -2334,7 +2334,7 @@ published: false
 ### 31.1. Developmentally Appropriate Practice: A Position Statement of the National Association for the Education of Young Children
 **Номер источника:** 120
 
-**Организация и издатель:** National Association for the Education of Young Children (NAEYC). **Год:** 2020 (позиционный документ; актуальная веб-версия доступна на сайте организации).  
+**Организация-автор и издатель:** National Association for the Education of Young Children (NAEYC). **Год:** 2020 (позиционный документ; актуальная веб-версия доступна на сайте организации).  
 **Тип:** профессиональный консенсусный документ, основанный на совокупности исследований развития и обучения детей от рождения до 8 лет.  
 **Источник:** [NAEYC — Developmentally Appropriate Practice](https://www.naeyc.org/resources/position-statements/dap/contents).
 
@@ -2967,7 +2967,7 @@ published: false
 ### 34.13. Development and practice of learning materials for an engineering oriented circuit design workshop for elementary school student
 **Номер источника:** 110
 
-**Авторы:** Tadashi Ishibashi, Jun Moriyama. **Год:** 2023 (англоязычная переводная публикация — 2024).  
+**Авторы:** Tadashi Ishibashi, Jun Moriyama. **Год:** оригинал — 2023; англоязычный перевод впервые опубликован онлайн 2 декабря 2023 года, выпуск — 2024.  
 **Издание:** *IEEJ Transactions on Fundamentals and Materials*, 143(11), 348–355; переводная публикация — *Electronics and Communications in Japan*, 107, e12436.  
 **Тип:** разработка учебных материалов и описание инженерно-ориентированного практического занятия для учащихся начальной школы.  
 **DOI оригинальной публикации:** [10.1541/ieejfms.143.348](https://doi.org/10.1541/ieejfms.143.348).  
@@ -3237,7 +3237,7 @@ published: false
 ### 34.29. Hands-on tasks make learning visible: a learning analytics lens on the development of mechanistic problem-solving expertise in makerspaces
 **Номер источника:** 169
 
-**Авторы:** Richard Lee Davis, Bertrand Schneider, Leah F. Rosenbaum и коллеги. **Год:** 2024 (опубликовано онлайн 28 ноября 2023 года).  
+**Авторы:** Richard Lee Davis, Bertrand Schneider, Leah F. Rosenbaum, Paulo Blikstein. **Год:** 2024 (том 72; первая онлайн-публикация — 28 ноября 2023 года).  
 **Издание:** *Educational Technology Research and Development*, 72, 109–132.  
 **Тип:** эмпирическое исследование изменения практического решения механических задач после годового курса цифрового изготовления.  
 **DOI:** [10.1007/s11423-023-10318-w](https://doi.org/10.1007/s11423-023-10318-w).
@@ -3385,7 +3385,7 @@ published: false
 ### 34.38. Hands-on tasks make learning visible: a learning analytics lens on the development of mechanistic problem-solving expertise in makerspaces
 **Номер источника:** 169
 
-**Авторы:** Richard Lee Davis, Bertrand Schneider, Leah F. Rosenbaum, Paulo Blikstein. **Год:** 2024 (опубликовано онлайн 28 ноября 2023 года).  
+**Авторы:** Richard Lee Davis, Bertrand Schneider, Leah F. Rosenbaum, Paulo Blikstein. **Год:** 2024 (том 72; первая онлайн-публикация — 28 ноября 2023 года).  
 **Издание:** *Educational Technology Research and Development*, 72, 109–132.  
 **Тип:** исследование изменений в решении механистических задач после длительного курса цифрового изготовления.  
 **DOI:** [10.1007/s11423-023-10318-w](https://doi.org/10.1007/s11423-023-10318-w).
@@ -3402,7 +3402,7 @@ published: false
 ### 34.39. From simulations to real: Investigating young students’ learning and transfer from simulations to real tasks
 **Номер источника:** 108
 
-**Автор:** Garry Falloon. **Год:** 2019 (первая онлайн-публикация; выпуск журнала — 2020).  
+**Автор:** Garry Falloon. **Год:** 2020 (том 51, выпуск 3; первая онлайн-публикация — 15 октября 2019 года).  
 **Издание:** *British Journal of Educational Technology*, 51(3), 778–797.  
 **Тип:** наблюдательное исследование переноса процедурных и понятийных знаний от цифровых симуляций к практическим заданиям с электрическими компонентами.  
 **DOI:** [10.1111/bjet.12885](https://doi.org/10.1111/bjet.12885).
@@ -3852,7 +3852,7 @@ published: false
 ### 34.68. Publications Output: U.S. Trends and International Comparisons
 **Номер источника:** 204
 
-**Организация:** National Science Board, National Science Foundation. **Год:** 2021.  
+**Организация-автор:** National Science Board. **Организация-подготовитель и издатель:** National Center for Science and Engineering Statistics (NCSES), National Science Foundation (NSF). **Год:** 2021.  
 **Издание:** *Science & Engineering Indicators*, report NSB-2021-4.  
 **Тип:** международное библиометрическое сравнение научных публикаций по данным Scopus с фильтрами качества и дробным учётом международного соавторства.  
 **Ссылка:** [National Center for Science and Engineering Statistics](https://ncses.nsf.gov/pubs/nsb20214/publication-output-by-country-region-or-economy-and-scientific-field).

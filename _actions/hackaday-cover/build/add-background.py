@@ -30,7 +30,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = ROOT / "assets"
 SOURCE = ROOT / "output" / "hackaday-cover-1950x700.png"
-OUTPUT = ROOT / "output" / "hackaday-cover-1950x700-bkg2-test.png"
+OUTPUT = ROOT / "output" / "hackaday-cover-1950x700.png"
 WORKSHOP_SOURCE = ASSETS_DIR / "background" / "bkg.jpg"
 
 WIDTH, HEIGHT = 1950, 700

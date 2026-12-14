@@ -16,8 +16,8 @@ on:
       - "_actions/hackaday-cover/build/build-cover.py"
       - "_actions/hackaday-cover/build/add-background.py"
       - "_actions/hackaday-cover/assets/background/bkg.jpg"
-      - "_actions/hackaday-cover/assets/source/*.webp
-      - "_actions/hackaday-cover/assets/reference/спутник-1_02.jpg""
+      - "_actions/hackaday-cover/assets/source/*.webp"
+      - "_actions/hackaday-cover/assets/reference/спутник-1_02.jpg"
   workflow_dispatch:
 
 permissions:

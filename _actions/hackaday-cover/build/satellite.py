@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps, ImageDraw, ImageChops
 
 ROOT = Path(__file__).resolve().parents[3]
-source_path = ROOT / "_actions/hackaday-cover" / "assets" / "source" / "sputnik-1-01.webp"
+source_path = ROOT / "_actions/hackaday-cover" / "assets" / "source" / "01.jpg"
 output_dir = ROOT / "_actions/hackaday-cover" / "output" / "satellite"
 output_dir.mkdir(parents=True, exist_ok=True)
 original_path = output_dir / "sputnik-01-original.webp"

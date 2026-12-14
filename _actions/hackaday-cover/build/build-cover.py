@@ -53,11 +53,11 @@ def enhance_photo(image):
 
 PANELS = [
     # Смещение кадра 1 влево примерно на 10% за счёт сдвига окна кадрирования вправо.
-    ("_actions/hackaday-cover/assets/reference/sputnik-1_02.jpg", (0.60, 0.52)),
-    ("_actions/hackaday-cover/assets/source/elektronnyj-organ-02.webp", (0.53, 0.52)),
-    ("_actions/hackaday-cover/assets/source/pano-uslovnye-oboznachaniya-01.webp", (0.50, 0.50)),
-    ("_actions/hackaday-cover/assets/source/metronom-signalnyj-21.webp", (0.50, 0.50)),
-    ("_actions/hackaday-cover/assets/source/detektor-pereliva-09.webp", (0.50, 0.50)),
+    ("_actions/hackaday-cover/assets/source/01.jpg", (0.60, 0.52)),
+    ("_actions/hackaday-cover/assets/source/02.webp", (0.53, 0.52)),
+    ("_actions/hackaday-cover/assets/source/03.webp", (0.50, 0.50)),
+    ("_actions/hackaday-cover/assets/source/04.webp", (0.50, 0.50)),
+    ("_actions/hackaday-cover/assets/source/05.webp", (0.50, 0.50)),
 ]
 
 # Наклонные границы повторяют расположение кадров в предыдущем коллаже.

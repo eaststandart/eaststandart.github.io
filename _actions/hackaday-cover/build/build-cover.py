@@ -53,7 +53,7 @@ def enhance_photo(image):
 
 PANELS = [
     # Смещение кадра 1 влево примерно на 10% за счёт сдвига окна кадрирования вправо.
-    ("_actions/hackaday-cover/assets/source/sputnik-1-01.webp", (0.60, 0.52)),
+    ("_actions/hackaday-cover/assets/reference/спутник-1_02.jpg", (0.60, 0.52)),
     ("_actions/hackaday-cover/assets/source/elektronnyj-organ-02.webp", (0.53, 0.52)),
     ("_actions/hackaday-cover/assets/source/pano-uslovnye-oboznachaniya-01.webp", (0.50, 0.50)),
     ("_actions/hackaday-cover/assets/source/metronom-signalnyj-21.webp", (0.50, 0.50)),
@@ -77,6 +77,14 @@ for index, (relative_path, centering) in enumerate(PANELS):
 
     with Image.open(source_path) as opened:
         source = ImageOps.exif_transpose(opened).convert("RGB")
+
+    if index == 0:
+        source = ImageOps.fit(
+            source,
+            (1280, 720),
+            method=Image.Resampling.LANCZOS,
+            centering=centering,
+        )
 
     source = enhance_photo(source)
 

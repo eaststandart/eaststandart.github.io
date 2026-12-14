@@ -3,7 +3,7 @@
 """
 @module  hackaday-cover.py
 @about   Модуль обработки фоновых областей обложки Hackaday.
-@purpose Принимает базовый коллаж 1950x700 px, заменяет верхнюю и нижнюю фоновые области изображением мастерской из assets/background/bkg2.jpg, сохраняя центральную полосу фотографий без изменений.
+@purpose Принимает базовый коллаж 1950x700 px, заменяет верхнюю и нижнюю фоновые области изображением мастерской из assets/background/bkg.jpg, сохраняя центральную полосу фотографий без изменений.
 @author  TechLab
 @version 1.4.0
 
@@ -17,10 +17,10 @@
     hackaday-cover-1950x700.png
 
 Выход:
-    output/hackaday-cover-1950x700-bkg2-test.png
+    output/hackaday-cover-1950x700.png
 
 Центральная полоса с фотографиями остаётся неизменной; верхняя и нижняя
-области заполняются размытым фоном из bkg2.jpg.
+области заполняются размытым фоном из bkg.jpg.
 """
 
 from pathlib import Path
@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = ROOT / "assets"
 SOURCE = ROOT / "output" / "hackaday-cover-1950x700.png"
 OUTPUT = ROOT / "output" / "hackaday-cover-1950x700-bkg2-test.png"
-WORKSHOP_SOURCE = ASSETS_DIR / "background" / "bkg2.jpg"
+WORKSHOP_SOURCE = ASSETS_DIR / "background" / "bkg.jpg"
 
 WIDTH, HEIGHT = 1950, 700
 PHOTO_TOP = 126
@@ -122,9 +122,9 @@ def main() -> None:
 
     result = original.copy()
 
-    # Общий фон из bkg2.jpg используется только сверху и снизу.
+    # Общий фон из bkg.jpg используется только сверху и снизу.
     # Центральная полоса с пятью фотографиями остаётся пиксельно неизменной.
-    # Используем всё изображение bkg2.jpg без обрезки половины.
+    # Используем всё изображение bkg.jpg без обрезки половины.
     workshop_fill = ImageOps.fit(
         workshop,
         (WIDTH, HEIGHT),

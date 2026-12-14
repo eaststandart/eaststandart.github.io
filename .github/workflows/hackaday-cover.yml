@@ -15,8 +15,9 @@ on:
       - ".github/workflows/hackaday-cover.yml"
       - "_actions/hackaday-cover/build/build-cover.py"
       - "_actions/hackaday-cover/build/add-background.py"
-      - "_actions/hackaday-cover/assets/background/bkg2.jpg"
-      - "_actions/hackaday-cover/assets/source/*.webp"
+      - "_actions/hackaday-cover/assets/background/bkg.jpg"
+      - "_actions/hackaday-cover/assets/source/*.webp
+      - "_actions/hackaday-cover/assets/reference/спутник-1_02.jpg""
   workflow_dispatch:
 
 permissions:
@@ -46,8 +47,8 @@ jobs:
         with:
           name: hackaday-cover-source-images
           path: |
-            _actions/hackaday-cover/assets/background/bkg2.jpg
-            _actions/hackaday-cover/assets/source/sputnik-1-01.webp
+            _actions/hackaday-cover/assets/background/bkg.jpg
+            _actions/hackaday-cover/assets/reference/спутник-1_02.jpg
             _actions/hackaday-cover/assets/source/elektronnyj-organ-02.webp
             _actions/hackaday-cover/assets/source/pano-uslovnye-oboznachaniya-01.webp
             _actions/hackaday-cover/assets/source/metronom-signalnyj-21.webp
@@ -67,7 +68,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add _actions/hackaday-cover/output/hackaday-cover-1950x700.png
-          git add _actions/hackaday-cover/output/hackaday-cover-1950x700-bkg2-test.png
           if ! git diff --cached --quiet; then
             git commit -m "Build Hackaday cover 1950x700"
             git push
@@ -78,9 +78,8 @@ jobs:
       - name: Upload cover artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hackaday-cover-1950x700-bkg2-test
+          name: hackaday-cover-1950x700
           path: |
             _actions/hackaday-cover/output/hackaday-cover-1950x700.png
-            _actions/hackaday-cover/output/hackaday-cover-1950x700-bkg2-test.png
           if-no-files-found: error
           retention-days: 7

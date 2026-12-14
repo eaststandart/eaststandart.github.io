@@ -24,7 +24,7 @@ OUTPUT_DIR = BASE_DIR / "output" / "enhancement"
 
 SOURCE = BASE_DIR / "output" / "hackaday-cover-1950x700-bkg2-test.png"
 REFERENCE = ASSETS_DIR / "reference" / "hackaday-cover-1900x800.png"
-WORKSHOP_SOURCE = ASSETS_DIR / "background" / "bkg2.jpg"
+WORKSHOP_SOURCE = ASSETS_DIR / "background" / "bkg.jpg"
 
 WIDTH, HEIGHT = 1950, 700
 PHOTO_TOP, PHOTO_BOTTOM = 126, 574

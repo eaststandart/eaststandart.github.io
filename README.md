@@ -5,8 +5,6 @@
 [![ROADMAP](https://img.shields.io/badge/Планы-Roadmap-yellow.svg?style=flat-square)](ROADMAP.md)
 [![Лицензия проекта](https://img.shields.io/github/license/eaststandart/eaststandart.github.io?label=Лицензия&style=flat-square&color=teal)](LICENSE)
 
----
-
 <h1 align="center"><!--
     <picture>
         <img alt="Logo" src="https://eaststandart.github.io/assets/icons/logo-readme.svg" width="120">

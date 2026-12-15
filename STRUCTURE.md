@@ -6,9 +6,7 @@ eaststandart.github.io/
 │   └── workflows/
 │       ├── comment-builder.yml     # Приём сигнала от репозитория конструктора и публикация комментариев.
 │       ├── deploy.yml                   # Сценарий автоматической сборки и публикации сайта GitHub Pages.
-│       ├── hackaday-cover.yml           # Основная сборка обложки Hackaday.
-│       ├── hackaday-cover-enhance.yml   # Экспериментальная цветокоррекция фотографий обложки Hackaday.
-│       ├── hackaday-satellite.yml       # Экспериментальная обработка фотографии спутника для обложки Hackaday.
+│       └── hackaday-cover.yml           # Прежняя основная сборка обложки Hackaday; остаётся до переноса публикационного процесса.
 │       └── journal-attendance.yml       # Модуль формирования Журнала посещений.
 ├── _actions/
 │   ├── comment_builder/

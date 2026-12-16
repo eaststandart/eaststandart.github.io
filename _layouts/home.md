@@ -232,8 +232,9 @@ purpose: Отображение интерфейса главной страни
 			filter: invert(48%) sepia(34%) saturate(951%) hue-rotate(92deg) brightness(93%) contrast(82%) !important;
 		}
 		
-		/* Telegram */
-		.social-badge-click:not(.social-github) .social-img-brand {
+		/* Telegram, Hakaday.io */
+		.social-telegram .social-img-brand,
+        .social-hackaday .social-img-brand {
 		    width: 30px !important;
 		    height: 30px !important;
 		    border-radius: 50% !important;

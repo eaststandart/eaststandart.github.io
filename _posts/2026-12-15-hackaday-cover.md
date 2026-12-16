@@ -1,16 +1,18 @@
 ---
 layout: page
 title: "Инструмент создания обложек Hackaday"
-description: "Инструмент с открытым исходным кодом для подготовки обложек на Hackaday.io."
+description: "Открытый Python-инструмент для подготовки обложек на Hackaday.io. An open-source Python tool for building consistent Hackaday.io covers."
 author: ["TechLab"]
 sources: "[Исходный код на GitHub](https://github.com/eaststandart/techlab-hackaday-cover), [Проект на Hackaday.io](https://hackaday.io/project/207772-techlab-hackaday-cover)"
 date: 2026-12-15
 keywords: [hackaday, обложка hackaday, hackaday cover, hackaday background, python, обработка изображений]
 ---
 
-Для подготовки обложек проектов и фоновых изображений профилей на Hackaday.io создан отдельный открытый репозиторий **TechLab Hackaday Cover**.
+Инструмент появился из практической задачи: создавать аккуратные и единообразные обложки проектов и фоновые изображения профилей на [Hackaday.io](https://hackaday.io/) на основе фотографий реальных устройств. Коллаж позволяет не только объединить несколько фотографий, но и показать последовательность этапов создания проекта, от отдельных стадий работы до готового устройства. Инструмент призван сделать подготовку таких изображений воспроизводимой и доступной другим авторам на [Hackaday.io](https://hackaday.io/).
 
 ![[../assets/img/2026-12-15-instrument-dlya-oblozhek-hackaday-1797383495255-2026-12-16.webp]]
+
+Для подготовки обложек проектов и фоновых изображений профилей на [Hackaday.io](https://hackaday.io/) создан отдельный открытый репозиторий **TechLab Hackaday Cover**.
 
 Сейчас реализована сборка обложки размером 1950 × 700 из пяти фотографий с диагональной компоновкой. Фон, расположение и кадрирование фотографий задаются в YAML-конфигурации.
 

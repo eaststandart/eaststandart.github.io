@@ -244,7 +244,6 @@ purpose: Отображение интерфейса главной страни
 
 	     .social-hackaday .social-img-brand {
             background: #f2f2f2 !important;
-            border: 1px solid #e0e0e0 !important;
          }
 		
 		/* Мобильная адаптация под экраны до 900px */

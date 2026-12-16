@@ -2,6 +2,7 @@
 layout: page
 title: "Инструмент для создания обложек Hackaday"
 description: "Открытый Python-инструмент для подготовки обложек проектов Hackaday."
+author: ["TechLab"]
 sources: ["[Исходный код на GitHub](https://github.com/eaststandart/techlab-hackaday-cover)", "[Проект на Hackaday.io](https://hackaday.io/project/207772-techlab-hackaday-cover)"]
 date: 2026-12-15
 keywords: [Hackaday, обложка Hackaday, Python, обработка изображений]

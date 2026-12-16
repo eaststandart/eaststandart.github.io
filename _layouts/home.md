@@ -207,6 +207,12 @@ purpose: Отображение интерфейса главной страни
 		    opacity: 0.4 !important;
 		}
 
+		/* Общие правила изображений всех значков */
+		.social-img-brand {
+		    border-radius: 50% !important;
+		    object-fit: contain !important;
+		}
+
 		/* Индивидуальное оформление GitHub */
 		.social-github {
 		    width: 30px !important;
@@ -222,22 +228,18 @@ purpose: Отображение интерфейса главной страни
 		.social-github .social-img-brand {
 		    width: 100% !important;
 		    height: 100% !important;
-		    border-radius: 50% !important;
-		    object-fit: contain !important;
 		    filter: invert(48%) sepia(34%) saturate(951%) hue-rotate(92deg) brightness(93%) contrast(82%) !important;
 		}
 
-		/* Общие правила изображений Telegram и Hackaday.io */
+		/* Индивидуальные размеры и тень Telegram и Hackaday.io */
 		.social-telegram .social-img-brand,
 		.social-hackaday .social-img-brand {
 		    width: 30px !important;
 		    height: 30px !important;
-		    border-radius: 50% !important;
 		    box-shadow: 0 2px 6px rgba(0,0,0,0.1) !important;
-		    object-fit: contain !important;
 		}
 
-		/* Индивидуальное оформление Hackaday.io */
+		/* Индивидуальный фон Hackaday.io */
 		.social-hackaday .social-img-brand {
 		    background: #f2f2f2 !important;
 		}

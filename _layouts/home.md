@@ -238,7 +238,7 @@ purpose: Отображение интерфейса главной страни
 		    height: 30px !important;
 		    border-radius: 50% !important;
 		    box-shadow: 0 2px 6px rgba(0,0,0,0.1) !important;
-		    object-fit: сontain !important;
+		    object-fit: contain !important;
 		}
 		
 		/* Мобильная адаптация под экраны до 900px */

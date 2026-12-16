@@ -252,7 +252,8 @@ purpose: Отображение интерфейса главной страни
 		        width: 100% !important;
 		        height: 100% !important;
 		    }
-		    .social-badge-click:not(.social-github) .social-img-brand {
+		    .social-telegram .social-img-brand,
+            .social-hackaday .social-img-brand {
 		        width: 26px !important;
 		        height: 26px !important;
 		    }

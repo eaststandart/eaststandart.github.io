@@ -241,6 +241,11 @@ purpose: Отображение интерфейса главной страни
 		    box-shadow: 0 2px 6px rgba(0,0,0,0.1) !important;
 		    object-fit: contain !important;
 		}
+
+	     .social-hackaday .social-img-brand {
+            background: #f2f2f2 !important;
+            border: 1px solid #e0e0e0 !important;
+         }
 		
 		/* Мобильная адаптация под экраны до 900px */
 		@media (max-width: 900px) {

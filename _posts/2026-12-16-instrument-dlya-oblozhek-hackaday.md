@@ -1,0 +1,17 @@
+---
+layout: page
+title: "Инструмент для создания обложек Hackaday"
+description: "Открытый Python-инструмент для подготовки обложек проектов Hackaday."
+date: 2026-12-16
+keywords: [Hackaday, обложка Hackaday, Python, обработка изображений]
+---
+
+Для подготовки обложек проектов Hackaday создан отдельный открытый репозиторий **TechLab Hackaday Cover**.
+
+Сейчас реализована сборка обложки размером 1950 × 700 из пяти фотографий с диагональной компоновкой. Фон, расположение и кадрирование фотографий задаются в YAML-конфигурации.
+
+Сборку можно запустить вручную через GitHub Actions или выполнить локально по инструкции в репозитории. Это пример реализованной компоновки, а не универсальный редактор.
+
+[Исходный код на GitHub](https://github.com/eaststandart/techlab-hackaday-cover) · [Проект на Hackaday.io](https://hackaday.io/project/207772-techlab-hackaday-cover)
+
+![Пример обложки проекта Hackaday](https://raw.githubusercontent.com/eaststandart/techlab-hackaday-cover/main/output/hackaday-cover-1950x700.png)

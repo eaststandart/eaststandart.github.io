@@ -1,14 +1,14 @@
 ---
 layout: page
 title: "Инструмент создания обложек Hackaday.io"
-description: "Открытый Python-инструмент для подготовки обложек проектов и фоновых изображений профилей на Hackaday.io. An open-source Python tool for creating project covers and profile backgrounds on Hackaday.io."
+description: "Открытый Python-инструмент для подготовки обложек проектов и фоновых изображений профиля на Hackaday.io. An open-source Python tool for creating project covers and profile backgrounds on Hackaday.io."
 author: ["TechLab"]
 sources: "[Исходный код на GitHub](https://github.com/eaststandart/techlab-hackaday-cover), [Проект на Hackaday.io](https://hackaday.io/project/207772-techlab-hackaday-cover)"
 date: 2026-12-15
 keywords: [hackaday, обложка hackaday, hackaday cover, hackaday background, python, обработка изображений]
 ---
 
-Инструмент **TechLab Hackaday Cover** появился из практической задачи: создавать аккуратные и единообразные обложки проектов и фоновые изображения профилей для [Hackaday.io](https://hackaday.io/) на основе фотографий реальных устройств.
+Инструмент **TechLab Hackaday Cover** появился из практической задачи: создавать аккуратные и единообразные обложки проектов и фоновые изображения профиля для [Hackaday.io](https://hackaday.io/) на основе фотографий реальных устройств.
 
 ![[../assets/img/2026-12-15-instrument-dlya-oblozhek-hackaday-1797383495255-2026-12-16.webp]]
 

@@ -18,7 +18,9 @@ keywords: [hackaday, обложка hackaday, hackaday cover, hackaday backgroun
 
 Сейчас реализована сборка обложки размером 1950 × 700 из пяти фотографий с диагональной компоновкой. Фон, расположение и кадрирование фотографий задаются в YAML-конфигурации.
 
-Сборку можно запустить вручную через **GitHub Actions** или выполнить локально по инструкции в репозитории. Это пример реализованной компоновки, а не универсальный редактор.
+Это пример реализованной компоновки, а не универсальный редактор.
 
 ![Пример обложки профиля Hackaday](https://raw.githubusercontent.com/eaststandart/techlab-hackaday-cover/main/output/hackaday-cover-1950x700_main.png)
 ![Пример обложки проекта Hackaday](https://raw.githubusercontent.com/eaststandart/techlab-hackaday-cover/main/output/hackaday-cover-1950x700.png)
+
+Сборку можно запустить вручную через **GitHub Actions** или выполнить локально по инструкции в репозитории. 

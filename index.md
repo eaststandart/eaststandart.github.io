@@ -30,13 +30,13 @@ header_theme: classic
             <h2>Что нового?</h2>
             <!-- КНОПКИ СВЯЗИ -->
 			<div class="social-badge-wrapper">
-    			<a href="https://hackaday.io/eaststandart"  title="Hackaday.io" class="social-badge-click social-hackaday" rel="noopener">
+    			<a href="https://hackaday.io/eaststandart"  title="Hackaday.io" class="social-badge-click social-hackaday">
                     <img src="/assets/icons/logo-hackaday.svg" alt="Hackaday.io" class="social-img-brand">
                  </a>
 			    <a href="https://github.com/eaststandart/eaststandart.github.io/discussions/" title="GitHub Discussions" class="social-badge-click social-github">
 			        <img src="/assets/icons/logo-github.svg" alt="GitHub" class="social-img-brand">
 			    </a>
-			    <a href="https://t.me/RadiotekhnikaClub" title="Telegram" class="social-badge-click social-telegram" rel="noopener noreferrer">
+			    <a href="https://t.me/RadiotekhnikaClub" title="Telegram" class="social-badge-click social-telegram">
 			        <img src="/assets/icons/logo-telegram.svg" alt="Telegram" class="social-img-brand">
 			    </a>
 			</div>

@@ -14,4 +14,6 @@ keywords: [Hackaday, обложка Hackaday, Python, обработка изо�
 
 [Исходный код на GitHub](https://github.com/eaststandart/techlab-hackaday-cover) · [Проект на Hackaday.io](https://hackaday.io/project/207772-techlab-hackaday-cover)
 
+![Пример обложки профиля Hackaday](https://raw.githubusercontent.com/eaststandart/techlab-hackaday-cover/main/output/hackaday-cover-1950x700_main.png)
+
 ![Пример обложки проекта Hackaday](https://raw.githubusercontent.com/eaststandart/techlab-hackaday-cover/main/output/hackaday-cover-1950x700.png)

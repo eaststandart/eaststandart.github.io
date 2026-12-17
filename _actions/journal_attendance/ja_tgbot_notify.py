@@ -82,7 +82,7 @@ def send_public_notification(markdown_body, comment_url, public_config):
                 "text": message_text,
                 "parse_mode": "HTML",
                 "link_preview_options": {
-                    "is_disabled": False,
+                    "is_disabled": True,
                     "prefer_small_media": True
                 }
             }

@@ -1,7 +1,7 @@
 ---
 author: "TechLab"
 layout: page
-title: Конструктор дискуссий
+title: Конструктор комментариев
 permalink: /comment-builder/
 emoji: "💬"
 custom_css: ["/assets/css/comment-builder.css"]

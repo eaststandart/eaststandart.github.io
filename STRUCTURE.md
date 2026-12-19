@@ -61,7 +61,7 @@ eaststandart.github.io/
 │   ├── page.md    # Шаблон для базовых страниц сайт.
 │   └── README.md
 ├── _pages/
-│   ├── comment-builder.md    # Конструктор дискуссий
+│   ├── comment-builder.md    # Конструктор комментариев
 │   ├── engineers.md          # Работы юных инженеров
 │   ├── faire.md              # Ярмарка поделок
 │   ├── feed-journal.md       # Журнал проектов

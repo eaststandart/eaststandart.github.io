@@ -72,6 +72,8 @@ include: ["_pages", "robots.txt"]
 exclude:
   - "_drafts" 
   - "_issues"
+  - assets/README.md
+  - assets/**/README.md
   - CHANGELOG.md
   - CODE_OF_CONDUCT.md
   - CONTRIBUTING.md

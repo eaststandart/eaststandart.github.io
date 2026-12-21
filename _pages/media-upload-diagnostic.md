@@ -2,6 +2,7 @@
 layout: page
 title: Диагностика загрузки медиа
 permalink: /media-upload-diagnostic/
+published: false
 ---
 
 <div style="max-width: 680px; margin: 30px auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px;">

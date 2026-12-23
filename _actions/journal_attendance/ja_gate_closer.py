@@ -16,7 +16,7 @@ import re
 import requests
 
 DATA_REPO_OWNER = "eaststandart"
-DATA_REPO_NAME = "techlab-journal-attendance"
+DATA_REPO_NAME = "eastlab-journal-attendance"
 
 JOURNAL_YML_API_URL = f"https://api.github.com/repos/{DATA_REPO_OWNER}/{DATA_REPO_NAME}/contents/_data"
 JOURNAL_JSON_API_URL = f"https://api.github.com/repos/{DATA_REPO_OWNER}/{DATA_REPO_NAME}/contents/_output"

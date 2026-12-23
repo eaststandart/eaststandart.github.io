@@ -4,7 +4,7 @@
 @module  journal_attendance.py
 @about   Модуль управления сборкой отчета посещений.
 @purpose Координация работы модулей генерации отчетов и рассылки уведомлений в Телеграм.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 

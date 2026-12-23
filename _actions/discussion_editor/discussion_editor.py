@@ -124,7 +124,7 @@ def list_discussions(token):
     query = """
     query($owner: String!, $repo: String!, $after: String) {
       repository(owner: $owner, name: $repo) {
-        discussions(first: 100, after: $after) {
+        discussions(first: 100, after: $after, states: [OPEN, CLOSED]) {
           nodes { number title body url }
           pageInfo { hasNextPage endCursor }
         }

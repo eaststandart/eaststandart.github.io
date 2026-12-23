@@ -203,6 +203,96 @@ def update_comment(token, comment_id, body):
         raise ReplacementError("GitHub did not confirm the comment update.")
 
 
+
+def list_discussions(token):
+    query = """
+    query($owner: String!, $repo: String!, $after: String) {
+      repository(owner: $owner, name: $repo) {
+        discussions(first: 100, after: $after, states: [OPEN, CLOSED]) {
+          nodes { number title body url }
+          pageInfo { hasNextPage endCursor }
+        }
+      }
+    }
+    """
+    yield from paginated_connection(
+        token, query, {"owner": OWNER, "repo": REPOSITORY},
+        ("repository", "discussions"),
+    )
+
+
+def write_all_preview_report(results):
+    lines = [
+        "# Предварительный отчёт по точной фразе в GitHub Discussions",
+        "",
+        f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
+        "- Область проверки: все открытые и закрытые дискуссии, кроме тестовой № 44",
+        f"- Старая фраза: {TARGET_PHRASE}",
+        f"- Новая фраза (только для справки): {REPLACEMENT_PHRASE}",
+        f"- Проверено дискуссий: {len(results)}",
+        f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        "",
+        "**Режим только для чтения. Замены не выполнялись. Заголовки дискуссий не проверялись.**",
+        "",
+    ]
+    total_objects = 0
+    total_occurrences = 0
+    discussions_with_matches = 0
+    for discussion, targets in results:
+        matched = [item for item in targets if TARGET_PHRASE in item["body"]]
+        occurrences = sum(item["body"].count(TARGET_PHRASE) for item in matched)
+        total_objects += len(matched)
+        total_occurrences += occurrences
+        if matched:
+            discussions_with_matches += 1
+        lines.extend([
+            f"## [#{discussion['number']}: {markdown_cell(discussion.get('title'))}]({discussion.get('url')})",
+            f"- Объектов с совпадениями: {len(matched)}",
+            f"- Точных совпадений: {occurrences}",
+            "",
+            "| Тип объекта | ID комментария | Совпадений | Фрагмент | Ссылка |",
+            "|---|---:|---:|---|---|",
+        ])
+        if matched:
+            for item in matched:
+                lines.append(
+                    "| {kind} | {comment_id} | {count} | {excerpt} | [Открыть]({url}) |".format(
+                        kind=markdown_cell(item["kind"]),
+                        comment_id=item["database_id"] if item["database_id"] is not None else "—",
+                        count=item["body"].count(TARGET_PHRASE),
+                        excerpt=markdown_cell(excerpt(item["body"])),
+                        url=item["url"],
+                    )
+                )
+        else:
+            lines.append("| Совпадений не найдено | — | 0 | — | — |")
+        lines.append("")
+    lines[7:7] = [
+        f"- Дискуссий с совпадениями: {discussions_with_matches}",
+        f"- Всего объектов с совпадениями: {total_objects}",
+        f"- Всего точных совпадений: {total_occurrences}",
+    ]
+    os.makedirs("discussion-output", exist_ok=True)
+    with open(REPORT_FILE, "w", encoding="utf-8") as report:
+        report.write("\n".join(lines) + "\n")
+    print(
+        f"Checked discussions: {len(results)}; "
+        f"matching discussions: {discussions_with_matches}; "
+        f"matching objects: {total_objects}; exact occurrences: {total_occurrences}"
+    )
+
+
+def preview_all(token):
+    results = []
+    for discussion_stub in list_discussions(token):
+        number = discussion_stub["number"]
+        if number == TEST_DISCUSSION_NUMBER:
+            continue
+        discussion = get_discussion(token, number)
+        targets = collect_targets(token, discussion)
+        results.append((discussion, targets))
+    write_all_preview_report(results)
+
 def markdown_cell(value):
     return str(value or "").replace("|", r"\|").replace("\r", " ").replace("\n", " ").strip()
 
@@ -305,11 +395,15 @@ def main():
     parser = argparse.ArgumentParser(
         description="Preview or apply an exact phrase replacement in one GitHub Discussion."
     )
-    parser.add_argument("--mode", choices=("preview", "replace-test"), required=True)
-    parser.add_argument("--discussion", type=int, required=True)
+    parser.add_argument(
+        "--mode", choices=("preview", "preview-all", "replace-test"), required=True
+    )
+    parser.add_argument("--discussion", type=int)
     args = parser.parse_args()
 
-    if args.discussion < 1:
+    if args.mode in ("preview", "replace-test") and args.discussion is None:
+        parser.error("--discussion is required for this mode.")
+    if args.discussion is not None and args.discussion < 1:
         parser.error("--discussion must be a positive integer.")
     if args.mode == "replace-test" and args.discussion != TEST_DISCUSSION_NUMBER:
         parser.error(
@@ -319,7 +413,10 @@ def main():
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise ReplacementError("GITHUB_TOKEN is not configured.")
-    process(token, args.discussion, apply=(args.mode == "replace-test"))
+    if args.mode == "preview-all":
+        preview_all(token)
+    else:
+        process(token, args.discussion, apply=(args.mode == "replace-test"))
 
 
 if __name__ == "__main__":

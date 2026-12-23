@@ -2,7 +2,7 @@
  * @module  01-core-auth.js
  * @about   Модуль авторизации и контроля доступа.
  * @purpose Автоматический вход по токену, проверка прав через API GitHub и запуск контура идентификации преподавателя.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

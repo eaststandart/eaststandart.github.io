@@ -10,9 +10,11 @@ on:
         options:
           - build-map
           - read-comment
+          - preview-replacement
+          - replace-test
         default: build-map
       discussion_number:
-        description: "Discussion number (read-comment mode only)"
+        description: "Discussion number (read-comment or replacement mode)"
         required: false
         type: string
       comment_id:
@@ -22,7 +24,7 @@ on:
 
 permissions:
   contents: write
-  discussions: read
+  discussions: write
 
 jobs:
   discussion-editor:
@@ -30,8 +32,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          token: \${{ secrets.MY_ADMIN_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -44,7 +44,7 @@ jobs:
       - name: Build occurrence map
         if: inputs.mode == 'build-map'
         env:
-          GITHUB_TOKEN: \${{ secrets.MY_ADMIN_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_editor/discussion_editor.py --mode build-map
 
       - name: Commit occurrence map
@@ -69,6 +69,27 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+
+      - name: Preview exact phrase replacement
+        if: inputs.mode == 'preview-replacement'
+        env:
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+        run: python _actions/discussion_editor/replace_phrase.py --mode preview --discussion "${{ inputs.discussion_number }}"
+
+      - name: Replace exact phrase in test discussion #44
+        if: inputs.mode == 'replace-test'
+        env:
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+        run: python _actions/discussion_editor/replace_phrase.py --mode replace-test --discussion "${{ inputs.discussion_number }}"
+
+      - name: Upload replacement report
+        if: inputs.mode == 'preview-replacement' || inputs.mode == 'replace-test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: discussion-replacement-report
+          path: discussion-output/replacement-report.md
+          if-no-files-found: error
+          retention-days: 7
       - name: Read comment
         if: inputs.mode == 'read-comment'
         env:

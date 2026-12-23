@@ -12,11 +12,11 @@ import requests
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
-TARGET_PHRASE = "TechLab @eaststandart"
-REPLACEMENT_PHRASE = "EastLab @eaststandart"
+TARGET_PHRASE = "*Проверил и отправил преподаватель: **TechLab***"
+REPLACEMENT_PHRASE = "*Проверил и отправил преподаватель: **EastLab***"
 REPORT_FILE = "discussion-output/replacement-report.md"
 REQUEST_TIMEOUT = 30
-TEST_DISCUSSION_NUMBER = 44
+TEST_DISCUSSION_NUMBER = 38
 
 
 class ReplacementError(Exception):
@@ -226,7 +226,7 @@ def write_all_preview_report(results):
         "# Предварительный отчёт по точной фразе в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
-        "- Область проверки: все открытые и закрытые дискуссии, кроме тестовой № 44",
+        "- Область проверки: все открытые и закрытые дискуссии, кроме тестовой № 38",
         f"- Старая фраза: {TARGET_PHRASE}",
         f"- Новая фраза (только для справки): {REPLACEMENT_PHRASE}",
         f"- Проверено дискуссий: {len(results)}",
@@ -298,7 +298,7 @@ def write_all_apply_report(results, replacements, remaining):
         "# Отчёт о массовой точечной замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
-        "- Область: все открытые и закрытые дискуссии, кроме тестовой № 44",
+        "- Область: все открытые и закрытые дискуссии, кроме тестовой № 38",
         f"- Старая фраза: {TARGET_PHRASE}",
         f"- Новая фраза: {REPLACEMENT_PHRASE}",
         f"- Проверено дискуссий: {len(results)}",

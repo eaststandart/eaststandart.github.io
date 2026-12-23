@@ -30,7 +30,7 @@ jobs:
       - name: Download Data From Isolated Repository
         uses: actions/checkout@v4
         with:
-          repository: 'eaststandart/techlab-journal-attendance'
+          repository: 'eaststandart/eastlab-journal-attendance'
           token: ${{ secrets.MY_ADMIN_TOKEN }}
           path: '_data_core'
 

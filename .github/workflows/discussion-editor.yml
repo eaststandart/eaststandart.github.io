@@ -83,10 +83,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_editor/replace_phrase.py --mode preview-all
       - name: Replace exact phrase in test discussion #44
-        if: inputs.mode == 'replace-test'
+        if: inputs.mode == 'replace-test' || inputs.mode == 'replace-all'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_editor/replace_phrase.py --mode replace-test --discussion "${{ inputs.discussion_number }}"
+
+      - name: Replace exact phrase across all remaining discussions
+        if: inputs.mode == 'replace-all'
+        env:
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+        run: python _actions/discussion_editor/replace_phrase.py --mode replace-all
 
       - name: Upload replacement report
         if: inputs.mode == 'preview-replacement' || inputs.mode == 'preview-all' || inputs.mode == 'replace-test'

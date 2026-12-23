@@ -1,5 +1,5 @@
 ---
-workflow: " в секциях sitemap.yml у файлов не полный путь!!! faire, а должно быть _pages/faire.md. Может переименовать раздел в Electronics Project Lab - Лаборатория электронных проектов или Электронные проекты"
+workflow: " в секциях sitemap.yml у файлов не полный путь!!! faire, а должно быть _pages/faire.md. Может переименовать раздел в Electronics Project Lab - Лаборатория электронных проектов или Электронные проекты. Или что-то типа мини проекты с таблицами выхода как в https://www.inthelabwithjayjay.com/wiki/Mini_Projects"
 layout: faire
 title: Ярмарка поделок
 crumbtitle: "Поделки"

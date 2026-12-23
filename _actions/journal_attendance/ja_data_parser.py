@@ -4,7 +4,7 @@
 @module  ja_data_parser.py
 @about   Модуль сетевого парсинга и сборщика отчетов.
 @purpose Загрузка JSON, YAML и транзит плоских структур для генератора отчетов.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 

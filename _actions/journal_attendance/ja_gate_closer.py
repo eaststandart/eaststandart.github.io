@@ -4,7 +4,7 @@
 @module  ja_gate_closer.py
 @about   Модуль шлюзового обновления данных и очистки.
 @purpose Сетевое обновление YAML базы расписания и удаление отработанных JSON.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 

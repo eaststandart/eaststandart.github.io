@@ -42,7 +42,7 @@ jobs:
       - name: Build occurrence map
         if: inputs.mode == 'build-map'
         env:
-          GITHUB_TOKEN: \${{ secrets.MY_ADMIN_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_editor/discussion_editor.py --mode build-map
 
       - name: Commit occurrence map

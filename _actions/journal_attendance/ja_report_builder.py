@@ -4,7 +4,7 @@
 @module  ja_report_builder.py
 @about   Модуль маркдаун-дизайна и GraphQL-публикации отчётов.
 @purpose Импорт сырых данных из парсера, контроль комплектности смены, сборка таблиц и отправка в Discussions.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 

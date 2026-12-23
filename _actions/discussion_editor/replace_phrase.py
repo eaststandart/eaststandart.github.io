@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Preview and apply one exact phrase replacement in a GitHub Discussion."""
+
+import argparse
+import os
+import sys
+from datetime import datetime, timezone
+
+import requests
+
+GRAPHQL_URL = "https://api.github.com/graphql"
+OWNER = "eaststandart"
+REPOSITORY = "eaststandart.github.io"
+TARGET_PHRASE = "TechLab @eaststandart"
+REPLACEMENT_PHRASE = "EastLab @eaststandart"
+REPORT_FILE = "discussion-output/replacement-report.md"
+REQUEST_TIMEOUT = 30
+TEST_DISCUSSION_NUMBER = 44
+
+
+class ReplacementError(Exception):
+    """Raised when a replacement operation cannot be completed safely."""
+
+
+def graphql_request(token, query, variables):
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "User-Agent": "GitHub-Discussion-Phrase-Replacer",
+    }
+    try:
+        response = requests.post(
+            GRAPHQL_URL,
+            json={"query": query, "variables": variables},
+            headers=headers,
+            timeout=REQUEST_TIMEOUT,
+        )
+        response.raise_for_status()
+    except requests.RequestException as error:
+        raise ReplacementError(f"GitHub API request failed: {error}") from error
+
+    try:
+        payload = response.json()
+    except ValueError as error:
+        raise ReplacementError("GitHub API returned invalid JSON.") from error
+
+    if not isinstance(payload, dict):
+        raise ReplacementError("GitHub API returned an unexpected response.")
+    if payload.get("errors"):
+        details = "; ".join(
+            item.get("message", str(item))
+            for item in payload["errors"]
+            if isinstance(item, dict)
+        )
+        raise ReplacementError(f"GitHub GraphQL error: {details}")
+    return payload.get("data") or {}
+
+
+def get_discussion(token, number):
+    query = """
+    query($owner: String!, $repo: String!, $number: Int!) {
+      repository(owner: $owner, name: $repo) {
+        discussion(number: $number) {
+          id
+          number
+          title
+          body
+          url
+        }
+      }
+    }
+    """
+    data = graphql_request(token, query, {
+        "owner": OWNER, "repo": REPOSITORY, "number": number,
+    })
+    repository = data.get("repository") or {}
+    discussion = repository.get("discussion")
+    if not isinstance(discussion, dict):
+        raise ReplacementError(
+            f"Discussion #{number} was not found or is not accessible."
+        )
+    return discussion
+
+
+def paginated_connection(token, query, variables, connection_path):
+    cursor = None
+    while True:
+        current_variables = dict(variables)
+        current_variables["after"] = cursor
+        data = graphql_request(token, query, current_variables)
+        value = data
+        for key in connection_path:
+            value = value.get(key) if isinstance(value, dict) else None
+        connection = value or {}
+        for node in connection.get("nodes") or []:
+            if isinstance(node, dict):
+                yield node
+        page_info = connection.get("pageInfo") or {}
+        if not page_info.get("hasNextPage"):
+            break
+        next_cursor = page_info.get("endCursor")
+        if not next_cursor or next_cursor == cursor:
+            raise ReplacementError("GitHub returned an invalid pagination cursor.")
+        cursor = next_cursor
+
+
+def list_comments(token, number):
+    query = """
+    query($owner: String!, $repo: String!, $number: Int!, $after: String) {
+      repository(owner: $owner, name: $repo) {
+        discussion(number: $number) {
+          comments(first: 100, after: $after) {
+            nodes { id databaseId body url }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      }
+    }
+    """
+    yield from paginated_connection(
+        token, query,
+        {"owner": OWNER, "repo": REPOSITORY, "number": number},
+        ("repository", "discussion", "comments"),
+    )
+
+
+def list_replies(token, comment_node_id):
+    query = """
+    query($id: ID!, $after: String) {
+      node(id: $id) {
+        ... on DiscussionComment {
+          replies(first: 100, after: $after) {
+            nodes { id databaseId body url }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      }
+    }
+    """
+    yield from paginated_connection(
+        token, query, {"id": comment_node_id}, ("node", "replies"),
+    )
+
+
+def collect_targets(token, discussion):
+    targets = [{
+        "kind": "Основное сообщение",
+        "node_id": discussion["id"],
+        "database_id": None,
+        "url": discussion.get("url", ""),
+        "body": discussion.get("body") or "",
+    }]
+    for comment in list_comments(token, discussion["number"]):
+        targets.append({
+            "kind": "Комментарий",
+            "node_id": comment["id"],
+            "database_id": comment.get("databaseId"),
+            "url": comment.get("url", ""),
+            "body": comment.get("body") or "",
+        })
+        for reply in list_replies(token, comment["id"]):
+            targets.append({
+                "kind": "Ответ",
+                "node_id": reply["id"],
+                "database_id": reply.get("databaseId"),
+                "url": reply.get("url") or comment.get("url", ""),
+                "body": reply.get("body") or "",
+            })
+    return targets
+
+
+def update_discussion(token, discussion_id, body):
+    mutation = """
+    mutation($discussionId: ID!, $body: String!) {
+      updateDiscussion(input: {discussionId: $discussionId, body: $body}) {
+        discussion { id body }
+      }
+    }
+    """
+    data = graphql_request(token, mutation, {
+        "discussionId": discussion_id, "body": body,
+    })
+    result = data.get("updateDiscussion") or {}
+    if not isinstance(result.get("discussion"), dict):
+        raise ReplacementError("GitHub did not confirm the discussion update.")
+
+
+def update_comment(token, comment_id, body):
+    mutation = """
+    mutation($commentId: ID!, $body: String!) {
+      updateDiscussionComment(input: {commentId: $commentId, body: $body}) {
+        comment { id body }
+      }
+    }
+    """
+    data = graphql_request(token, mutation, {
+        "commentId": comment_id, "body": body,
+    })
+    result = data.get("updateDiscussionComment") or {}
+    if not isinstance(result.get("comment"), dict):
+        raise ReplacementError("GitHub did not confirm the comment update.")
+
+
+def markdown_cell(value):
+    return str(value or "").replace("|", r"\|").replace("\r", " ").replace("\n", " ").strip()
+
+
+def excerpt(body):
+    position = body.find(TARGET_PHRASE)
+    if position < 0:
+        return ""
+    start = max(0, position - 65)
+    end = min(len(body), position + len(TARGET_PHRASE) + 65)
+    value = body[start:end].replace("\r", " ").replace("\n", " ")
+    if start:
+        value = "…" + value
+    if end < len(body):
+        value += "…"
+    return value
+
+
+def write_report(number, mode, targets, replacements=0, remaining=None):
+    matched = [item for item in targets if TARGET_PHRASE in item["body"]]
+    total_matches = sum(item["body"].count(TARGET_PHRASE) for item in matched)
+    lines = [
+        "# Отчёт о точечной замене в GitHub Discussions",
+        "",
+        f"- Дискуссия: [#{number}](https://github.com/{OWNER}/{REPOSITORY}/discussions/{number})",
+        f"- Режим: {mode}",
+        f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        f"- Искомая фраза: {TARGET_PHRASE}",
+        f"- Новая фраза: {REPLACEMENT_PHRASE}",
+        f"- Объектов с совпадениями: {len(matched)}",
+        f"- Совпадений до операции: {total_matches}",
+    ]
+    if mode == "preview":
+        lines.append("- Изменения не выполнялись.")
+    else:
+        lines.extend([
+            f"- Выполнено замен: {replacements}",
+            f"- Осталось старых совпадений после повторной проверки: {remaining}",
+            f"- Проверка: {'успешна' if remaining == 0 else 'НЕ ПРОЙДЕНА'}",
+        ])
+    lines.extend([
+        "",
+        "Заголовок дискуссии не проверялся и не изменялся. Другие варианты написания TechLab не затрагивались.",
+        "",
+        "| Тип объекта | ID комментария | Совпадений | Фрагмент | Ссылка |",
+        "|---|---:|---:|---|---|",
+    ])
+    if matched:
+        for item in matched:
+            lines.append(
+                "| {kind} | {comment_id} | {count} | {excerpt} | [Открыть]({url}) |".format(
+                    kind=markdown_cell(item["kind"]),
+                    comment_id=item["database_id"] if item["database_id"] is not None else "—",
+                    count=item["body"].count(TARGET_PHRASE),
+                    excerpt=markdown_cell(excerpt(item["body"])),
+                    url=item["url"],
+                )
+            )
+    else:
+        lines.append("| Совпадений не найдено | — | 0 | — | — |")
+
+    os.makedirs("discussion-output", exist_ok=True)
+    with open(REPORT_FILE, "w", encoding="utf-8") as report:
+        report.write("\n".join(lines) + "\n")
+    print(f"Report saved to: {REPORT_FILE}")
+    print(f"Matching objects: {len(matched)}; exact occurrences: {total_matches}")
+
+
+def process(token, number, apply):
+    discussion = get_discussion(token, number)
+    targets = collect_targets(token, discussion)
+    matched = [item for item in targets if TARGET_PHRASE in item["body"]]
+
+    if not apply:
+        write_report(number, "preview", targets)
+        return
+
+    replacements = 0
+    for item in matched:
+        updated_body = item["body"].replace(TARGET_PHRASE, REPLACEMENT_PHRASE)
+        if item["kind"] == "Основное сообщение":
+            update_discussion(token, item["node_id"], updated_body)
+        else:
+            update_comment(token, item["node_id"], updated_body)
+        replacements += item["body"].count(TARGET_PHRASE)
+
+    refreshed_discussion = get_discussion(token, number)
+    refreshed_targets = collect_targets(token, refreshed_discussion)
+    remaining = sum(
+        item["body"].count(TARGET_PHRASE) for item in refreshed_targets
+    )
+    write_report(number, "apply", targets, replacements, remaining)
+    if remaining:
+        raise ReplacementError(
+            f"Replacement verification failed: {remaining} old phrase occurrence(s) remain."
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Preview or apply an exact phrase replacement in one GitHub Discussion."
+    )
+    parser.add_argument("--mode", choices=("preview", "replace-test"), required=True)
+    parser.add_argument("--discussion", type=int, required=True)
+    args = parser.parse_args()
+
+    if args.discussion < 1:
+        parser.error("--discussion must be a positive integer.")
+    if args.mode == "replace-test" and args.discussion != TEST_DISCUSSION_NUMBER:
+        parser.error(
+            f"replace-test is restricted to Discussion #{TEST_DISCUSSION_NUMBER}."
+        )
+
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not token:
+        raise ReplacementError("GITHUB_TOKEN is not configured.")
+    process(token, args.discussion, apply=(args.mode == "replace-test"))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except ReplacementError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        sys.exit(1)

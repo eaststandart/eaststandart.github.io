@@ -8,7 +8,7 @@
 
 // Настройки репозитория и проверка пароля преподавателя
 const repo_owner = "eaststandart";
-const repo_name = "techlab-journal-attendance";
+const repo_name = "eastlab-journal-attendance";
 const allowedTeachers = ["eaststandart", "eastemitting"];
 
 let accessToken = localStorage.getItem("github_journal_token");

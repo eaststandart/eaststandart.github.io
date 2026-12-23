@@ -83,7 +83,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_editor/replace_phrase.py --mode preview-all
-      - name: Replace exact phrase in test discussion #44
+      - name: Replace exact phrase in test discussion #38
         if: inputs.mode == 'replace-test'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}

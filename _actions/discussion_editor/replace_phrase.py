@@ -499,6 +499,8 @@ def main():
         raise ReplacementError("GITHUB_TOKEN is not configured.")
     if args.mode == "preview-all":
         preview_all(token)
+    elif args.mode == "replace-all":
+        replace_all(token)
     else:
         process(token, args.discussion, apply=(args.mode == "replace-test"))
 

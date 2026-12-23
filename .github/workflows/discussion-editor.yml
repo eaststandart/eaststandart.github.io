@@ -13,6 +13,7 @@ on:
           - preview-replacement
           - preview-all
           - replace-test
+          - replace-all
         default: build-map
       discussion_number:
         description: "Discussion number (read-comment or replacement mode)"
@@ -83,7 +84,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_editor/replace_phrase.py --mode preview-all
       - name: Replace exact phrase in test discussion #44
-        if: inputs.mode == 'replace-test' || inputs.mode == 'replace-all'
+        if: inputs.mode == 'replace-test'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_editor/replace_phrase.py --mode replace-test --discussion "${{ inputs.discussion_number }}"
@@ -95,7 +96,7 @@ jobs:
         run: python _actions/discussion_editor/replace_phrase.py --mode replace-all
 
       - name: Upload replacement report
-        if: inputs.mode == 'preview-replacement' || inputs.mode == 'preview-all' || inputs.mode == 'replace-test'
+        if: inputs.mode == 'preview-replacement' || inputs.mode == 'preview-all' || inputs.mode == 'replace-test' || inputs.mode == 'replace-all'
         uses: actions/upload-artifact@v4
         with:
           name: discussion-replacement-report

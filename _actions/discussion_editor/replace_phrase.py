@@ -293,6 +293,90 @@ def preview_all(token):
         results.append((discussion, targets))
     write_all_preview_report(results)
 
+def write_all_apply_report(results, replacements, remaining):
+    lines = [
+        "# Отчёт о массовой точечной замене в GitHub Discussions",
+        "",
+        f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
+        "- Область: все открытые и закрытые дискуссии, кроме тестовой № 44",
+        f"- Старая фраза: {TARGET_PHRASE}",
+        f"- Новая фраза: {REPLACEMENT_PHRASE}",
+        f"- Проверено дискуссий: {len(results)}",
+        f"- Выполнено замен: {replacements}",
+        f"- Осталось старых совпадений после повторной проверки: {remaining}",
+        f"- Проверка: {'успешна' if remaining == 0 else 'НЕ ПРОЙДЕНА'}",
+        f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        "",
+        "Заменялась только точная фраза в основном сообщении, комментариях и ответах. Заголовки и другие варианты написания не изменялись.",
+        "",
+    ]
+    for discussion, targets in results:
+        changed = [item for item in targets if TARGET_PHRASE in item["body"]]
+        if not changed:
+            continue
+        lines.extend([
+            f"## [#{discussion['number']}: {markdown_cell(discussion.get('title'))}]({discussion.get('url')})",
+            "| Тип объекта | ID комментария | Замен до операции | Ссылка |",
+            "|---|---:|---:|---|",
+        ])
+        for item in changed:
+            lines.append(
+                "| {kind} | {comment_id} | {count} | [Открыть]({url}) |".format(
+                    kind=markdown_cell(item["kind"]),
+                    comment_id=item["database_id"] if item["database_id"] is not None else "—",
+                    count=item["body"].count(TARGET_PHRASE),
+                    url=item["url"],
+                )
+            )
+        lines.append("")
+    os.makedirs("discussion-output", exist_ok=True)
+    with open(REPORT_FILE, "w", encoding="utf-8") as report:
+        report.write("\\n".join(lines) + "\\n")
+    print(
+        f"Checked discussions: {len(results)}; replacements: {replacements}; "
+        f"remaining old occurrences: {remaining}"
+    )
+
+
+def replace_all(token):
+    results = []
+    replacements = 0
+    for discussion_stub in list_discussions(token):
+        number = discussion_stub["number"]
+        if number == TEST_DISCUSSION_NUMBER:
+            continue
+        discussion = get_discussion(token, number)
+        targets = collect_targets(token, discussion)
+        results.append((discussion, targets))
+        for item in targets:
+            count = item["body"].count(TARGET_PHRASE)
+            if not count:
+                continue
+            updated_body = item["body"].replace(TARGET_PHRASE, REPLACEMENT_PHRASE)
+            if item["kind"] == "Основное сообщение":
+                update_discussion(token, item["node_id"], updated_body)
+            else:
+                update_comment(token, item["node_id"], updated_body)
+            replacements += count
+
+    remaining = 0
+    for discussion_stub in list_discussions(token):
+        number = discussion_stub["number"]
+        if number == TEST_DISCUSSION_NUMBER:
+            continue
+        discussion = get_discussion(token, number)
+        remaining += sum(
+            item["body"].count(TARGET_PHRASE)
+            for item in collect_targets(token, discussion)
+        )
+
+    write_all_apply_report(results, replacements, remaining)
+    if remaining:
+        raise ReplacementError(
+            f"Mass replacement verification failed: {remaining} old phrase occurrence(s) remain."
+        )
+
+
 def markdown_cell(value):
     return str(value or "").replace("|", r"\|").replace("\r", " ").replace("\n", " ").strip()
 
@@ -396,7 +480,7 @@ def main():
         description="Preview or apply an exact phrase replacement in one GitHub Discussion."
     )
     parser.add_argument(
-        "--mode", choices=("preview", "preview-all", "replace-test"), required=True
+        "--mode", choices=("preview", "preview-all", "replace-test", "replace-all"), required=True
     )
     parser.add_argument("--discussion", type=int)
     args = parser.parse_args()

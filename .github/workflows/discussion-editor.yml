@@ -89,7 +89,7 @@ jobs:
         run: python _actions/discussion_editor/replace_phrase.py --mode replace-test --discussion "${{ inputs.discussion_number }}"
 
       - name: Upload replacement report
-        if: inputs.mode == 'preview-replacement' || inputs.mode == 'replace-test'
+        if: inputs.mode == 'preview-replacement' || inputs.mode == 'preview-all' || inputs.mode == 'replace-test'
         uses: actions/upload-artifact@v4
         with:
           name: discussion-replacement-report

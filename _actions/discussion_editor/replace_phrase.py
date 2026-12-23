@@ -12,8 +12,8 @@ import requests
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
-TARGET_PHRASE = "Проверил и отправил преподаватель: TechLab"
-REPLACEMENT_PHRASE = "Проверил и отправил преподаватель: EastLab"
+TARGET_PHRASE = "*Проверил и отправил преподаватель: **TechLab***"
+REPLACEMENT_PHRASE = "*Проверил и отправил преподаватель: **EastLab***"
 REPORT_FILE = "discussion-output/replacement-report.md"
 REQUEST_TIMEOUT = 30
 TEST_DISCUSSION_NUMBER = 38

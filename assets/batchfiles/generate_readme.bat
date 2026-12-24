@@ -1,3 +1,9 @@
+:: @module  generate_readme.bat
+:: @about   Скрипт формирования описаний файлов для README.
+:: @purpose Сканирует файлы текущего каталога, извлекает технические паспорта из комментариев кода и Front Matter и формирует упорядоченный список Markdown.
+:: @author  EastLab
+:: @version 1.0.0
+
 @echo off
 chcp 65001 > nul
 setlocal enabledelayedexpansion

@@ -2,7 +2,7 @@
 layout: page
 title: "Робот странник: модель №1"
 description:  "Модель первого созданного робота."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2025-11-28
 posttype: media
 ---

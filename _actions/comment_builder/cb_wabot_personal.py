@@ -4,7 +4,7 @@
 @module  cb_wabot_personal.py
 @about   Модуль отправки персональных уведомлений об Инженерных занятиях в WhatsApp.
 @purpose Формирует компактное сообщение со ссылкой на опубликованный комментарий GitHub Discussions и отправляет его адресатам из wa_personal_id через GREEN-API.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 
@@ -33,8 +33,8 @@ def _build_message(markdown_body, comment_url, teacher):
     heading = heading_match.group(1).strip()
 
     teacher_login = str(teacher or "eaststandart").strip().lstrip("@")
-    if teacher_login.casefold() in {"techlab", "eaststandart"}:
-        teacher_name = "TechLab"
+    if teacher_login.casefold() in {"eastlab", "eaststandart"}:
+        teacher_name = "EastLab"
     else:
         teacher_name = teacher_login
 

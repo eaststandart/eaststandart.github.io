@@ -1,7 +1,7 @@
 ---
 layout: page
 description: Развитие навыков работы с ручными инструментами, обработки материалов, моделирования бумажного корпуса и сборки простейшей электрической цепи.
-author: ["TechLab"]
+author: ["EastLab"]
 title: Фонарик светодиодный бумажный
 sources: "[Robot Paper LED Flashlight](https://www.instructables.com/Instructables-Robot-Paper-LED-Flashlight/)"
 date: 2025-11-11

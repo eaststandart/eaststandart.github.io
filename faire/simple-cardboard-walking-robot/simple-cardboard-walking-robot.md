@@ -1,7 +1,7 @@
 ---
 layout: page
 description: Развитие навыков конструирования ременного редуктора, создание механизма движения и настройка шагающей конструкции.
-author: ["TechLab"]
+author: ["EastLab"]
 title: Робот двуногий шагающий из картона
 sources: "[Walking Robot](https://blackfishspace.com/product/walking-robot-templates-pdf/)"
 date: 2025-10-25

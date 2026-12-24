@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+"""
+@module  replace_phrase.py
+@about   Модуль точечной замены фраз в GitHub Discussions.
+@purpose Проверяет и применяет точечную замену указанной фразы в выбранном обсуждении, сохраняя возможность предварительного просмотра.
+@author  EastLab
+@version 1.0.0
+"""
 # -*- coding: utf-8 -*-
 """Preview and apply one exact phrase replacement in a GitHub Discussion."""
 

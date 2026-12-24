@@ -2,7 +2,7 @@
  * @module  08-comment-validation.js
  * @about   Модуль проверки данных комментария.
  * @purpose Проверка календарной даты, текста комментария и заполнения медиаблоков перед сохранением.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

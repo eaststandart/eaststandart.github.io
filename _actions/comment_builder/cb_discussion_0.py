@@ -4,7 +4,7 @@
 @module  cb_discussion_0.py
 @about   Форматтер комментариев по умолчанию для GitHub Discussions.
 @purpose Возвращает Markdown без изменений для дискуссий, не имеющих собственного форматтера.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 

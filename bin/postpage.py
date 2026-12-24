@@ -6,7 +6,7 @@
 @purpose 100% бэкенд-фильтрация постов по карте сайта sitemap.yml. 
          Python на Шаге 0 находит проекты, на Шаге 1 собирает посты по relatedpages, 
          проверяет наличие posttype и передаёт в Jekyll готовый массив URL-адресов.
-@author TechLab
+@author EastLab
 @version 15.1.0-sitemap-clean
 """
 

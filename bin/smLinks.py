@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module smLinks.py
-@about Геометрия каркаса и связей сайта.
+@module  smLinks.py
+@about   Геометрия каркаса и связей сайта.
 @purpose Сканирует репозиторий, рассчитывает базовые URL-адреса и строит сквозные связи контента в оперативной памяти.
-@author EastLab
+@author  EastLab
 @version 1.0.0
 """
 

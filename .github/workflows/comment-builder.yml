@@ -1,12 +1,12 @@
 # ==============================================================================
 # @module  comment-builder.yml
 # @about   Модуль публикации комментариев.
-# @purpose Запускает публикацию комментариев по сигналу из репозитория techlab-comment-builder.
-# @author  TechLab
+# @purpose Запускает публикацию комментариев по сигналу из репозитория eastlab-comment-builder.
+# @author  EastLab
 # @version 1.0.0
 # ==============================================================================
 
-name: TechLab Comment Builder Receiver
+name: EastLab Comment Builder Receiver
 
 on:
   repository_dispatch:

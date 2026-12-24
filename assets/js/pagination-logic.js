@@ -1,8 +1,8 @@
 /**
- * @module pagination-logic.js
- * @about Модуль пагинации.
+ * @module  pagination-logic.js
+ * @about   Модуль пагинации.
  * @purpose Физически скачивает с сервера строго по 10 постов в формате JSON (статус 200 ОК) при переключении страниц, полностью сохраняя оригинальные цвета и классы CSS.
- * @author EastLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

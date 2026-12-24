@@ -14,7 +14,7 @@ keywords: "творческая лаборатория, инженерный к�
 lang: ru
 icon: "/assets/icons/favicon.svg"
 image: "/assets/icons/logo.svg"
-image_alt: "Радиотехника: техническое творчество учащихся"
+image_alt: "Техническое творчество учащихся"
 
 # -----------------------------------------------------------------------------
 # 2. Club Settings (Физический Инженерный Клуб)
@@ -27,7 +27,7 @@ club:
   keywords: "приморский край, владивосток"
   region: "Приморский край"
   location: "г. Владивосток"
-  telegram_channel: "https://t.me/RadiotekhnikaClub"
+  telegram_channel: "https://t.me/EastLabGroup"
 
 # -----------------------------------------------------------------------------
 # 3. Author Settings (Технический разработчик / Контакты связи)

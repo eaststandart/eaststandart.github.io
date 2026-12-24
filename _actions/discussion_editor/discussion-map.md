@@ -1,4 +1,4 @@
-# Карта упоминаний EastLab в GitHub Discussions
+# Карта упоминаний TechLab в GitHub Discussions
 
 - Репозиторий: eaststandart/eaststandart.github.io
 - Поисковая строка: EastLab (без учёта регистра; учитываются и вхождения внутри других слов)

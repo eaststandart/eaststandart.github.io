@@ -10,7 +10,7 @@ published: false
 
 Шаг 1. Переименуйте заголовки в файлах фото-отчетов
 
-Зайдите в файлы вашей коллекции _process (например, 2026-creative-process-regular-techlab.md и 2026-creative-process-regular-valery.md) и измените параметр title во Front Matter.
+Зайдите в файлы вашей коллекции _process (например, 2026-creative-process-regular-eastlab.md и 2026-creative-process-regular-valery.md) и измените параметр title во Front Matter.
 • Было: title: "Регулярные занятия: 2026 – EastLab"
 • Сделайте: title: "Творческий процесс: 2026 – EastLab" (или «Будни в классе...», «Хроника занятий...»).
 • Результат: Словосочетание «Регулярные занятия» полностью уйдет из этого раздела, и путаница исчезнет.

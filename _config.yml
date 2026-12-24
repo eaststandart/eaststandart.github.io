@@ -33,7 +33,7 @@ club:
 # 3. Author Settings (Технический разработчик / Контакты связи)
 # -----------------------------------------------------------------------------
 author:
-  name: "TechLab"
+  name: "EastLab"
   bio: "Детско-юношеский инженерный клуб"
   email: "eaststandart@gmail.com"
   github: "eaststandart"

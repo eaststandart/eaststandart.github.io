@@ -2,7 +2,7 @@
 layout: page
 title: "Музыкальный карандаш: применение"
 description: "Представлены медиаматериалы некоторых вариантов использования устройства."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2026-04-20
 posttype: question
 discus: "questions"

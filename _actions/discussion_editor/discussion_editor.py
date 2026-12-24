@@ -17,7 +17,7 @@ REPOSITORY = "eaststandart.github.io"
 OUTPUT_DIR = Path("discussion-output")
 OUTPUT_FILE = OUTPUT_DIR / "discussion-comment.md"
 MAP_FILE = Path("_actions/discussion_editor/discussion-map.md")
-SEARCH_TERM = "TechLab"
+SEARCH_TERM = "EastLab"
 REQUEST_TIMEOUT = 30
 
 
@@ -243,7 +243,7 @@ def build_occurrence_map(token):
 
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     header = [
-        "# Карта упоминаний TechLab в GitHub Discussions",
+        "# Карта упоминаний EastLab в GitHub Discussions",
         "",
         f"- Репозиторий: {OWNER}/{REPOSITORY}",
         f"- Поисковая строка: {SEARCH_TERM} (без учёта регистра; учитываются и вхождения внутри других слов)",

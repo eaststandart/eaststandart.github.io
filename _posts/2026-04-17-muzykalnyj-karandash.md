@@ -2,7 +2,7 @@
 layout: page
 title: "Музыкальный карандаш: сборка"
 description: "Дополнительные медиаматериалы процесса окончательной сборки конструкции."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2026-04-17
 posttype: journal
 discus: "journal"

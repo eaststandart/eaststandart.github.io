@@ -2,7 +2,7 @@
 layout: page
 title: "Музыкальный карандаш: общий вид"
 description: "Дополнительные медиаматериалы вида конструкции."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2026-04-16
 posttype: media
 ---

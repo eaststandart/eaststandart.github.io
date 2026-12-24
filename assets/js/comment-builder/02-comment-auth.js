@@ -2,13 +2,13 @@
  * @module  02-comment-auth.js
  * @about   Модуль авторизации и проверки доступа к Конструктору.
  * @purpose Обработка токена GitHub, проверка прав доступа и авторизация преподавателя перед запуском интерфейса.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 
 // Настройки репозитория и проверка пароля преподавателя
 const repo_owner = "eaststandart";
-const repo_name = "techlab-comment-builder";
+const repo_name = "eastlab-comment-builder";
 const allowedTeachers = ["eaststandart", "eastemitting"];
 
 let accessToken = localStorage.getItem("github_comment_token");

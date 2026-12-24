@@ -1,7 +1,7 @@
 /**
  * @about Модуль идеального центрированного модального зума (Лайтбокса) для картинок.
  * @purpose Защищает вёрстку от вылетов картинок за края экрана на ПК и смартфонах.
- * @author TechLab
+ * @author EastLab
  */
 
 document.addEventListener("DOMContentLoaded", function() {

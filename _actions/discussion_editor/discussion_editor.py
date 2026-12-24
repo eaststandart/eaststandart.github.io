@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+"""
+@module  discussion_editor.py
+@about   Модуль чтения и анализа GitHub Discussions.
+@purpose Получает данные обсуждений, анализирует комментарии и формирует карту найденных упоминаний по заданным параметрам.
+@author  EastLab
+@version 1.0.0
+"""
 # -*- coding: utf-8 -*-
 """Read GitHub Discussions comments or build a map of a term's occurrences."""
 

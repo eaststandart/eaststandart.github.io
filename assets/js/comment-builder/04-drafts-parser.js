@@ -2,7 +2,7 @@
  * @module  04-drafts-parser.js
  * @about   Модуль разбора структуры черновиков Markdown.
  * @purpose Разбор Front Matter и содержимого Markdown, извлечение полей комментария и медиаблоков.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

@@ -4,7 +4,7 @@
 @module  cb_tgbot_personal.py
 @about   Модуль отправки персональных уведомлений об Инженерных занятиях в Telegram.
 @purpose Формирует компактное уведомление со ссылкой на опубликованный комментарий GitHub Discussions и отправляет его адресатам из tg_personal_id.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 
@@ -36,8 +36,8 @@ def _build_message(markdown_body, comment_url, teacher):
     safe_heading = html.escape(heading, quote=False)
 
     teacher_login = str(teacher or "eaststandart").strip().lstrip("@")
-    if teacher_login.casefold() in {"techlab", "eaststandart"}:
-        teacher_name = "TechLab"
+    if teacher_login.casefold() in {"eastlab", "eaststandart"}:
+        teacher_name = "EastLab"
     else:
         teacher_name = teacher_login
 

@@ -10,7 +10,7 @@
 {%- assign club_footer = site.club.title | default: "Детско-юношеский инженерный клуб г. Владивосток" %}
 {%- assign club_short = site.club.title_short | default: "Инженерный клуб г. Владивосток" %}
 {%- assign title_short = site.title_short | default: "Творческая лаборатория" %}
-{%- assign default_alt = site.image_alt | default: "Радиотехника: техническое творчество учащихся" %}
+{%- assign default_alt = site.image_alt | default: "Техническое творчество учащихся" %}
 {%- if page.url == '/' or page.url == '/index.html' %}
   {%- assign final_title = site.title %}
   {%- assign final_desc = page.description | append: " " | append: site.description %}
@@ -90,7 +90,7 @@
   "department": {
     "@type": "EducationalOrganization",
     "name": "{{ club_footer }}",
-    "alternateName": "{{ site.club.title_alternate | default: 'Детский инженерный club г. Владивосток' }}",
+    "alternateName": "{{ site.club.title_alternate | default: 'Детский инженерный клуб г. Владивосток' }}",
     "description": "{{ site.club.description }}",
     "url": "{{ site.url }}",
     "address": {

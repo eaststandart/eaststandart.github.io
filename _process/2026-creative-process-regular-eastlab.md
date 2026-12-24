@@ -6,7 +6,7 @@ title: "Инженерные занятия: 2026 [EastLab]"
 date: 2026-09-24
 teacher: "EastLab"
 discus: "process"
-keywords: [регулярные занятия, творческий процесс, TechLab]
+keywords: [регулярные занятия, творческий процесс, EastLab]
 emoji: "👨‍🏫"
 ---
 

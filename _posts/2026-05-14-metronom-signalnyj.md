@@ -2,7 +2,7 @@
 layout: page
 title: "Метроном сигнальный: этапы создания"
 description: "Некоторые медиаматериалы этапов процесса создания устройства."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2026-05-14
 posttype: journal
 discus: "journal"

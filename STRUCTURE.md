@@ -151,7 +151,7 @@ eaststandart.github.io/
 │   └── 2026-06-10-multivibrator-nesimmetrichnyj.md              # Мультивибратор несимметричный
 ├── _process/
 │   ├── 2026-creative-proces-regular.md          # Черновик регулярного творческого процесса; публикация отключена.
-│   ├── 2026-creative-process-regular-techlab.md # Инженерные занятия: 2026 [TechLab]
+│   ├── 2026-creative-process-regular-eastlab.md # Инженерные занятия: 2026 [EastLab]
 │   └── 2026-creative-process-regular-valery.md  # Инженерные занятия: 2026 – Валерий Р.
 ├── _reference/
 ├── assets/

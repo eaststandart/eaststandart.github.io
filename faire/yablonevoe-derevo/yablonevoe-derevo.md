@@ -4,7 +4,7 @@ layout: page
 description: Развитие навыков конструирования из дерева и фанеры, расчета параллельно-последовательных цепей, подбора номиналов токоограничивающих резисторов и пайки электрических схем методом поверхностного монтажа.
 author: ["Кирилл К., Лиза Б."]
 title: Яблоневое дерево
-sources: "[TechLab](https://github.com/eaststandart)"
+sources: "[EastLab](https://github.com/eaststandart)"
 date: 2025-12-21
 keywords: [электроникаисхемотехника, проектучебный, 1класс, проект, kirill-k, eastemitting]
 ---

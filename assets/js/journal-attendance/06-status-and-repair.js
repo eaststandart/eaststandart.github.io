@@ -201,7 +201,7 @@ function triggerEmergencyBlock(lineNum, cleanText, errorDetails, errorType = "",
   showNotify("❌ Обнаружена критическая ошибка синтаксиса в файле!", "error");
 }
 
-// Единая универсальная функция отправки любых сигналов модерации базы данных TechLab
+// Единая универсальная функция отправки любых сигналов модерации базы данных EastLab
 function sendUniversalRepairSignal(payload) {
   // Логи инспекции перед отправкой пакета на сайт
   console.log("Проверка ремонта:", {

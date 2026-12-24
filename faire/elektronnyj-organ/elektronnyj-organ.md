@@ -4,7 +4,7 @@ layout: page
 description: Развитие навыков изготовления, точной подгонки и покраски сложных деталей и создания механической клавиатуры, а также изучение основ технической эстетики. Освоение построения генераторов звуковой частоты на базе классического таймера 555.
 author: ["Лиза Б."]
 title: Электронный орган
-sources: "Mims F. Engineer's Mini-Notebook: 555 Timer IC Circuits, 1996, p. 19; [TechLab](https://github.com/eaststandart)"
+sources: "Mims F. Engineer's Mini-Notebook: 555 Timer IC Circuits, 1996, p. 19; [EastLab](https://github.com/eaststandart)"
 date: 2026-02-09
 keywords: [электроникаисхемотехника, проектучебный, 4класс, проект, электрическоеискусство, electronicsart, таймер555, eastemitting]
 ---

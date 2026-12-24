@@ -13,7 +13,7 @@ function saveGroupAttendance(day, time) {
   const probationInput = document.getElementById(`probation-${time}`).value.trim();
 
   // =========================================================================
-  // 👑 ЕДИНЫЙ МОНОЛИТНЫЙ БЛОК ОБРАБОТКИ СИСТЕМНЫХ КОМАНД JOURNAL TECHLAB
+  // 👑 ЕДИНЫЙ МОНОЛИТНЫЙ БЛОК ОБРАБОТКИ СИСТЕМНЫХ КОМАНД JOURNAL EASTLAB
   // =========================================================================
   const cmdWords = newbiesInput.split(' ').map(w => w.trim()).filter(Boolean);
   const allowedCmdKeys = ["/d", "/r", "/m"];
@@ -187,14 +187,14 @@ function saveGroupAttendance(day, time) {
             return null;
           }
         }
-        // Проверяем карман ТЕГОВ (всё, что является одиночным #, начинается на @ или на #techlab-)
-        else if (w === '#' || w.startsWith('@') || w.startsWith('#techlab-')) {
+        // Проверяем карман ТЕГОВ (всё, что является одиночным #, начинается на @ или на #eastlab-)
+        else if (w === '#' || w.startsWith('@') || w.startsWith('#eastlab-')) {
           tagsArray.push(w);
         }
         // Ошибочные левые хэштеги, не соответствующие платформе
         else if (w.startsWith('#')) {
           isErrorFound = true;
-          errorMessage = `В записи "${rawKid}" обнаружен недопустимый тег "${w}"! Допускаются строго: одиночный "#" или системный "#techlab-"`;
+          errorMessage = `В записи "${rawKid}" обнаружен недопустимый тег "${w}"! Допускаются строго: одиночный "#" или системный "#eastlab-"`;
           return null;
         }
         // Все остальные слова отправляются в карман ИМЕНИ
@@ -216,7 +216,7 @@ function saveGroupAttendance(day, time) {
       // Жёсткий контроль количества: максимум 1 тег на запись учащегося
       if (tagsArray.length > 1) {
         isErrorFound = true;
-        errorMessage = `В записи "${rawKid}" обнаружено более одного тега! Разрешен строго один тег: либо "#", либо "#techlab-", либо "@логин".`;
+        errorMessage = `В записи "${rawKid}" обнаружено более одного тега! Разрешен строго один тег: либо "#", либо "#eastlab-", либо "@логин".`;
         return null;
       }
 

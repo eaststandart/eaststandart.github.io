@@ -2,7 +2,7 @@
 layout: page
 title: "Метроном сигнальный: общий вид"
 description: "Дополнительные медиаматериалы вида конструкции."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2026-05-15
 posttype: media
 ---

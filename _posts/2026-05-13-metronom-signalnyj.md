@@ -2,7 +2,7 @@
 layout: page
 title: "Метроном сигнальный: изделие №1"
 description: "Модель первого созданного устройства."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2026-05-13
 posttype: media
 ---

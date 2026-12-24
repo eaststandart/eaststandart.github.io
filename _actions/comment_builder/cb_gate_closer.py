@@ -3,8 +3,8 @@
 """
 @module  cb_gate_closer.py
 @about   Модуль очистки обработанного комплекта.
-@purpose После подтверждённой обработки удаляет только манифест и связанные с ним медиафайлы из _output репозитория eaststandart/techlab-comment-builder через GitHub REST API с проверкой SHA.
-@author  TechLab
+@purpose После подтверждённой обработки удаляет только манифест и связанные с ним медиафайлы из _output репозитория eaststandart/eastlab-comment-builder через GitHub REST API с проверкой SHA.
+@author  EastLab
 @version 1.0.0
 """
 
@@ -18,7 +18,7 @@ import requests
 logger = logging.getLogger(__name__)
 
 SOURCE_OWNER = "eaststandart"
-SOURCE_REPOSITORY = "techlab-comment-builder"
+SOURCE_REPOSITORY = "eastlab-comment-builder"
 SOURCE_BRANCH = "main"
 OUTPUT_DIRECTORY = "_output"
 KEEP_FILE = ".gitkeep"
@@ -131,7 +131,7 @@ def clean_source_output(package, processing_confirmed=False):
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "TechLab-Comment-Builder",
+        "User-Agent": "EastLab-Comment-Builder",
     }
 
     with requests.Session() as session:

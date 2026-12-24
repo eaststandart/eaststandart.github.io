@@ -1,3 +1,9 @@
+:: @module  webm_optimization.bat
+:: @about   Скрипт оптимизации видеофайлов WebM.
+:: @purpose Проверяет WebM-файлы, выявляет проблемы с индексом длительности, оптимизирует метаданные через FFmpeg и сохраняет исходные файлы в резервной папке.
+:: @author  EastLab
+:: @version 1.0.0
+
 @echo off
 chcp 65001 > nul
 

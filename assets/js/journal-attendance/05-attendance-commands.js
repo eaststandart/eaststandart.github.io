@@ -13,7 +13,7 @@ function saveGroupAttendance(day, time) {
   const probationInput = document.getElementById(`probation-${time}`).value.trim();
 
   // =========================================================================
-  // 👑 ЕДИНЫЙ МОНОЛИТНЫЙ БЛОК ОБРАБОТКИ СИСТЕМНЫХ КОМАНД JOURNAL TECHLAB
+  // 👑 ЕДИНЫЙ МОНОЛИТНЫЙ БЛОК ОБРАБОТКИ СИСТЕМНЫХ КОМАНД JOURNAL EASTLAB
   // =========================================================================
   const cmdWords = newbiesInput.split(' ').map(w => w.trim()).filter(Boolean);
   const allowedCmdKeys = ["/d", "/r", "/m"];

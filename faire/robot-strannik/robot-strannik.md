@@ -1,7 +1,7 @@
 ---
 layout: page
 description: Развитие навыков конструирования двухшарнирных механизмов, работы с готовыми мотор-редукторами и точной балансировки центра тяжести для удержания равновесия при ходьбе.
-author: ["TechLab"]
+author: ["EastLab"]
 title: Робот странник
 sources: "[How To Make An Adorable Walking Robot with Big Shoes](https://youtu.be/0SofESg-mLc)"
 date: 2025-11-25

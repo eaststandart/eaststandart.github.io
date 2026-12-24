@@ -1,7 +1,9 @@
 /**
- * @about Модуль идеального центрированного модального зума (Лайтбокса) для картинок.
+ * @module  zoom.js
+ * @about   Модуль идеального центрированного модального зума (Лайтбокса) для картинок.
  * @purpose Защищает вёрстку от вылетов картинок за края экрана на ПК и смартфонах.
- * @author EastLab
+ * @author  EastLab
+ * @version 1.0.0
  */
 
 document.addEventListener("DOMContentLoaded", function() {

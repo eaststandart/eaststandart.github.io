@@ -4,7 +4,7 @@
 @module  cb_media_uploader.py
 @about   Модуль загрузки медиафайлов в GitHub Attachments.
 @purpose Проверяет соответствие локальных Markdown-ссылок и файлов комплекта, загружает фотографии и видео в GitHub Attachments и заменяет локальные ссылки URL вложений перед публикацией комментария в GitHub Discussions репозитория eaststandart/eaststandart.github.io.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 
@@ -131,7 +131,7 @@ def _upload_one(session, token, item, upload_name):
         "Authorization": f"Bearer {token}",
         "Accept": "application/json",
         "Content-Type": mime_type,
-        "User-Agent": "TechLab-Comment-Builder",
+        "User-Agent": "EastLab-Comment-Builder",
     }
     file_size = os.path.getsize(local_path)
     logger.info(

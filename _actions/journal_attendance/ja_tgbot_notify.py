@@ -4,7 +4,7 @@
 @module  ja_tgbot_notify.py
 @about   Модуль отправки отчетов в каналы и группы Телеграм.
 @purpose Рассылка уведомлений по каналам и чатам Телеграм со ссылкой на журнал посещений.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 

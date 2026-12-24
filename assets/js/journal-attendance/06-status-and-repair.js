@@ -2,7 +2,7 @@
  * @module  06-status-and-repair.js
  * @about   Модуль управления состояниями и опроса сервера.
  * @purpose Отрисовка статус-баров, трансляция логов ошибок из Python и 5-секундный циклический опрос файлов статуса.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

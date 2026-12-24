@@ -4,7 +4,7 @@
 @module  cb_discussion_83.py
 @about   Форматтер комментариев для GitHub Discussion #83.
 @purpose Формирует заголовок, основной текст, отдельные фото- и видеоблоки и подвал комментария на основе Markdown и метаданных Front Matter.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 
@@ -120,8 +120,8 @@ def _format_teacher(teacher):
         value = "eaststandart"
 
     # Для аккаунта клуба показываем имя и логин обычным текстом.
-    if value.casefold() in {"techlab", "eaststandart"}:
-        return "TechLab @eaststandart"
+    if value.casefold() in {"eastlab", "eaststandart"}:
+        return "EastLab @eaststandart"
 
     return f"@{value}"
 

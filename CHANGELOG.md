@@ -17,12 +17,12 @@ keywords: ["project/management", "documentation"]
 * **Система Журнала посещений:** Развернута и зафиксирована первая стабильная GitOps-архитектура автоматизации Журнала.
 * **Клиентский дистрибутив:** Сформирована и прикреплена к релизу стабильная сборка фронтенда (`journal-frontend-v1.0.0.zip`) для интеграции в репозиторий основного сайта.
 
-👉 [Страница официального релиза этой версии на GitHub](https://github.com/eaststandart/techlab-journal-attendance/releases/tag/v1.0.0)
+👉 [Страница официального релиза этой версии на GitHub](https://github.com/eaststandart/eastlab-journal-attendance/releases/tag/v1.0.0)
 
-**Примечание**: Исходный код автоматизации, база данных расписания и скомпилированный ZIP-архив фронтенда этой версии официально перенесены и версионируются в изолированном инженерном репозитории [techlab-journal-attendance](https://github.com/eaststandart/techlab-journal-attendance):
- - Все последующие релизы тоже будут публиковаться [здесь](https://github.com/eaststandart/techlab-journal-attendance/releases).
-- О дальнейших изменениях системы можно узнать [здесь](https://github.com/eaststandart/techlab-journal-attendance/blob/main/CHANGELOG.md).* 
-- О планах развития системы можно узнать [здесь](https://github.com/eaststandart/techlab-journal-attendance/blob/main/ROADMAP.md).
+**Примечание**: Исходный код автоматизации, база данных расписания и скомпилированный ZIP-архив фронтенда этой версии официально перенесены и версионируются в изолированном инженерном репозитории [eastlab-journal-attendance](https://github.com/eaststandart/eastlab-journal-attendance):
+ - Все последующие релизы тоже будут публиковаться [здесь](https://github.com/eaststandart/eastlab-journal-attendance/releases).
+- О дальнейших изменениях системы можно узнать [здесь](https://github.com/eaststandart/eastlab-journal-attendance/blob/main/CHANGELOG.md).* 
+- О планах развития системы можно узнать [здесь](https://github.com/eaststandart/eastlab-journal-attendance/blob/main/ROADMAP.md).
 
 ## [0.1.0] – 2026-10-07
 
@@ -31,7 +31,7 @@ keywords: ["project/management", "documentation"]
 * **Особенности:** Все скрипты Python и файлы баз (YAML/JSON) находятся вместе в одном публичном репозитории сайта. Робот поддерживает циклическую сборку одновременных отчётов от разных преподавателей. Публикация в Discussions и отправка в Телеграм работают без сбоев.
 
 ### Системный бэкап
-* 📦 **Архив монолитной сборки перед разделением репозиториев:** Резервная копия скриптов отчётов и Телеграм-рассылки до выноса данных в приватное хранилище `techlab-journal-attendance`.
+* 📦 **Архив монолитной сборки перед разделением репозиториев:** Резервная копия скриптов отчётов и Телеграм-рассылки до выноса данных в приватное хранилище `eastlab-journal-attendance`.
 
 ## [0.0.1] – 2026-09-29
 
@@ -49,6 +49,6 @@ keywords: ["project/management", "documentation"]
 
 * 🔐 **Контроль доступа:** Для работы с журналом преподавателю необходимо пройти авторизацию: войти под своим аккаунтом на GitHub и сгенерировать персональный токен доступа (`Personal access token classic`) с правами на запись в репозиторий. После этого открывается доступ к [форме отправки данных](https://eaststandart.github.io/journal-attendance/).
 
-[1.0.0]: https://github.com/eaststandart/techlab-journal-attendance/releases/tag/v1.0.0
+[1.0.0]: https://github.com/eaststandart/eastlab-journal-attendance/releases/tag/v1.0.0
 [0.1.0]: https://github.com/eaststandart/eaststandart.github.io/compare/v0.0.1-ja...v0.1.0-ja
 [0.0.1]: https://github.com/eaststandart/eaststandart.github.io/releases/tag/v0.0.1-ja

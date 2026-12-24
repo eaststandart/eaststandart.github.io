@@ -2,7 +2,7 @@
  * @module  13-media-upload.js
  * @about   Модуль загрузки медиафайлов в буферный репозиторий.
  * @purpose Подготовка имён и данных локальных файлов, загрузка через GitHub Contents API и обработка повторных попыток и результатов загрузки.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

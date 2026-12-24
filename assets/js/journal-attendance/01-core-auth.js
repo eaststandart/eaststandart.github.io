@@ -2,13 +2,13 @@
  * @module  01-core-auth.js
  * @about   Модуль авторизации и контроля доступа.
  * @purpose Автоматический вход по токену, проверка прав через API GitHub и запуск контура идентификации преподавателя.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 
 // Настройки репозитория и проверка пароля преподавателя
 const repo_owner = "eaststandart";
-const repo_name = "techlab-journal-attendance";
+const repo_name = "eastlab-journal-attendance";
 const allowedTeachers = ["eaststandart", "eastemitting"];
 
 let accessToken = localStorage.getItem("github_journal_token");

@@ -2,7 +2,7 @@
  * @module  05-attendance-commands.js
  * @about   Модуль сбора посещаемости и обработки системных команд.
  * @purpose Фильтрация входящих строк по белому списку, перехват директив модерации базы и PUT-отправка JSON на сервер.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

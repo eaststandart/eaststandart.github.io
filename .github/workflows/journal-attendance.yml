@@ -1,7 +1,7 @@
 # ==============================================================================
 # @module  journal-attendance.yml
 # @about   Модуль формирования Журнала посещений.
-# @purpose Запускает сборку отчётов расписания по сигналу из репозитория techlab-journal-attendance.
+# @purpose Запускает сборку отчётов расписания по сигналу из репозитория eastlab-journal-attendance.
 # @version 1.0.0
 # ==============================================================================
 
@@ -30,7 +30,7 @@ jobs:
       - name: Download Data From Isolated Repository
         uses: actions/checkout@v4
         with:
-          repository: 'eaststandart/techlab-journal-attendance'
+          repository: 'eaststandart/eastlab-journal-attendance'
           token: ${{ secrets.MY_ADMIN_TOKEN }}
           path: '_data_core'
 

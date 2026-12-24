@@ -1,5 +1,5 @@
 ---
-author: "TechLab"
+author: "EastLab"
 layout: page
 title: Конструктор дискуссий
 permalink: /comment-builder/
@@ -14,7 +14,7 @@ custom_css: ["/assets/css/comment-builder.css"]
     <summary class="regulation-summary"><h4>📋 Инструкция для преподавателей</h4></summary>
 <div class="regulation-content" markdown="1">
 
-Для получения доступа к Конструктору дискуссий вам понадобится личный персональный ключ (токен) GitHub. Полный исходный код системы автоматизации Конструктора доступен в официальном репозитории: [techlab-comment-builder](https://github.com/eaststandart/techlab-comment-builder/).
+Для получения доступа к Конструктору дискуссий вам понадобится личный персональный ключ (токен) GitHub. Полный исходный код системы автоматизации Конструктора доступен в официальном репозитории: [eastlab-comment-builder](https://github.com/eaststandart/eastlab-comment-builder/).
 
 #### Шаг 1. Регистрация аккаунта
 1. Войдите в свой аккаунт на сайте [github.com](https://github.com) (или зарегистрируйтесь, если у вас ещё нет аккаунта).

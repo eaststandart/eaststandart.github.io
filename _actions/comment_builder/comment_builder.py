@@ -3,8 +3,8 @@
 """
 @module  comment_builder.py
 @about   Модуль диспетчера конвейера публикации комментариев.
-@purpose Получает комплект из _output репозитория eaststandart/techlab-comment-builder, передаёт медиафайлы в GitHub Attachments, выбирает форматирование по номеру Discussion, публикует комментарий в GitHub Discussions репозитория eaststandart/eaststandart.github.io и после подтверждённой обработки очищает исходный комплект.
-@author  TechLab
+@purpose Получает комплект из _output репозитория eaststandart/eastlab-comment-builder, передаёт медиафайлы в GitHub Attachments, выбирает форматирование по номеру Discussion, публикует комментарий в GitHub Discussions репозитория eaststandart/eaststandart.github.io и после подтверждённой обработки очищает исходный комплект.
+@author  EastLab
 @version 1.0.0
 """
 

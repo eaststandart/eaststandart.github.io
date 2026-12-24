@@ -23,13 +23,13 @@
   * **Права:** `contents: read`, `pages: write` и `id-token: write`. Развёртывание выполняется отдельной задачей после успешной сборки.
 
 * **`journal-attendance.yml` (Приём сигнала Журнала посещений)**
-  * **Когда запускается:** При получении события `repository_dispatch` с типом `journal-notify`, отправленного репозиторием `eaststandart/techlab-journal-attendance`.
+  * **Когда запускается:** При получении события `repository_dispatch` с типом `journal-notify`, отправленного репозиторием `eaststandart/eastlab-journal-attendance`.
   * **Что делает:** Загружает репозиторий сайта и отдельный репозиторий Журнала посещений, переносит YAML-базу из `_data`, настраивает Python 3.10, устанавливает `pyyaml` и `requests`, затем запускает `_actions/journal_attendance/journal_attendance.py`.
   * **Последовательность обработки:** Управляющий модуль запускает парсер данных, построитель и публикацию отчёта в GitHub Discussions, модули уведомлений Telegram и WhatsApp, а затем модуль обновления YAML-базы и очистки обработанных файлов.
   * **Права и секреты:** Запрашивает `contents: write` и `discussions: write`. Использует секреты `MY_ADMIN_TOKEN`, `MY_FINE_TOKEN`, `TELEGRAM_BOT_TOKEN`, `GREEN_API_ID` и `GREEN_API_TOKEN`; стандартный `GITHUB_TOKEN` передаётся генератору отчётов.
 
 * **`comment-builder.yml` (Приём сигнала и публикация комментариев)**
-  * **Когда запускается:** При получении события `repository_dispatch` с типом `comment-notify`, отправленного репозиторием `eaststandart/techlab-comment-builder` после подготовки комплекта в выходном шлюзе.
+  * **Когда запускается:** При получении события `repository_dispatch` с типом `comment-notify`, отправленного репозиторием `eaststandart/eastlab-comment-builder` после подготовки комплекта в выходном шлюзе.
   * **Что делает:** Загружает репозиторий сайта, настраивает Python 3.10, устанавливает библиотеку `requests` и запускает главный диспетчер `_actions/comment_builder/comment_builder.py`.
   * **Последовательность обработки:** Главный диспетчер получает комплект из `_output`, загружает медиафайлы в GitHub Attachments, выбирает форматтер по номеру Discussion и публикует комментарий. После успешной публикации отправляет настроенные Telegram- и WhatsApp-уведомления, архивирует манифест в `_published` репозитория конструктора и очищает обработанный комплект.
   * **Защита от параллельной работы:** Использует группу concurrency `comment-builder-receiver` с параметром `cancel-in-progress: false`. Уже запущенная обработка не отменяется из-за поступления нового сигнала.

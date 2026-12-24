@@ -2,7 +2,7 @@
  * @module  02-students-loader.js
  * @about   Модуль сетевой загрузки базы расписания.
  * @purpose Запрос персонального YAML-файла конфигурации с сервера без кэширования и декодирование текстового потока.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

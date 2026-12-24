@@ -4,7 +4,7 @@
 @module  ja_tgbot_personal.py
 @about   Модуль отправки персональных отчетов в Телеграм.
 @purpose Формирование сжатого текста журнала и отправка личных уведомлений в Телеграм.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 

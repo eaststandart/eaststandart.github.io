@@ -4,7 +4,7 @@
 @module  cb_comment_builder.py
 @about   Модуль публикации комментариев в GitHub Discussions.
 @purpose Проверяет целевое обсуждение и последние комментарии на точное совпадение текста, затем публикует подготовленный Markdown-комментарий через GraphQL API в GitHub Discussions репозитория eaststandart/eaststandart.github.io.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 
@@ -37,7 +37,7 @@ def _graphql_request(token, query, variables):
         "Accept": "application/vnd.github+json",
         "Content-Type": "application/json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "TechLab-Comment-Builder",
+        "User-Agent": "EastLab-Comment-Builder",
     }
 
     logger.info("GraphQL: отправка запроса к GitHub API.")
@@ -127,7 +127,7 @@ def publish_comment(package):
 
     teacher = metadata.get("teacher")
     publish_as_bot = metadata.get("publish_as_bot", True)
-    if teacher not in ("eaststandart", "TechLab"):
+    if teacher not in ("eaststandart", "EastLab"):
         publish_as_bot = True
 
     bot_token = os.environ.get("GITHUB_TOKEN")

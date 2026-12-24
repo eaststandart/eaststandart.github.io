@@ -19,7 +19,7 @@ custom_css: "/assets/css/journal-attendance.css"
     <summary class="regulation-summary"><h4>📋 Инструкция для преподавателей</h4></summary>
 <div class="regulation-content" markdown="1">
 
-Для получения доступа к журналу посещений вам понадобится личный персональный ключ (токен) GitHub. Полный исходный код системы автоматизации Журнала посещенийм доступны в официальном репозитории: [techlab-journal-attendance](https://github.com/eaststandart/techlab-journal-attendance/).
+Для получения доступа к журналу посещений вам понадобится личный персональный ключ (токен) GitHub. Полный исходный код системы автоматизации Журнала посещенийм доступны в официальном репозитории: [eastlab-journal-attendance](https://github.com/eaststandart/eastlab-journal-attendance/).
 
 #### Шаг 1. Регистрация аккаунта
 1. Войдите в свой аккаунт на сайте [github.com](https://github.com) (или зарегистрируйтесь, если у вас ещё нет аккаунта).

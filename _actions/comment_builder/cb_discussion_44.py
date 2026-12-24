@@ -4,7 +4,7 @@
 @module  cb_discussion_44.py
 @about   Форматтер комментариев для GitHub Discussion #44.
 @purpose Формирует заголовок, основной текст, медиаблоки и универсальный подвал комментария.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 
@@ -96,8 +96,8 @@ def _format_teacher(teacher):
     value = str(teacher or "eaststandart").strip().lstrip("@")
     if not value:
         value = "eaststandart"
-    if value.casefold() in {"techlab", "eaststandart"}:
-        return "TechLab @eaststandart"
+    if value.casefold() in {"eastlab", "eaststandart"}:
+        return "EastLab @eaststandart"
     return f"@{value}"
 
 

@@ -4,7 +4,7 @@
 @module  ja_data_parser.py
 @about   Модуль сетевого парсинга и сборщика отчетов.
 @purpose Загрузка JSON, YAML и транзит плоских структур для генератора отчетов.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 
@@ -15,7 +15,7 @@ import base64
 import requests
 
 DATA_REPO_OWNER = "eaststandart"
-DATA_REPO_NAME = "techlab-journal-attendance"
+DATA_REPO_NAME = "eastlab-journal-attendance"
 
 JOURNAL_YML_API_URL = f"https://api.github.com/repos/{DATA_REPO_OWNER}/{DATA_REPO_NAME}/contents/_data"
 JOURNAL_JSON_API_URL = f"https://api.github.com/repos/{DATA_REPO_OWNER}/{DATA_REPO_NAME}/contents/_output"

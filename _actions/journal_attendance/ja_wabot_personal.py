@@ -4,7 +4,7 @@
 @module  ja_wabot_personal.py
 @about   Модуль отправки персональных отчетов в WhatsApp.
 @purpose Формирование сжатого текста журнала и отправка личных уведомлений через GREEN API.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 

@@ -4,7 +4,7 @@
 @module  cb_tgbot_notify.py
 @about   Модуль отправки уведомлений о публикации Инженерных занятий в Telegram.
 @purpose Рассылает уведомления по адресатам tg_public_notify со ссылкой на опубликованный комментарий GitHub Discussions.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 
@@ -49,7 +49,7 @@ def _get_discussion_title(token, discussion_number):
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
             "Content-Type": "application/json",
-            "User-Agent": "TechLab-Comment-Builder",
+            "User-Agent": "EastLab-Comment-Builder",
         },
     )
 

@@ -46,7 +46,7 @@ published: false
   const output = document.getElementById("upload-result");
 
   const owner = "eaststandart";
-  const repo = "techlab-comment-builder";
+  const repo = "eastlab-comment-builder";
   const branch = "main";
   const api = `https://api.github.com/repos/${owner}/${repo}`;
 

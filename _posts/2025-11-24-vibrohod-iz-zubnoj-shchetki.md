@@ -2,7 +2,7 @@
 layout: page
 title: "Робот зубочист: скорость движения"
 description: "Соревнования роботов зубочистов по прохождению препятствий."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2025-11-24
 posttype: question
 discus: "questions"

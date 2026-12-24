@@ -1,8 +1,9 @@
 /*
-@module giscus-process.css
-@about Модуль изолированных стилей страницы дискусий раздела Творческий процесс
+@module  giscus-process — копия.css
+@about   Модуль изолированных стилей страницы дискусий раздела Творческий процесс
 @purpose Делал для фото и видео в маркдаун без оборачивания в div (возможно пригодится)
-@author EastLab
+@author  EastLab
+@version 1.0.0
 */
 
 @charset "UTF-8";

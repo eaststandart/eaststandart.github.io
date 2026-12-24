@@ -2,7 +2,7 @@
 layout: page
 title: "Робот зубочист: вариант конструкции"
 description: "Варианты конструкций роботов зубочистов без и с балансирвочными усиками от опрокидывания."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2025-11-23
 posttype: media
 ---

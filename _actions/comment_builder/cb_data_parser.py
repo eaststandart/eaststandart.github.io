@@ -3,8 +3,8 @@
 """
 @module  cb_data_parser.py
 @about   Модуль получения и проверки комплекта комментария.
-@purpose Получает комплект из _output репозитория eaststandart/techlab-comment-builder через GitHub REST API, разбирает Front Matter и Markdown, проверяет метаданные и ссылки, скачивает связанные медиафайлы для дальнейшей обработки в репозитории eaststandart/eaststandart.github.io.
-@author  TechLab
+@purpose Получает комплект из _output репозитория eaststandart/eastlab-comment-builder через GitHub REST API, разбирает Front Matter и Markdown, проверяет метаданные и ссылки, скачивает связанные медиафайлы для дальнейшей обработки в репозитории eaststandart/eaststandart.github.io.
+@author  EastLab
 @version 1.0.0
 """
 
@@ -21,7 +21,7 @@ import requests
 
 
 SOURCE_OWNER = "eaststandart"
-SOURCE_REPOSITORY = "techlab-comment-builder"
+SOURCE_REPOSITORY = "eastlab-comment-builder"
 SOURCE_BRANCH = "main"
 SOURCE_OUTPUT_PATH = "_output"
 
@@ -298,7 +298,7 @@ def collect_and_parse_raw_data():
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "TechLab-Comment-Builder"
+        "User-Agent": "EastLab-Comment-Builder"
     }
 
     token = os.environ.get("GITHUB_TOKEN")
@@ -407,7 +407,7 @@ def collect_and_parse_raw_data():
                 )
             item["sha"] = files[item["name"]].get("sha", "")
 
-        work_dir = tempfile.mkdtemp(prefix="techlab-comment-builder-")
+        work_dir = tempfile.mkdtemp(prefix="eastlab-comment-builder-")
         downloaded_media = []
 
         for item in media:

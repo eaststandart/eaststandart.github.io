@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@script  preprocess.py
+@module  preprocess.py
 @about   Главный менеджер автоматической предобработки контента Obsidian перед сборкой Jekyll.
 @purpose Автоматически находит ВСЕ markdown-файлы в репозитории и последовательно пропускает их через изолированные модули, используя автономный сейф vault.py.
 @author  EastLab
 @version 1.0.0
+@script  preprocess.py
 """
 
 import sys

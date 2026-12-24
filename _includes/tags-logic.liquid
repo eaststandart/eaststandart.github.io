@@ -1,7 +1,9 @@
 {%- comment -%}
-@about Сбор и генерация структуры тегов.
+@module  tags-logic.liquid
+@about   Сбор и генерация структуры тегов.
 @purpose Полный сбор контента со всего сайта, сортировка и вывод групп.
-@author EastLab
+@author  EastLab
+@version 1.0.0
 {%- endcomment -%}
 
 {%- assign all_pages = site.pages | concat: site.documents -%}

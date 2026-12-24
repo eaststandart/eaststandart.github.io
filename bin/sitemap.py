@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module sitemap.py
-@about Главный диспетчер и общий купол конвейера
+@module  sitemap.py
+@about   Главный диспетчер и общий купол конвейера
 @purpose Координирует последовательный обмен сквозной картой памяти между подмодулями этапов и выгружает итоговый sitemap.yml.
-@author EastLab
+@author  EastLab
 @version 1.0.0
 """
 

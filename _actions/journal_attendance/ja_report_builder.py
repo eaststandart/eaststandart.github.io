@@ -186,7 +186,7 @@ def run_generator():
 
                     # ЛОГИКА 1 В 1: Автогенерация транслит-тега, если препод передал одиночный знак '#'
                     if newbie_tag == "#":
-                        newbie_tag = f"#techlab-{translit_rus_to_lat(newbie_name)}"
+                        newbie_tag = f"#eastlab-{translit_rus_to_lat(newbie_name)}"
 
                     # ЛОГИКА 1 В 1: Радар проектов в Discussions по хэштегу ученика
                     project_link = ""
@@ -223,7 +223,7 @@ def run_generator():
                     prob_tag = prob.get("tag", "").strip()
 
                     if prob_tag == "#":
-                        prob_tag = f"#techlab-{translit_rus_to_lat(prob_name)}"
+                        prob_tag = f"#eastlab-{translit_rus_to_lat(prob_name)}"
 
                     project_link = ""
                     if show_projects_column and prob_tag:

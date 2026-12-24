@@ -4,7 +4,7 @@
 @module  cb_comment_dispatcher.py
 @about   Модуль выбора форматтера комментария по номеру GitHub Discussion.
 @purpose Выбирает специализированный модуль форматирования по discussion_number из метаданных комплекта, передаёт ему Markdown после замены ссылок на медиа и возвращает пакет с подготовленным телом комментария.
-@author  TechLab
+@author  EastLab
 @version 1.0.0
 """
 

@@ -71,7 +71,7 @@ function parseSimpleYaml(text) {
       const timeMatch = cleanTimeContent.match(/^(\d{1,2})\s*[:\/ .=–—-]?\s*(\d{2})$/);
       if (cleanText.endsWith(':') && timeMatch) {
         
-        // Фильтр геометрии отступов расписания TechLab
+        // Фильтр геометрии отступов расписания EastLab
         if (indent !== 2) {
           triggerEmergencyBlock(i + 1, cleanText, "сдвиг времени группы! Время группы должно иметь отступ строго 2 пробела (обнаружено: " + indent + " пробелов).", "repair", currentDay);
           return {};

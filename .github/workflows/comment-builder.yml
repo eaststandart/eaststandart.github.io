@@ -5,7 +5,6 @@
 # @author  EastLab
 # @version 1.0.0
 # ==============================================================================
-
 name: EastLab Comment Builder Receiver
 
 on:

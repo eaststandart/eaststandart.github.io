@@ -2,7 +2,7 @@
 layout: page
 title: "Подставка для осциллографа: общий вид"
 description: "Дополнительные медиаматериалы вида конструкции."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2026-04-12
 posttype: media
 ---

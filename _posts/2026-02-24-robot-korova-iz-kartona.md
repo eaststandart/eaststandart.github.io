@@ -2,7 +2,7 @@
 layout: page
 title: "Робот корова из картона: вид и движение"
 description:  "Вид конструкции робота и демонстрация движения модели."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2026-02-24
 posttype: media
 ---

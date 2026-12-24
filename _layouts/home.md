@@ -272,7 +272,7 @@ purpose: Отображение интерфейса главной страни
 
     <!-- Нижняя контентная кнопка перехода в Telegram https://t.me/eaststandart-->
     <footer class="main-footer">
-        <a href="https://t.me/techlab_guest_bot" target="_blank" class="tg-button" rel="noopener noreferrer">
+        <a href="https://t.me/eastlab_guest_bot" target="_blank" class="tg-button" rel="noopener noreferrer">
             <span>✈️</span> Написать в Telegram
         </a>        
     </footer>

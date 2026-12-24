@@ -3,8 +3,8 @@
 """
 @module  cb_published_archiver.py
 @about   Модуль сохранения опубликованного манифеста в архив Конструктора.
-@purpose Формирует архивную копию исходного манифеста, добавляет ID и URL опубликованного комментария и заменяет локальные ссылки на URL загруженных медиа; сохраняет файл с исходным именем в _published репозитория eaststandart/techlab-comment-builder.
-@author  TechLab
+@purpose Формирует архивную копию исходного манифеста, добавляет ID и URL опубликованного комментария и заменяет локальные ссылки на URL загруженных медиа; сохраняет файл с исходным именем в _published репозитория eaststandart/eastlab-comment-builder.
+@author  EastLab
 @version 1.0.0
 """
 
@@ -20,7 +20,7 @@ import requests
 
 
 SOURCE_OWNER = "eaststandart"
-SOURCE_REPOSITORY = "techlab-comment-builder"
+SOURCE_REPOSITORY = "eastlab-comment-builder"
 SOURCE_BRANCH = "main"
 PUBLISHED_DIRECTORY = "_published"
 API_BASE = (
@@ -250,7 +250,7 @@ def _save_once(session, path, content):
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "TechLab-Comment-Builder",
+        "User-Agent": "EastLab-Comment-Builder",
     }
 
     existing = _request(
@@ -338,7 +338,7 @@ def archive_published_manifest(package, publish_result):
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "TechLab-Comment-Builder",
+        "User-Agent": "EastLab-Comment-Builder",
     }
 
     logger.info(

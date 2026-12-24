@@ -12,7 +12,7 @@ import requests
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
-TARGET_PHRASE = "*Проверил и отправил преподаватель: **TechLab***"
+TARGET_PHRASE = "*Проверил и отправил преподаватель: **EastLab***"
 REPLACEMENT_PHRASE = "*Проверил и отправил преподаватель: **EastLab***"
 REPORT_FILE = "discussion-output/replacement-report.md"
 REQUEST_TIMEOUT = 30
@@ -419,7 +419,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None):
         ])
     lines.extend([
         "",
-        "Заголовок дискуссии не проверялся и не изменялся. Другие варианты написания TechLab не затрагивались.",
+        "Заголовок дискуссии не проверялся и не изменялся. Другие варианты написания EastLab не затрагивались.",
         "",
         "| Тип объекта | ID комментария | Совпадений | Фрагмент | Ссылка |",
         "|---|---:|---:|---|---|",

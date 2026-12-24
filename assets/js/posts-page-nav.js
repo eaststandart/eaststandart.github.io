@@ -1,7 +1,8 @@
 /**
- * @about Модуль локальной пагинации проектов.
+ * @module  posts-page-nav.js
+ * @about   Модуль локальной пагинации проектов.
  * @purpose Обеспечивает навигацию между связанными записями.
- * @author EastLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

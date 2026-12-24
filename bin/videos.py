@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@script  videos.py
+@module  videos.py
 @about   Модуль предобработки видео-ссылок для Obsidian -> Jekyll с поддержкой ленивой загрузки.
 @purpose Автоматически вычисляет одиночные и групповые видеоролики в Маркдауне. Реализует глобальный закон очистки служебных хвостов Обсидиана (|400), выстраивает правильный HTML-порядок атрибутов title -> data-src и собирает простые видео во флекс-ряды .video-row.
 @author  EastLab
+@version 1.0.0
+@script  videos.py
 """
 
 import re

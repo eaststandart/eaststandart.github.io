@@ -2,7 +2,7 @@
  * @module  15-comment-github-save.js
  * @about   Модуль сохранения Markdown-файлов через GitHub API.
  * @purpose Создание и обновление файлов комментариев и черновиков через GitHub Contents API, проверка актуальной версии файла и повторные попытки при временных ошибках.
- * @author  TechLab
+ * @author  EastLab
  * @version 1.0.0
  */
 

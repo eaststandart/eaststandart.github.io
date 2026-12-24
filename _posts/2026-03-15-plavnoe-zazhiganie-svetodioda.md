@@ -2,7 +2,7 @@
 layout: page
 title: "Эффект плавного зажигания светодиода: макет эксперимента"
 description: "Макет эксперимента к проекту для демонстрации включения транзистора в обычном и инверсном режиме."
-author: ["TechLab"]
+author: ["EastLab"]
 date: 2026-03-15
 posttype: question
 discus: "questions"

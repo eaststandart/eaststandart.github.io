@@ -4,7 +4,7 @@ setlocal enabledelayedexpansion
 
 :: @about Скрипт автоматического сбора описаний и документирования файлов папки.
 :: @purpose Сканирует элементы текущего каталога, игнорирует подпапки, извлекает технические паспорта из комментариев кода (@about/@purpose) или Front Matter (about:/purpose:) и генерирует готовый упорядоченный список Markdown для README.md.
-:: @author TechLab
+:: @author EastLab
 
 set "output_list=generate_readme_log.txt"
 

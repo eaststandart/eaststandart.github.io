@@ -3,7 +3,7 @@ workflow: "добавть padding-bottom: 0px; в div class=content-wrapper чт
 module: _pages/journal-attendance.md
 about: "Веб-страница формы Журнала посещений"
 purpose: "Страница для отметки в Журнал посещений преподавателями клуба присутствия учеников."
-author: "TechLab"
+author: "EastLab"
 layout: page
 # description: Расписание регулярных занятий в детско-юношеском инженерном клубе во Владивостоке.
 title: Журнал посещений

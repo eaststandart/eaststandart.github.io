@@ -18,6 +18,12 @@
     gap: 1rem;
 }
 
+.gsc-comment-content div:has(> a > img) img {
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100%;
+}
+
 /* Видео */
 .gsc-comment-content div:has(> details > video) {
     display: grid;

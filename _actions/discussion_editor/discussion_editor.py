@@ -191,10 +191,10 @@ def markdown_cell(value):
     return str(value or "").replace("|", r"\|").replace("\r", " ").replace("\n", " ").strip()
 
 
-def matching_rows(text, discussion, object_type, comment_id, url):
+def matching_rows(text, discussion, object_type, comment_id, url, search_text):
     if not isinstance(text, str) or not text:
         return []
-    pattern = re.compile(re.escape(SEARCH_TERM), re.IGNORECASE)
+    pattern = re.compile(re.escape(search_text), re.IGNORECASE)
     rows = []
     for match in pattern.finditer(text):
         start = max(0, match.start() - 70)
@@ -217,28 +217,58 @@ def matching_rows(text, discussion, object_type, comment_id, url):
     return rows
 
 
-def build_occurrence_map(token):
+def get_discussion_for_map(token, number):
+    query = """
+    query($owner: String!, $repo: String!, $number: Int!) {
+      repository(owner: $owner, name: $repo) {
+        discussion(number: $number) {
+          number
+          title
+          body
+          url
+        }
+      }
+    }
+    """
+    data = graphql_request(token, query, {
+        "owner": OWNER, "repo": REPOSITORY, "number": number,
+    })
+    repository = data.get("repository") or {}
+    discussion = repository.get("discussion")
+    if not isinstance(discussion, dict):
+        raise DiscussionReadError(
+            f"Discussion #{number} was not found or is not accessible."
+        )
+    return discussion
+
+
+def build_occurrence_map(token, search_text, discussion_number=None):
     rows = []
     discussion_count = 0
     comment_count = 0
     reply_count = 0
 
-    for discussion in list_discussions(token):
+    discussions = (
+        [get_discussion_for_map(token, discussion_number)]
+        if discussion_number is not None
+        else list_discussions(token)
+    )
+    for discussion in discussions:
         discussion_count += 1
         number = discussion["number"]
         rows.extend(matching_rows(
             discussion.get("title"), discussion, "Заголовок дискуссии",
-            None, discussion.get("url"),
+            None, discussion.get("url"), search_text,
         ))
         rows.extend(matching_rows(
             discussion.get("body"), discussion, "Основное сообщение",
-            None, discussion.get("url"),
+            None, discussion.get("url"), search_text,
         ))
         for comment in list_discussion_comments(token, number):
             comment_count += 1
             rows.extend(matching_rows(
                 comment.get("body"), discussion, "Комментарий",
-                comment.get("databaseId"), comment.get("url"),
+                comment.get("databaseId"), comment.get("url"), search_text,
             ))
             if comment.get("id"):
                 for reply in list_comment_replies(token, comment["id"]):
@@ -246,14 +276,17 @@ def build_occurrence_map(token):
                     rows.extend(matching_rows(
                         reply.get("body"), discussion, "Ответ",
                         reply.get("databaseId"), reply.get("url") or comment.get("url"),
+                        search_text,
                     ))
 
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     header = [
-        "# Карта упоминаний EastLab в GitHub Discussions",
+        "# Карта совпадений в GitHub Discussions",
         "",
         f"- Репозиторий: {OWNER}/{REPOSITORY}",
-        f"- Поисковая строка: {SEARCH_TERM} (без учёта регистра; учитываются и вхождения внутри других слов)",
+        f"- Область поиска: {'все открытые и закрытые дискуссии' if discussion_number is None else f'дискуссия #{discussion_number}'}",
+        f"- Тип текста: {'многострочный фрагмент' if '\\n' in search_text else 'строка'}",
+        f"- Поисковый текст: {markdown_cell(search_text)} (без учёта регистра; учитываются и вхождения внутри других слов)",
         f"- Сформировано: {generated_at}",
         f"- Проверено дискуссий: {discussion_count}",
         f"- Проверено комментариев: {comment_count}",
@@ -301,6 +334,8 @@ def main():
         "--mode", choices=("read-comment", "build-map"),
         default="read-comment",
     )
+    parser.add_argument("--text-mode", choices=("string", "multiline"), default="string")
+    parser.add_argument("--search-text", default=os.environ.get("DISCUSSION_SEARCH_TEXT", ""))
     parser.add_argument("--discussion", type=int)
     parser.add_argument("--comment-id", type=int)
     args = parser.parse_args()
@@ -310,14 +345,25 @@ def main():
             parser.error("--discussion and --comment-id are required in read-comment mode.")
         if args.discussion < 1 or args.comment_id < 1:
             parser.error("Discussion number and comment ID must be positive integers.")
-    elif args.discussion is not None or args.comment_id is not None:
-        parser.error("--discussion and --comment-id are only used in read-comment mode.")
+    else:
+        if args.discussion is not None and args.discussion < 1:
+            parser.error("--discussion must be a positive integer.")
+        if args.comment_id is not None:
+            parser.error("--comment-id is not used in build-map mode.")
+        if not args.search_text:
+            parser.error("--search-text must not be empty.")
+        if args.text_mode == "multiline":
+            args.search_text = (
+                args.search_text.replace("\\r\\n", "\n")
+                .replace("\\n", "\n")
+                .replace("\\r", "\r")
+            )
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise DiscussionReadError("GITHUB_TOKEN is not configured.")
     if args.mode == "build-map":
-        build_occurrence_map(token)
+        build_occurrence_map(token, args.search_text, args.discussion)
     else:
         read_one_comment(token, args.discussion, args.comment_id)
 

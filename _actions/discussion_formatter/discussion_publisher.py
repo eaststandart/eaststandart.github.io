@@ -107,10 +107,10 @@ def extract_section_body(document, heading):
 
 def finalize_published_document(document):
     current_heading = re.search(
-        r"(?m)^### Текущее отображение\\s*$", document
+        r"(?m)^### Текущее отображение\s*$", document
     )
     formatted_heading = re.search(
-        r"(?m)^### После форматирования\\s*$", document
+        r"(?m)^### После форматирования\s*$", document
     )
     if not current_heading or not formatted_heading:
         raise PublishError("Missing publication sections.")

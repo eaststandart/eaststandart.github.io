@@ -22,9 +22,4 @@ keywords: ["eastemitting"]
 
 ![video](github/eaststandart.github.io/faire/prazdnichnyj-domik/prazdnichnyj-domik-05.webm)
 
-
-<video controls width="100%">
-  <source src="https://github.com/user-attachments/assets/0a99069c-7da2-4819-b9fd-8a6b2edf2b5d" type="video/webm">
-</video>
-
 🗣️ Прокомментировать работу можно [здесь](https://github.com/eaststandart/eaststandart.github.io/discussions/14#discussioncomment-17202365) 👈

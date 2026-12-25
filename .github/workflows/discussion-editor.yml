@@ -22,7 +22,7 @@ on:
           - replace
         default: build-map
       text_mode:
-        description: "Text format: string or multiline (supports \\n escapes)"
+        description: "Text format for preview, replace and build-map: string or multiline (supports \\n escapes)"
         required: true
         type: choice
         options:
@@ -30,7 +30,7 @@ on:
           - multiline
         default: string
       discussion_number:
-        description: "Discussion number (read-comment or replacement mode)"
+        description: "Optional discussion number for build-map, preview, replace or read-comment"
         required: false
         type: string
       comment_id:
@@ -38,7 +38,7 @@ on:
         required: false
         type: string
       search_text:
-        description: "Exact text to find (preview/replace modes)"
+        description: "Exact text or fragment to find (preview/replace/build-map modes)"
         required: false
         type: string
         default: 'width="371" height="209"'
@@ -71,7 +71,15 @@ jobs:
         if: inputs.mode == 'build-map'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-        run: python _actions/discussion_editor/discussion_editor.py --mode build-map
+          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
+          DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
+          COMMENT_ID: ${{ inputs.comment_id }}
+          TEXT_MODE: ${{ inputs.text_mode }}
+        run: |
+          ARGS=(--mode build-map --text-mode "$TEXT_MODE" --search-text "$DISCUSSION_SEARCH_TEXT")
+          if [ -n "$DISCUSSION_NUMBER" ]; then ARGS+=(--discussion "$DISCUSSION_NUMBER"); fi
+          if [ -n "$COMMENT_ID" ]; then ARGS+=(--comment-id "$COMMENT_ID"); fi
+          python _actions/discussion_editor/discussion_editor.py "${ARGS[@]}"
 
       - name: Commit occurrence map
         if: inputs.mode == 'build-map'

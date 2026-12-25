@@ -15,7 +15,7 @@ import requests
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
-REPORT_FILE = Path("discussion-output/discussion-format-report.md")
+REPORT_FILE = Path("discussion-output/discussion-format-preview.md")
 TIMEOUT = 30
 VIDEO_EXTENSIONS = ("mp4", "mov", "webm", "m4v", "avi", "mkv", "ogv")
 
@@ -124,20 +124,6 @@ def replies(token, node_id):
     }
     """
     yield from connection_nodes(token, query, {"id": node_id}, ("node", "replies"))
-
-
-def update_comment(token, node_id, body):
-    mutation = """
-    mutation($id: ID!, $body: String!) {
-      updateDiscussionComment(input: {commentId: $id, body: $body}) {
-        comment { databaseId url }
-      }
-    }
-    """
-    data = graphql(token, mutation, {"id": node_id, "body": body})
-    result = data.get("updateDiscussionComment") or {}
-    if not result.get("comment"):
-        raise FormatError("GitHub did not confirm the comment update.")
 
 
 def attrs(tag):
@@ -345,14 +331,18 @@ def collect(token, args):
     return result
 
 
-def code_block(value):
-    return "~~~html\n" + (value or "") + "\n~~~"
+def report_cell(title, value):
+    escaped = html.escape(value or "").replace("|", "&#124;")
+    return (
+        "<details><summary>" + title + "</summary>"
+        "<pre><code>" + escaped + "</code></pre></details>"
+    )
 
 
 def create_report(token, args):
     selected = collect(token, args)
     entries = []
-    image_total = video_total = changed = applied = 0
+    image_total = video_total = changed = 0
 
     for item in selected:
         updated, counts = format_body(item["body"])
@@ -361,10 +351,6 @@ def create_report(token, args):
         status = "без изменений" if updated == item["body"] else "требуется форматирование"
         if updated != item["body"]:
             changed += 1
-            if args.apply:
-                update_comment(token, item["node_id"], updated)
-                applied += 1
-                status = "изменено"
         entries.append((item, updated, counts, status))
 
     scope = (
@@ -378,54 +364,57 @@ def create_report(token, args):
         scope += f", комментарий ID {args.comment_id}"
 
     lines = [
-        "# Отчёт форматирования фото- и видеоматериалов",
+        "# Проверка форматирования фото- и видеоматериалов",
         "",
         f"- Репозиторий: {OWNER}/{REPOSITORY}",
-        f"- Область: {scope}",
+        f"- Область проверки: {scope}",
         f"- Сформировано: {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}",
         f"- Проверено комментариев и ответов: {len(selected)}",
         f"- Найдено изображений: {image_total}",
         f"- Найдено видео-ссылок: {video_total}",
         f"- Комментариев с предлагаемыми изменениями: {changed}",
-        f"- Фактически изменено: {applied}",
         "",
-        "Предварительный режим не изменяет содержимое комментариев."
-        if not args.apply
-        else "Изменения применялись через GitHub GraphQL API.",
+        "**Проверочный режим: содержимое GitHub Discussions не изменяется.**",
         "",
+        "<table>",
+        "<thead><tr>",
+        "<th>Дискуссия</th><th>ID комментария</th><th>Статус и медиа</th>",
+        "<th>До форматирования</th><th>После форматирования</th>",
+        "</tr></thead>",
+        "<tbody>",
     ]
-    for index, (item, updated, counts, status) in enumerate(entries, 1):
+
+    for item, updated, counts, status in entries:
+        number = item["number"]
+        discussion_url = f"https://github.com/{OWNER}/{REPOSITORY}/discussions/{number}"
+        comment_url = item["url"] or discussion_url
         lines.extend([
-            f"## {index}. Дискуссия #{item['number']} · комментарий {item['id']}",
-            "",
-            f"- Статус: **{status}**",
-            f"- Изображений: {counts['images']} (групп: {counts['image_groups']})",
-            f"- Видео-ссылок: {counts['videos']} (групп: {counts['video_groups']})",
-            f"- Ссылка: {item['url']}",
-            "",
-            "### Исходное содержимое",
-            "",
-            code_block(item["body"]),
-            "",
-            "### Предлагаемый результат",
-            "",
-            code_block(updated),
-            "",
+            "<tr>",
+            f'<td><a href="{discussion_url}">№ {number}</a></td>',
+            f'<td><a href="{comment_url}">{item["id"]}</a></td>',
+            "<td>" + html.escape(status)
+            + f"<br>Фото: {counts['images']} (групп: {counts['image_groups']})"
+            + f"<br>Видео: {counts['videos']} (групп: {counts['video_groups']})"
+            + "</td>",
+            f"<td>{report_cell('Показать исходный текст', item['body'])}</td>",
+            f"<td>{report_cell('Показать результат', updated)}</td>",
+            "</tr>",
         ])
 
+    lines.extend(["</tbody>", "</table>", ""])
     REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
     REPORT_FILE.write_text("\n".join(lines), encoding="utf-8")
     print(f"Comments checked: {len(selected)}")
     print(f"Images found: {image_total}")
     print(f"Video links found: {video_total}")
     print(f"Comments with proposed changes: {changed}")
-    print(f"Comments updated: {applied}")
+    print("Comments updated: 0 (preview-only mode)")
     print(f"Report saved to: {REPORT_FILE}")
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Preview or apply media formatting in GitHub Discussions comments."
+        description="Preview media formatting in GitHub Discussions comments; never changes comments."
     )
     parser.add_argument("--discussion", type=int)
     parser.add_argument("--comment-id", type=int)
@@ -435,7 +424,6 @@ def main():
         default=[],
         help="Exact target DISCUSSION:COMMENT_ID; may be repeated.",
     )
-    parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
 
     if args.discussion is not None and args.discussion < 1:

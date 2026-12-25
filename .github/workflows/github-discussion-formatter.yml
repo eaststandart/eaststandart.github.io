@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: "Comments to inspect"
+        description: "Comments to preview"
         required: true
         type: choice
         options:
@@ -21,11 +21,6 @@ on:
         description: "Required for comment scope"
         required: false
         type: string
-      apply:
-        description: "Apply formatting instead of report only"
-        required: true
-        type: boolean
-        default: false
 
 permissions:
   discussions: write
@@ -81,12 +76,11 @@ jobs:
               ARGS+=(--discussion "$DISCUSSION_NUMBER" --comment-id "$COMMENT_ID")
               ;;
           esac
-          if [ "$APPLY_CHANGES" = "true" ]; then ARGS+=(--apply); fi
           python _actions/discussion_formatter/discussion_formatter.py "\${ARGS[@]}"
       - name: Upload formatting report
         uses: actions/upload-artifact@v4
         with:
-          name: discussion-format-report
-          path: discussion-output/discussion-format-report.md
+          name: discussion-format-preview
+          path: discussion-output/discussion-format-preview.md
           if-no-files-found: error
           retention-days: 7

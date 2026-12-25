@@ -20,6 +20,8 @@ on:
           - read-comment
           - preview-replacement
           - preview-all
+          - preview-multiline
+          - replace-multiline
           - replace-test
           - replace-discussion
           - replace-all
@@ -106,6 +108,22 @@ jobs:
           DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
           DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
         run: python _actions/discussion_editor/replace_phrase.py --mode preview-all
+      - name: Preview multiline replacement across all remaining discussions
+        if: inputs.mode == 'preview-multiline'
+        env:
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
+          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
+        run: python _actions/discussion_editor/replace_phrase.py --mode preview-multiline
+
+      - name: Apply multiline replacement across all remaining discussions
+        if: inputs.mode == 'replace-multiline'
+        env:
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
+          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
+        run: python _actions/discussion_editor/replace_phrase.py --mode replace-multiline
+
       - name: Replace exact phrase in test discussion #38
         if: inputs.mode == 'replace-test'
         env:
@@ -129,7 +147,7 @@ jobs:
         run: python _actions/discussion_editor/replace_phrase.py --mode replace-all
 
       - name: Upload replacement report
-        if: inputs.mode == 'preview-replacement' || inputs.mode == 'preview-all' || inputs.mode == 'replace-test' || inputs.mode == 'replace-discussion' || inputs.mode == 'replace-all'
+        if: inputs.mode == 'preview-replacement' || inputs.mode == 'preview-all' || inputs.mode == 'preview-multiline' || inputs.mode == 'replace-multiline' || inputs.mode == 'replace-test' || inputs.mode == 'replace-discussion' || inputs.mode == 'replace-all'
         uses: actions/upload-artifact@v4
         with:
           name: discussion-replacement-report

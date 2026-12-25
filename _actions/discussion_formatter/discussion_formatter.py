@@ -149,8 +149,8 @@ def inside_ranges(start, end, ranges):
 
 def inside_tag_content(body, position, tag):
     before = body[:position]
-    opens = len(re.findall(r"<" + tag + r"\\b[^>]*>", before, re.I))
-    closes = len(re.findall(r"</" + tag + r"\\s*>", before, re.I))
+    opens = len(re.findall(r"<" + tag + r"\b[^>]*>", before, re.I))
+    closes = len(re.findall(r"</" + tag + r"\s*>", before, re.I))
     return opens > closes
 
 
@@ -163,17 +163,17 @@ def next_content_needs_photo_separator(body, end, start):
     stripped = following.lstrip()
     if not stripped:
         return False
-    if re.match(r"^(?:#{1,6}\\s|<h[1-6]\\b)", stripped, re.I):
+    if re.match(r"^(?:#{1,6}\s|<h[1-6]\b)", stripped, re.I):
         return False
-    if re.match(r"^(?:<p\\b[^>]*>\\s*</p\\s*>|<br\\b|&thinsp;)", stripped, re.I):
+    if re.match(r"^(?:<p\b[^>]*>\s*</p\s*>|<br\b|&thinsp;)", stripped, re.I):
         return False
-    if re.match(r"^(?:</p\\s*>|</details\\s*>)", stripped, re.I):
+    if re.match(r"^(?:</p\s*>|</details\s*>)", stripped, re.I):
         return False
     return True
 
 
 def format_images(body):
-    found = list(re.finditer(r"<img\\b[^>]*>", body, re.I | re.S))
+    found = list(re.finditer(r"<img\b[^>]*>", body, re.I | re.S))
     protected = anchor_ranges(body)
     eligible = []
     for match in found:
@@ -224,13 +224,13 @@ def format_images(body):
                 "</a>",
             ])
         lines.append("</div>")
-        replacement = "\\n".join(lines)
+        replacement = "\n".join(lines)
 
         group_end = group[-1][0].end()
         if next_content_needs_photo_separator(body, group_end, group[0][0].start()):
-            trailing = re.match(r"[ \\t\\r\\n]*", body[group_end:])
+            trailing = re.match(r"[ \t\r\n]*", body[group_end:])
             whitespace_end = group_end + (trailing.end() if trailing else 0)
-            replacement += "\\n<p></p>\\n\\n"
+            replacement += "\n<p></p>\n\n"
             replacements.append((
                 group[0][0].start(), whitespace_end, replacement
             ))
@@ -256,7 +256,8 @@ def format_videos(body):
     ]
     found = [
         match for match in pattern.finditer(body)
-        if re.search(r"\.(" + suffixes + r")(?:[?#]|$)", match.group(2), re.I)
+        if (re.search(r"\.(" + suffixes + r")(?:[?#]|$)", match.group(2), re.I)
+            or re.match(r"\s*▶", match.group(1)))
         and not inside_ranges(match.start(), match.end(), details_ranges)
     ]
     if not found:
@@ -361,9 +362,9 @@ def markdown_code_block(value):
     text = value or ""
     runs = [len(match.group(0)) for match in re.finditer(r"`+", text)]
     fence = "`" * max(3, (max(runs) + 1) if runs else 3)
-    if text and not text.endswith("\\n"):
-        text += "\\n"
-    return fence + "markdown\\n" + text + fence
+    if text and not text.endswith("\n"):
+        text += "\n"
+    return fence + "markdown\n" + text + fence
 
 
 def create_report(token, args):

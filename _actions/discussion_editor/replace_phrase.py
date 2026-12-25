@@ -233,7 +233,7 @@ def write_all_preview_report(results):
         "# Предварительный отчёт по точной фразе в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
-        "- Область проверки: все открытые и закрытые дискуссии, кроме тестовой № 38",
+        "- Область проверки: все открытые и закрытые дискуссии" if include_test else "- Область проверки: все открытые и закрытые дискуссии, кроме тестовой № 38",
         f"- Старая фраза: {TARGET_PHRASE}",
         f"- Новая фраза (только для справки): {REPLACEMENT_PHRASE}",
         f"- Проверено дискуссий: {len(results)}",
@@ -289,23 +289,23 @@ def write_all_preview_report(results):
     )
 
 
-def preview_all(token):
+def preview_all(token, include_test=False):
     results = []
     for discussion_stub in list_discussions(token):
         number = discussion_stub["number"]
-        if number == TEST_DISCUSSION_NUMBER:
+        if not include_test and number == TEST_DISCUSSION_NUMBER:
             continue
         discussion = get_discussion(token, number)
         targets = collect_targets(token, discussion)
         results.append((discussion, targets))
     write_all_preview_report(results)
 
-def write_all_apply_report(results, replacements, remaining):
+def write_all_apply_report(results, replacements, remaining, include_test=False):
     lines = [
         "# Отчёт о массовой точечной замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
-        "- Область: все открытые и закрытые дискуссии, кроме тестовой № 38",
+        "- Область: все открытые и закрытые дискуссии" if include_test else "- Область: все открытые и закрытые дискуссии, кроме тестовой № 38",
         f"- Старая фраза: {TARGET_PHRASE}",
         f"- Новая фраза: {REPLACEMENT_PHRASE}",
         f"- Проверено дискуссий: {len(results)}",
@@ -345,12 +345,12 @@ def write_all_apply_report(results, replacements, remaining):
     )
 
 
-def replace_all(token):
+def replace_all(token, include_test=False):
     results = []
     replacements = 0
     for discussion_stub in list_discussions(token):
         number = discussion_stub["number"]
-        if number == TEST_DISCUSSION_NUMBER:
+        if not include_test and number == TEST_DISCUSSION_NUMBER:
             continue
         discussion = get_discussion(token, number)
         targets = collect_targets(token, discussion)
@@ -369,7 +369,7 @@ def replace_all(token):
     remaining = 0
     for discussion_stub in list_discussions(token):
         number = discussion_stub["number"]
-        if number == TEST_DISCUSSION_NUMBER:
+        if not include_test and number == TEST_DISCUSSION_NUMBER:
             continue
         discussion = get_discussion(token, number)
         remaining += sum(
@@ -377,7 +377,7 @@ def replace_all(token):
             for item in collect_targets(token, discussion)
         )
 
-    write_all_apply_report(results, replacements, remaining)
+    write_all_apply_report(results, replacements, remaining, include_test=include_test)
     if remaining:
         raise ReplacementError(
             f"Mass replacement verification failed: {remaining} old phrase occurrence(s) remain."
@@ -452,9 +452,15 @@ def write_report(number, mode, targets, replacements=0, remaining=None):
     print(f"Matching objects: {len(matched)}; exact occurrences: {total_matches}")
 
 
-def process(token, number, apply):
+def process(token, number, apply, comment_id=None):
     discussion = get_discussion(token, number)
     targets = collect_targets(token, discussion)
+    if comment_id is not None:
+        targets = [item for item in targets if item["database_id"] == comment_id]
+        if not targets:
+            raise ReplacementError(
+                f"Comment ID {comment_id} was not found in Discussion #{number}."
+            )
     matched = [item for item in targets if TARGET_PHRASE in item["body"]]
 
     if not apply:
@@ -472,6 +478,15 @@ def process(token, number, apply):
 
     refreshed_discussion = get_discussion(token, number)
     refreshed_targets = collect_targets(token, refreshed_discussion)
+    if comment_id is not None:
+        refreshed_targets = [
+            item for item in refreshed_targets
+            if item["database_id"] == comment_id
+        ]
+        if not refreshed_targets:
+            raise ReplacementError(
+                f"Comment ID {comment_id} was not found during verification in Discussion #{number}."
+            )
     remaining = sum(
         item["body"].count(TARGET_PHRASE) for item in refreshed_targets
     )
@@ -491,6 +506,7 @@ def main():
         "--mode", choices=("preview", "preview-all", "preview-multiline", "replace-multiline", "replace-test", "replace-discussion", "replace-all"), required=True
     )
     parser.add_argument("--discussion", type=int)
+    parser.add_argument("--comment-id", type=int)
     parser.add_argument(
         "--search-text",
         default=os.environ.get("DISCUSSION_SEARCH_TEXT", TARGET_PHRASE),
@@ -514,6 +530,14 @@ def main():
 
     if args.mode in ("preview", "replace-test", "replace-discussion") and args.discussion is None:
         parser.error("--discussion is required for this mode.")
+    if args.comment_id is not None and args.mode not in ("preview-multiline", "replace-multiline"):
+        parser.error("--comment-id is supported only in multiline modes.")
+    if args.comment_id is not None and args.discussion is None:
+        parser.error("--discussion is required when --comment-id is used.")
+    if args.comment_id is not None and args.comment_id < 1:
+        parser.error("--comment-id must be a positive integer.")
+    if args.mode in ("preview-multiline", "replace-multiline") and args.discussion is not None and args.discussion < 1:
+        parser.error("--discussion must be a positive integer.")
     if args.discussion is not None and args.discussion < 1:
         parser.error("--discussion must be a positive integer.")
     if args.mode == "replace-test" and args.discussion != TEST_DISCUSSION_NUMBER:
@@ -524,10 +548,20 @@ def main():
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise ReplacementError("GITHUB_TOKEN is not configured.")
-    if args.mode in ("preview-all", "preview-multiline"):
+    if args.mode == "preview-all":
         preview_all(token)
-    elif args.mode in ("replace-all", "replace-multiline"):
+    elif args.mode == "replace-all":
         replace_all(token)
+    elif args.mode == "preview-multiline":
+        if args.discussion is None:
+            preview_all(token, include_test=True)
+        else:
+            process(token, args.discussion, apply=False, comment_id=args.comment_id)
+    elif args.mode == "replace-multiline":
+        if args.discussion is None:
+            replace_all(token, include_test=True)
+        else:
+            process(token, args.discussion, apply=True, comment_id=args.comment_id)
     else:
         process(token, args.discussion, apply=(args.mode in ("replace-test", "replace-discussion")))
 

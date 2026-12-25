@@ -361,9 +361,7 @@ def markdown_code_block(value):
     text = value or ""
     runs = [len(match.group(0)) for match in re.finditer(r"`+", text)]
     fence = "`" * max(3, (max(runs) + 1) if runs else 3)
-    if text and not text.endswith("\n"):
-        text += "\n"
-    return fence + "markdown\n" + text + fence
+    return fence + "markdown\n" + text + "\n" + fence
 
 
 def update_current_display(existing, body):
@@ -382,14 +380,11 @@ def update_current_display(existing, body):
         + markdown_code_block(body)
         + existing[match.end(2):]
     )
-    newline_value = str(body.endswith("\n")).lower()
-    refreshed, count = re.subn(
-        r"(?m)^current_body_ends_with_newline: (?:true|false)$",
-        f"current_body_ends_with_newline: {newline_value}",
+    refreshed = re.sub(
+        r"(?m)^\s*(?:current_body_ends_with_newline|formatted_body_ends_with_newline):.*\n?",
+        "",
         refreshed,
     )
-    if count != 1:
-        raise FormatError("Cannot safely update current-body newline metadata.")
     return refreshed
 
 
@@ -406,8 +401,6 @@ def create_change_file(item, updated):
         f"discussion_comment: {comment_id}",
         f'resource: "{resource}"',
         "published: false",
-        f'current_body_ends_with_newline: {str(item["body"].endswith(chr(10))).lower()}',
-        f'formatted_body_ends_with_newline: {str(updated.endswith(chr(10))).lower()}',
         "---",
         "",
         "### Текущее отображение",

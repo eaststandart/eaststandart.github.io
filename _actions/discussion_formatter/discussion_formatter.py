@@ -147,17 +147,33 @@ def inside_ranges(start, end, ranges):
     return any(start >= left and end <= right for left, right in ranges)
 
 
-def next_content_needs_photo_separator(body, end):
-    following = body[end:].lstrip()
-    if re.match(r"^(?:#{1,6}\s|<h[1-6]\b)", following, re.I):
+def inside_tag_content(body, position, tag):
+    before = body[:position]
+    opens = len(re.findall(r"<" + tag + r"\\b[^>]*>", before, re.I))
+    closes = len(re.findall(r"</" + tag + r"\\s*>", before, re.I))
+    return opens > closes
+
+
+def next_content_needs_photo_separator(body, end, start):
+    # Не добавляем разделитель внутри существующих HTML-контейнеров.
+    if inside_tag_content(body, start, "p") or inside_tag_content(body, start, "details"):
         return False
-    if re.match(r"^<p\b[^>]*>\s*</p\s*>", following, re.I):
+
+    following = body[end:]
+    stripped = following.lstrip()
+    if not stripped:
+        return False
+    if re.match(r"^(?:#{1,6}\\s|<h[1-6]\\b)", stripped, re.I):
+        return False
+    if re.match(r"^(?:<p\\b[^>]*>\\s*</p\\s*>|<br\\b|&thinsp;)", stripped, re.I):
+        return False
+    if re.match(r"^(?:</p\\s*>|</details\\s*>)", stripped, re.I):
         return False
     return True
 
 
 def format_images(body):
-    found = list(re.finditer(r"<img\b[^>]*>", body, re.I | re.S))
+    found = list(re.finditer(r"<img\\b[^>]*>", body, re.I | re.S))
     protected = anchor_ranges(body)
     eligible = []
     for match in found:
@@ -166,6 +182,8 @@ def format_images(body):
         if (
             src and re.match(r"^https?://", src, re.I)
             and not inside_ranges(match.start(), match.end(), protected)
+            and not inside_tag_content(body, match.start(), "p")
+            and not inside_tag_content(body, match.start(), "details")
         ):
             eligible.append((match, values))
 
@@ -206,12 +224,20 @@ def format_images(body):
                 "</a>",
             ])
         lines.append("</div>")
-        replacement = "\n".join(lines)
-        if next_content_needs_photo_separator(body, group[-1][0].end()):
-            replacement += "\n<p></p>"
-        replacements.append((
-            group[0][0].start(), group[-1][0].end(), replacement
-        ))
+        replacement = "\\n".join(lines)
+
+        group_end = group[-1][0].end()
+        if next_content_needs_photo_separator(body, group_end, group[0][0].start()):
+            trailing = re.match(r"[ \\t\\r\\n]*", body[group_end:])
+            whitespace_end = group_end + (trailing.end() if trailing else 0)
+            replacement += "\\n<p></p>\\n\\n"
+            replacements.append((
+                group[0][0].start(), whitespace_end, replacement
+            ))
+        else:
+            replacements.append((
+                group[0][0].start(), group_end, replacement
+            ))
 
     result = body
     for start, end, replacement in reversed(replacements):
@@ -331,12 +357,13 @@ def collect(token, args):
     return result
 
 
-def report_cell(title, value):
-    escaped = html.escape(value or "").replace("|", "&#124;")
-    return (
-        "<details><summary>" + title + "</summary>"
-        "<pre><code>" + escaped + "</code></pre></details>"
-    )
+def markdown_code_block(value):
+    text = value or ""
+    runs = [len(match.group(0)) for match in re.finditer(r"`+", text)]
+    fence = "`" * max(3, (max(runs) + 1) if runs else 3)
+    if text and not text.endswith("\\n"):
+        text += "\\n"
+    return fence + "markdown\\n" + text + fence
 
 
 def create_report(token, args):
@@ -370,43 +397,53 @@ def create_report(token, args):
         f"- Область проверки: {scope}",
         f"- Сформировано: {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}",
         f"- Проверено комментариев и ответов: {len(selected)}",
-        f"- Найдено изображений: {image_total}",
-        f"- Найдено видео-ссылок: {video_total}",
+        f"- Найдено изображений для форматирования: {image_total}",
+        f"- Найдено видео-ссылок для форматирования: {video_total}",
         f"- Комментариев с предлагаемыми изменениями: {changed}",
         "",
         "**Проверочный режим: содержимое GitHub Discussions не изменяется.**",
         "",
-        "<table>",
-        "<thead><tr>",
-        "<th>Дискуссия</th><th>ID комментария</th><th>Статус и медиа</th>",
-        "<th>До форматирования</th><th>После форматирования</th>",
-        "</tr></thead>",
-        "<tbody>",
+        "| Дискуссия / комментарий | Статус | Фото | Видео |",
+        "|---|---|---:|---:|",
     ]
 
     for item, updated, counts, status in entries:
         number = item["number"]
         discussion_url = f"https://github.com/{OWNER}/{REPOSITORY}/discussions/{number}"
         comment_url = item["url"] or discussion_url
+        target = (
+            f"[№ {number}]({discussion_url}) / "
+            f"[{item['id']}]({comment_url})"
+        )
+        lines.append(
+            f"| {target} | {status} | {counts['images']} "
+            f"({counts['image_groups']} групп) | {counts['videos']} "
+            f"({counts['video_groups']} групп) |"
+        )
+
+    for item, updated, counts, status in entries:
+        number = item["number"]
+        comment_url = item["url"] or (
+            f"https://github.com/{OWNER}/{REPOSITORY}/discussions/{number}"
+        )
         lines.extend([
-            "<tr>",
-            f'<td><a href="{discussion_url}">№ {number}</a></td>',
-            f'<td><a href="{comment_url}">{item["id"]}</a></td>',
-            "<td>" + html.escape(status)
-            + f"<br>Фото: {counts['images']} (групп: {counts['image_groups']})"
-            + f"<br>Видео: {counts['videos']} (групп: {counts['video_groups']})"
-            + "</td>",
-            f"<td>{report_cell('Показать исходный текст', item['body'])}</td>",
-            f"<td>{report_cell('Показать результат', updated)}</td>",
-            "</tr>",
+            "",
+            f"## [№ {number} / {item['id']}]({comment_url})",
+            "",
+            "### До форматирования",
+            "",
+            markdown_code_block(item["body"]),
+            "",
+            "### После форматирования",
+            "",
+            markdown_code_block(updated),
         ])
 
-    lines.extend(["</tbody>", "</table>", ""])
     REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_FILE.write_text("\n".join(lines), encoding="utf-8")
+    REPORT_FILE.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
     print(f"Comments checked: {len(selected)}")
-    print(f"Images found: {image_total}")
-    print(f"Video links found: {video_total}")
+    print(f"Images found for formatting: {image_total}")
+    print(f"Video links found for formatting: {video_total}")
     print(f"Comments with proposed changes: {changed}")
     print("Comments updated: 0 (preview-only mode)")
     print(f"Report saved to: {REPORT_FILE}")

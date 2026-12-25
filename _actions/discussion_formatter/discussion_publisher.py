@@ -105,6 +105,25 @@ def extract_section_body(document, heading):
     return body
 
 
+def finalize_published_document(document):
+    current_heading = re.search(
+        r"(?m)^### Текущее отображение\\s*$", document
+    )
+    formatted_heading = re.search(
+        r"(?m)^### После форматирования\\s*$", document
+    )
+    if not current_heading or not formatted_heading:
+        raise PublishError("Missing publication sections.")
+    if current_heading.start() >= formatted_heading.start():
+        raise PublishError("Publication sections are in the wrong order.")
+
+    return (
+        document[:current_heading.start()]
+        + "### Текущее отображение"
+        + document[formatted_heading.end():]
+    )
+
+
 def find_comment(token, discussion_number, comment_id):
     query = """
     query($owner: String!, $repo: String!, $number: Int!, $after: String) {
@@ -198,7 +217,8 @@ def publish_file(token, path):
     frontmatter = text[:frontmatter_end]
     frontmatter = replace_frontmatter_value(frontmatter, "published", "true")
     frontmatter = replace_frontmatter_value(frontmatter, "date", date)
-    final_text = frontmatter + document
+    published_document = finalize_published_document(document)
+    final_text = frontmatter + published_document
 
     temporary = destination.with_suffix(destination.suffix + ".tmp")
     temporary.write_text(final_text, encoding="utf-8")

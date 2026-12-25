@@ -431,6 +431,8 @@ def create_change_file(item, updated):
         path.write_text(refreshed, encoding="utf-8")
         print(f"Updated current display (preserved formatted section): {path}")
         return "updated"
+    if updated == item["body"]:
+        return "unchanged"
     path.write_text("\n".join(lines), encoding="utf-8")
     print(f"Created: {path}")
     return "created"
@@ -444,9 +446,8 @@ def create_change_files(token, args):
         updated, counts = format_body(item["body"])
         image_total += counts["images"]
         video_total += counts["videos"]
-        if updated == item["body"]:
-            continue
-        changed += 1
+        if updated != item["body"]:
+            changed += 1
         status = create_change_file(item, updated)
         if status == "created":
             created += 1

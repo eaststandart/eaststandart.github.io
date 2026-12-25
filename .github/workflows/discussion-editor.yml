@@ -108,21 +108,33 @@ jobs:
           DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
           DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
         run: python _actions/discussion_editor/replace_phrase.py --mode preview-all
-      - name: Preview multiline replacement across all remaining discussions
+      - name: Preview multiline replacement
         if: inputs.mode == 'preview-multiline'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
           DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
           DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
-        run: python _actions/discussion_editor/replace_phrase.py --mode preview-multiline
+          DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
+          COMMENT_ID: ${{ inputs.comment_id }}
+        run: |
+          ARGS=(--mode preview-multiline)
+          if [ -n "$DISCUSSION_NUMBER" ]; then ARGS+=(--discussion "$DISCUSSION_NUMBER"); fi
+          if [ -n "$COMMENT_ID" ]; then ARGS+=(--comment-id "$COMMENT_ID"); fi
+          python _actions/discussion_editor/replace_phrase.py "${ARGS[@]}"
 
-      - name: Apply multiline replacement across all remaining discussions
+      - name: Apply multiline replacement
         if: inputs.mode == 'replace-multiline'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
           DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
           DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
-        run: python _actions/discussion_editor/replace_phrase.py --mode replace-multiline
+          DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
+          COMMENT_ID: ${{ inputs.comment_id }}
+        run: |
+          ARGS=(--mode replace-multiline)
+          if [ -n "$DISCUSSION_NUMBER" ]; then ARGS+=(--discussion "$DISCUSSION_NUMBER"); fi
+          if [ -n "$COMMENT_ID" ]; then ARGS+=(--comment-id "$COMMENT_ID"); fi
+          python _actions/discussion_editor/replace_phrase.py "${ARGS[@]}"
 
       - name: Replace exact phrase in test discussion #38
         if: inputs.mode == 'replace-test'

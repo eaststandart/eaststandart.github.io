@@ -81,7 +81,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _actions/discussion_formatter/discussion/_prepublish
+          mkdir -p _actions/discussion_formatter/discussion/_prepublish
+          git add -A _actions/discussion_formatter/discussion/_prepublish
           if git diff --cached --quiet; then
             echo "No new preparation files were created."
           else

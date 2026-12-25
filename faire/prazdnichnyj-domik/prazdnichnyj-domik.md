@@ -5,7 +5,7 @@ author: ["Кирилл К."]
 title: Праздничный домик
 sources: "[EastLab](https://github.com/eaststandart)"
 date: 2026-02-01
-keywords: [электроникаисхемотехника, проектучебный, 3класс, проект, геркон, kirill-k]
+keywords: [электроникаисхемотехника, проектучебный, 3класс, проект, геркон, eastlab-kravcov-kirill]
 ---
 
 ### Описание проекта

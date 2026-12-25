@@ -6,7 +6,7 @@ author: ["Кирилл К., Лиза Б."]
 title: Яблоневое дерево
 sources: "[EastLab](https://github.com/eaststandart)"
 date: 2025-12-21
-keywords: [электроникаисхемотехника, проектучебный, 1класс, проект, kirill-k, eastemitting]
+keywords: [электроникаисхемотехника, проектучебный, 1класс, проект, eastlab-kravcov-kirill, eastemitting]
 ---
 
 ### Описание проекта

@@ -5,7 +5,7 @@ description: "Вариант конструкции праздничного д�
 author: ["Кирилл К."]
 date: 2026-02-05
 posttype: media
-keywords: [kirill-k] 
+keywords: [eastlab-kravcov-kirill] 
 ---
 
 📷 **Общий вид конструкции**

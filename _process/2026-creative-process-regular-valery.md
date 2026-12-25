@@ -5,7 +5,7 @@ title: "Инженерные занятия: 2026 [Валерий Р.]"
 date: 2026-09-24
 teacher: "Валерий Р."
 discus: "process"
-keywords: [творческий процесс, valerij-r]
+keywords: [творческий процесс, eastlab-valerij]
 ---
 
  🗣️ Обсудить творческий процесс или поделиться своим мнением можно в комментариях ниже ... 👇 [Начни обсуждать!](https://github.com/eaststandart/eaststandart.github.io/discussions/29)

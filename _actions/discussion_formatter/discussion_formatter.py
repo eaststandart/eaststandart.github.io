@@ -3,7 +3,6 @@
 """Форматирование фото- и видеоматериалов в комментариях GitHub Discussions."""
 
 import argparse
-import html
 import os
 import re
 import sys
@@ -130,8 +129,8 @@ def attrs(tag):
     result = {}
     pattern = r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s/>]+))"""
     for match in re.finditer(pattern, tag):
-        result[match.group(1).lower()] = html.unescape(
-            next(value for value in match.groups()[1:] if value is not None)
+        result[match.group(1).lower()] = next(
+            value for value in match.groups()[1:] if value is not None
         )
     return result
 
@@ -211,15 +210,15 @@ def format_images(body):
             for key in ("width", "height"):
                 if values.get(key):
                     dimensions.append(
-                        f'{key}="{html.escape(values[key], quote=True)}"'
+                        f'{key}="{values[key]}"'
                     )
             alt = values.get("alt", "")
             dimensions.extend([
-                f'alt="{html.escape(alt, quote=True)}"',
-                f'src="{html.escape(src, quote=True)}"',
+                f'alt="{alt}"',
+                f'src="{src}"',
             ])
             lines.extend([
-                f'<a href="{html.escape(src, quote=True)}">',
+                f'<a href="{src}">,
                 "  <img " + " ".join(dimensions) + " />",
                 "</a>",
             ])

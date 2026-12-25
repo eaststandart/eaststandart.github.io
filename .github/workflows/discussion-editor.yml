@@ -31,7 +31,7 @@ on:
         required: false
         type: string
       comment_id:
-        description: "Numeric comment ID (read-comment mode only)"
+        description: "Numeric comment ID (multiline replacement mode or read-comment)"
         required: false
         type: string
       search_text:

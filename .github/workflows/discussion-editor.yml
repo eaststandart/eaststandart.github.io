@@ -31,6 +31,16 @@ on:
         description: "Numeric comment ID (read-comment mode only)"
         required: false
         type: string
+      search_text:
+        description: "Exact text to find (preview-replacement mode)"
+        required: false
+        type: string
+        default: 'width="371" height="209"'
+      replacement_text:
+        description: "Replacement text (preview-replacement mode)"
+        required: false
+        type: string
+        default: 'width="33%"'
 
 permissions:
   contents: write
@@ -80,10 +90,12 @@ jobs:
           retention-days: 7
 
 
-      - name: Preview exact phrase replacement
+      - name: Preview exact text replacement
         if: inputs.mode == 'preview-replacement'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
+          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
         run: python _actions/discussion_editor/replace_phrase.py --mode preview --discussion "${{ inputs.discussion_number }}"
 
       - name: Preview exact phrase across all remaining discussions

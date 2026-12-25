@@ -568,9 +568,3 @@ if __name__ == "__main__":
     except ReplacementError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         sys.exit(1)
-if __name__ == "__main__":
-    try:
-        main()
-    except ReplacementError as error:
-        print(f"ERROR: {error}", file=sys.stderr)
-        sys.exit(1)

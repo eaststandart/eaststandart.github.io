@@ -103,6 +103,8 @@ jobs:
         if: inputs.mode == 'preview-all'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
+          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
         run: python _actions/discussion_editor/replace_phrase.py --mode preview-all
       - name: Replace exact phrase in test discussion #38
         if: inputs.mode == 'replace-test'
@@ -122,6 +124,8 @@ jobs:
         if: inputs.mode == 'replace-all'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
+          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
         run: python _actions/discussion_editor/replace_phrase.py --mode replace-all
 
       - name: Upload replacement report

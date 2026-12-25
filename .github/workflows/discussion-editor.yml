@@ -38,7 +38,7 @@ on:
         required: false
         type: string
       search_text:
-        description: "Exact text or fragment to find (preview/replace/build-map modes)"
+        description: "Exact text or fragment; in multiline mode use \\n for line breaks and \\n\\n for blank lines"
         required: false
         type: string
         default: 'width="371" height="209"'

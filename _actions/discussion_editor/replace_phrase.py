@@ -227,7 +227,25 @@ def list_discussions(token):
     )
 
 
-def write_all_preview_report(results, search_text):
+def search_pattern(search_text, text_mode):
+    if text_mode == "multiline":
+        normalized = search_text.replace("\r\n", "\n").replace("\r", "\n")
+        return re.compile(r"(?:\r\n|\n|\r)".join(
+            re.escape(part) for part in normalized.split("\n")
+        ))
+    return re.compile(re.escape(search_text))
+
+
+def count_matches(body, search_text, text_mode):
+    return sum(1 for _ in search_pattern(search_text, text_mode).finditer(body))
+
+
+def replace_matches(body, search_text, replacement_text, text_mode):
+    pattern = search_pattern(search_text, text_mode)
+    return pattern.subn(lambda _: replacement_text, body)
+
+
+def write_all_preview_report(results, search_text, text_mode):
     lines = [
         "# Предварительный отчёт по точной замене в GitHub Discussions",
         "",
@@ -244,8 +262,8 @@ def write_all_preview_report(results, search_text):
     total_occurrences = 0
     discussions_with_matches = 0
     for discussion, targets in results:
-        matched = [item for item in targets if search_text in item["body"]]
-        occurrences = sum(item["body"].count(search_text) for item in matched)
+        matched = [item for item in targets if count_matches(item["body"], search_text, text_mode)]
+        occurrences = sum(count_matches(item["body"], search_text, text_mode) for item in matched)
         total_objects += len(matched)
         total_occurrences += occurrences
         if matched:
@@ -263,8 +281,8 @@ def write_all_preview_report(results, search_text):
                 "| {kind} | {comment_id} | {count} | {excerpt} | [Открыть]({url}) |".format(
                     kind=markdown_cell(item["kind"]),
                     comment_id=item["database_id"] if item["database_id"] is not None else "—",
-                    count=item["body"].count(search_text),
-                    excerpt=markdown_cell(excerpt_for(item["body"], search_text)),
+                    count=count_matches(item["body"], search_text, text_mode),
+                    excerpt=markdown_cell(excerpt_for(item["body"], search_text, text_mode)),
                     url=item["url"],
                 )
             )
@@ -286,7 +304,7 @@ def write_all_preview_report(results, search_text):
     )
 
 
-def write_all_apply_report(results, search_text, replacement_text, replacements, remaining):
+def write_all_apply_report(results, search_text, replacement_text, replacements, remaining, text_mode):
     lines = [
         "# Отчёт о массовой точечной замене в GitHub Discussions",
         "",
@@ -304,7 +322,7 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         "",
     ]
     for discussion, targets in results:
-        changed = [item for item in targets if search_text in item["body"]]
+        changed = [item for item in targets if count_matches(item["body"], search_text, text_mode)]
         if not changed:
             continue
         lines.extend([
@@ -317,7 +335,7 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
                 "| {kind} | {comment_id} | {count} | [Открыть]({url}) |".format(
                     kind=markdown_cell(item["kind"]),
                     comment_id=item["database_id"] if item["database_id"] is not None else "—",
-                    count=item["body"].count(search_text),
+                    count=count_matches(item["body"], search_text, text_mode),
                     url=item["url"],
                 )
             )
@@ -331,12 +349,12 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
     )
 
 
-def excerpt_for(body, phrase):
-    position = body.find(phrase)
-    if position < 0:
+def excerpt_for(body, phrase, text_mode):
+    match = search_pattern(phrase, text_mode).search(body)
+    if match is None:
         return ""
-    start = max(0, position - 65)
-    end = min(len(body), position + len(phrase) + 65)
+    start = max(0, match.start() - 65)
+    end = min(len(body), match.end() + 65)
     value = body[start:end].replace("\r", " ").replace("\n", " ")
     if start:
         value = "…" + value
@@ -345,7 +363,7 @@ def excerpt_for(body, phrase):
     return value
 
 
-def process_all(token, search_text, replacement_text, apply):
+def process_all(token, search_text, replacement_text, apply, text_mode):
     results = []
     replacements = 0
     for discussion_stub in list_discussions(token):
@@ -355,10 +373,11 @@ def process_all(token, search_text, replacement_text, apply):
         if not apply:
             continue
         for item in targets:
-            count = item["body"].count(search_text)
+            updated_body, count = replace_matches(
+                item["body"], search_text, replacement_text, text_mode
+            )
             if not count:
                 continue
-            updated_body = item["body"].replace(search_text, replacement_text)
             if item["kind"] == "Основное сообщение":
                 update_discussion(token, item["node_id"], updated_body)
             else:
@@ -373,11 +392,11 @@ def process_all(token, search_text, replacement_text, apply):
     for discussion_stub in list_discussions(token):
         discussion = get_discussion(token, discussion_stub["number"])
         remaining += sum(
-            item["body"].count(search_text)
+            count_matches(item["body"], search_text, text_mode)
             for item in collect_targets(token, discussion)
         )
     write_all_apply_report(
-        results, search_text, replacement_text, replacements, remaining
+        results, search_text, replacement_text, replacements, remaining, text_mode
     )
     if remaining:
         raise ReplacementError(
@@ -403,9 +422,9 @@ def excerpt(body):
     return value
 
 
-def write_report(number, mode, targets, replacements=0, remaining=None):
-    matched = [item for item in targets if TARGET_PHRASE in item["body"]]
-    total_matches = sum(item["body"].count(TARGET_PHRASE) for item in matched)
+def write_report(number, mode, targets, replacements=0, remaining=None, text_mode="string"):
+    matched = [item for item in targets if count_matches(item["body"], TARGET_PHRASE, text_mode)]
+    total_matches = sum(count_matches(item["body"], TARGET_PHRASE, text_mode) for item in matched)
     lines = [
         "# Отчёт о точечной замене в GitHub Discussions",
         "",
@@ -438,8 +457,8 @@ def write_report(number, mode, targets, replacements=0, remaining=None):
                 "| {kind} | {comment_id} | {count} | {excerpt} | [Открыть]({url}) |".format(
                     kind=markdown_cell(item["kind"]),
                     comment_id=item["database_id"] if item["database_id"] is not None else "—",
-                    count=item["body"].count(TARGET_PHRASE),
-                    excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE)),
+                    count=count_matches(item["body"], TARGET_PHRASE, text_mode),
+                    excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE, text_mode)),
                     url=item["url"],
                 )
             )
@@ -453,7 +472,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None):
     print(f"Matching objects: {len(matched)}; exact occurrences: {total_matches}")
 
 
-def process(token, number, apply, comment_id=None):
+def process(token, number, apply, comment_id=None, text_mode="string"):
     discussion = get_discussion(token, number)
     targets = collect_targets(token, discussion)
     if comment_id is not None:
@@ -462,20 +481,22 @@ def process(token, number, apply, comment_id=None):
             raise ReplacementError(
                 f"Comment ID {comment_id} was not found in Discussion #{number}."
             )
-    matched = [item for item in targets if TARGET_PHRASE in item["body"]]
+    matched = [item for item in targets if count_matches(item["body"], TARGET_PHRASE, text_mode)]
 
     if not apply:
-        write_report(number, "preview", targets)
+        write_report(number, "preview", targets, text_mode=text_mode)
         return
 
     replacements = 0
     for item in matched:
-        updated_body = item["body"].replace(TARGET_PHRASE, REPLACEMENT_PHRASE)
+        updated_body, count = replace_matches(
+            item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
+        )
         if item["kind"] == "Основное сообщение":
             update_discussion(token, item["node_id"], updated_body)
         else:
             update_comment(token, item["node_id"], updated_body)
-        replacements += item["body"].count(TARGET_PHRASE)
+        replacements += count
 
     refreshed_discussion = get_discussion(token, number)
     refreshed_targets = collect_targets(token, refreshed_discussion)
@@ -489,9 +510,10 @@ def process(token, number, apply, comment_id=None):
                 f"Comment ID {comment_id} was not found during verification in Discussion #{number}."
             )
     remaining = sum(
-        item["body"].count(TARGET_PHRASE) for item in refreshed_targets
+        count_matches(item["body"], TARGET_PHRASE, text_mode)
+        for item in refreshed_targets
     )
-    write_report(number, "apply", targets, replacements, remaining)
+    write_report(number, "apply", targets, replacements, remaining, text_mode)
     if remaining:
         raise ReplacementError(
             f"Replacement verification failed: {remaining} old phrase occurrence(s) remain."
@@ -543,12 +565,12 @@ def main():
             parser.error("--comment-id requires --discussion.")
         process_all(
             token, TARGET_PHRASE, REPLACEMENT_PHRASE,
-            apply=(args.mode == "replace"),
+            apply=(args.mode == "replace"), text_mode=args.text_mode,
         )
     else:
         process(
             token, args.discussion, apply=(args.mode == "replace"),
-            comment_id=args.comment_id,
+            comment_id=args.comment_id, text_mode=args.text_mode,
         )
 
 

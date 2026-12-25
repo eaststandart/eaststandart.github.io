@@ -24,7 +24,6 @@ REPOSITORY = "eaststandart.github.io"
 OUTPUT_DIR = Path("discussion-output")
 OUTPUT_FILE = OUTPUT_DIR / "discussion-comment.md"
 MAP_FILE = Path("_actions/discussion_editor/discussion-map.md")
-SEARCH_TERM = "EastLab"
 REQUEST_TIMEOUT = 30
 
 

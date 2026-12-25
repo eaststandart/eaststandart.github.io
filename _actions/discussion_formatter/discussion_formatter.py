@@ -366,6 +366,33 @@ def markdown_code_block(value):
     return fence + "markdown\n" + text + fence
 
 
+def update_current_display(existing, body):
+    section_pattern = re.compile(
+        r"(### Текущее отображение[ \t]*\n[ \t]*\n)"
+        r"(.*?)"
+        r"(\n[ \t]*\n### После форматирования)",
+        re.S,
+    )
+    match = section_pattern.search(existing)
+    if not match:
+        raise FormatError("Cannot safely update the current-display section.")
+
+    refreshed = (
+        existing[:match.start(2)]
+        + markdown_code_block(body)
+        + existing[match.end(2):]
+    )
+    newline_value = str(body.endswith("\n")).lower()
+    refreshed, count = re.subn(
+        r"(?m)^current_body_ends_with_newline: (?:true|false)$",
+        f"current_body_ends_with_newline: {newline_value}",
+        refreshed,
+    )
+    if count != 1:
+        raise FormatError("Cannot safely update current-body newline metadata.")
+    return refreshed
+
+
 def create_change_file(item, updated):
     number = item["number"]
     comment_id = item["id"]
@@ -396,16 +423,22 @@ def create_change_file(item, updated):
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"discussion-{number}-{comment_id}.md"
     if path.exists():
-        print(f"Skipped existing file (preserving manual edits): {path}")
-        return False
+        existing = path.read_text(encoding="utf-8")
+        refreshed = update_current_display(existing, item["body"])
+        if refreshed == existing:
+            print(f"Unchanged: {path}")
+            return "unchanged"
+        path.write_text(refreshed, encoding="utf-8")
+        print(f"Updated current display (preserved formatted section): {path}")
+        return "updated"
     path.write_text("\n".join(lines), encoding="utf-8")
     print(f"Created: {path}")
-    return True
+    return "created"
 
 
 def create_change_files(token, args):
     selected = collect(token, args)
-    image_total = video_total = changed = created = 0
+    image_total = video_total = changed = created = updated_files = 0
 
     for item in selected:
         updated, counts = format_body(item["body"])
@@ -414,14 +447,18 @@ def create_change_files(token, args):
         if updated == item["body"]:
             continue
         changed += 1
-        if create_change_file(item, updated):
+        status = create_change_file(item, updated)
+        if status == "created":
             created += 1
+        elif status == "updated":
+            updated_files += 1
 
     print(f"Comments checked: {len(selected)}")
     print(f"Images found for formatting: {image_total}")
     print(f"Video links found for formatting: {video_total}")
     print(f"Comments with proposed changes: {changed}")
     print(f"New preparation files created: {created}")
+    print(f"Existing preparation files refreshed: {updated_files}")
     print("Comments updated: 0 (preparation-only mode)")
 
 

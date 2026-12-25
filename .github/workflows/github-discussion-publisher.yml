@@ -21,7 +21,7 @@ jobs:
         run: python -m pip install requests
       - name: Publish approved discussion changes
         env:
-          GITHUB_TOKEN: \${{ secrets.MY_ADMIN_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_formatter/discussion_publisher.py
       - name: Save published files
         run: |

@@ -221,11 +221,11 @@ def format_videos(body):
     )
     details_ranges = [
         (m.start(), m.end())
-        for m in re.finditer(r"<details\\b[^>]*>.*?</details\\s*>", body, re.I | re.S)
+        for m in re.finditer(r"<details\b[^>]*>.*?</details\s*>", body, re.I | re.S)
     ]
     found = [
         m for m in pattern.finditer(body)
-        if re.search(r"\\.(" + suffixes + r")(?:[?#]|$)", m.group(2), re.I)
+        if re.search(r"\.(" + suffixes + r")(?:[?#]|$)", m.group(2), re.I)
         and not any(m.start() >= left and m.end() <= right for left, right in details_ranges)
     ]
     if not found:

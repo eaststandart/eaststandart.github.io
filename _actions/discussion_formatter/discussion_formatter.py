@@ -381,7 +381,7 @@ def update_current_display(existing, body):
         + existing[match.end(2):]
     )
     refreshed = re.sub(
-        r"(?m)^\s*(?:current_body_ends_with_newline|formatted_body_ends_with_newline):.*\n?",
+        r"(?m)^[ \t]*(?:current_body_ends_with_newline|formatted_body_ends_with_newline):[^\n]*\n?",
         "",
         refreshed,
     )

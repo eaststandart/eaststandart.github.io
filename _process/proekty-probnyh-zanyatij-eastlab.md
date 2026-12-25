@@ -4,7 +4,7 @@ description: "Здесь собраны первые самостоятельн�
 title: "Проекты пробных занятий [EastLab]"
 date: 2026-11-25
 teacher: "EastLab"
-discus: "process"
+discus: "gallery"
 keywords: [пробные занятия, бесплатные занятия, творческий процесс]
 emoji: "🌱"
 ---

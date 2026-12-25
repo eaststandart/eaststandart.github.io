@@ -120,6 +120,7 @@ def finalize_published_document(document):
     return (
         document[:current_heading.start()]
         + "### Текущее отображение"
+        + "\n"
         + document[formatted_heading.end():]
     )
 

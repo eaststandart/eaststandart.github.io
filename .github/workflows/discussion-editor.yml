@@ -23,7 +23,7 @@ on:
           - replace-test
         default: build-map
       text_mode:
-        description: "Text format"
+        description: "Text format: string or multiline (supports \\n escapes)"
         required: true
         type: choice
         options:
@@ -112,7 +112,7 @@ jobs:
           if [ -n "$DISCUSSION_NUMBER" ]; then ARGS+=(--discussion "$DISCUSSION_NUMBER"); fi
           if [ -n "$COMMENT_ID" ]; then ARGS+=(--comment-id "$COMMENT_ID"); fi
           python _actions/discussion_editor/replace_phrase.py "${ARGS[@]}"
-      
+
       - name: Replace exact phrase in test discussion #38
         if: inputs.mode == 'replace-test'
         env:

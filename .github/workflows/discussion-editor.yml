@@ -132,9 +132,9 @@ jobs:
       - name: Read comment
         if: inputs.mode == 'read-comment'
         env:
-          GITHUB_TOKEN: \${{ secrets.MY_ADMIN_TOKEN }}
-          DISCUSSION_NUMBER: \${{ inputs.discussion_number }}
-          COMMENT_ID: \${{ inputs.comment_id }}
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
+          COMMENT_ID: ${{ inputs.comment_id }}
         run: |
           python _actions/discussion_editor/discussion_editor.py \
             --mode read-comment \
@@ -145,7 +145,7 @@ jobs:
         if: inputs.mode == 'read-comment'
         uses: actions/upload-artifact@v4
         with:
-          name: discussion-comment-\${{ inputs.discussion_number }}-\${{ inputs.comment_id }}
+          name: discussion-comment-${{ inputs.discussion_number }}-${{ inputs.comment_id }}
           path: discussion-output/discussion-comment.md
           if-no-files-found: error
           retention-days: 7

@@ -1,0 +1,92 @@
+name: GitHub Discussion Formatter
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "Comments to inspect"
+        required: true
+        type: choice
+        options:
+          - targets
+          - all
+          - discussion
+          - comment
+        default: targets
+      discussion_number:
+        description: "Required for discussion or comment scope"
+        required: false
+        type: string
+      comment_id:
+        description: "Required for comment scope"
+        required: false
+        type: string
+      apply:
+        description: "Apply formatting instead of report only"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  discussions: write
+
+jobs:
+  format-discussion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install dependencies
+        run: python -m pip install requests
+      - name: Build formatting report
+        env:
+          GITHUB_TOKEN: \${{ secrets.MY_ADMIN_TOKEN }}
+          SCOPE: \${{ inputs.scope }}
+          DISCUSSION_NUMBER: \${{ inputs.discussion_number }}
+          COMMENT_ID: \${{ inputs.comment_id }}
+          APPLY_CHANGES: \${{ inputs.apply }}
+        run: |
+          ARGS=()
+          case "$SCOPE" in
+            targets)
+              ARGS+=(
+                --target-comment 63:17766596
+                --target-comment 63:17929401
+                --target-comment 75:17905922
+                --target-comment 74:17904508
+                --target-comment 73:17903493
+                --target-comment 72:17902742
+                --target-comment 71:17902322
+                --target-comment 69:17882786
+                --target-comment 68:17825619
+                --target-comment 67:17814003
+                --target-comment 64:17785459
+                --target-comment 65:17785675
+                --target-comment 19:17443385
+                --target-comment 19:17443420
+              )
+              ;;
+            all) ;;
+            discussion)
+              test -n "$DISCUSSION_NUMBER" || { echo "discussion_number is required"; exit 1; }
+              ARGS+=(--discussion "$DISCUSSION_NUMBER")
+              ;;
+            comment)
+              test -n "$DISCUSSION_NUMBER" || { echo "discussion_number is required"; exit 1; }
+              test -n "$COMMENT_ID" || { echo "comment_id is required"; exit 1; }
+              ARGS+=(--discussion "$DISCUSSION_NUMBER" --comment-id "$COMMENT_ID")
+              ;;
+          esac
+          if [ "$APPLY_CHANGES" = "true" ]; then ARGS+=(--apply); fi
+          python _actions/discussion_editor/discussion_formatter.py "\${ARGS[@]}"
+      - name: Upload formatting report
+        uses: actions/upload-artifact@v4
+        with:
+          name: discussion-format-report
+          path: discussion-output/discussion-format-report.md
+          if-no-files-found: error
+          retention-days: 7

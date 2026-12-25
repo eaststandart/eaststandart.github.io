@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Operation to run"
+        description: "Main: preview, replace. Utility: build-map, read-comment, replace-38."
         required: true
         type: choice
         options:
@@ -20,7 +20,7 @@ on:
           - read-comment
           - preview
           - replace
-          - replace-test
+          - replace-38
         default: build-map
       text_mode:
         description: "Text format: string or multiline (supports \\n escapes)"
@@ -31,7 +31,7 @@ on:
           - multiline
         default: string
       discussion_number:
-        description: "Discussion number (read-comment or replacement mode)"
+        description: "Discussion number (read-comment, replacement, or replace-38 mode)"
         required: false
         type: string
       comment_id:
@@ -114,13 +114,13 @@ jobs:
           python _actions/discussion_editor/replace_phrase.py "${ARGS[@]}"
 
       - name: Replace exact phrase in test discussion #38
-        if: inputs.mode == 'replace-test'
+        if: inputs.mode == 'replace-38'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-        run: python _actions/discussion_editor/replace_phrase.py --mode replace-test --discussion "${{ inputs.discussion_number }}"
+        run: python _actions/discussion_editor/replace_phrase.py --mode replace-38 --discussion "${{ inputs.discussion_number }}"
 
       - name: Upload replacement report
-        if: inputs.mode == 'preview' || inputs.mode == 'replace' || inputs.mode == 'replace-test'
+        if: inputs.mode == 'preview' || inputs.mode == 'replace' || inputs.mode == 'replace-38'
         uses: actions/upload-artifact@v4
         with:
           name: discussion-replacement-report

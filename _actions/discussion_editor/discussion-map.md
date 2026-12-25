@@ -2,16 +2,37 @@
 
 - Репозиторий: eaststandart/eaststandart.github.io
 - Область поиска: все открытые и закрытые дискуссии
-- Формат поиска: multiline
-- Поисковый текст: &thinsp; Остальные медиаматериалы (без учёта регистра; учитываются и вхождения внутри других слов)
-- Сформировано: 2026-12-25 08:32 UTC
+- Формат поиска: string
+- Поисковый текст: Остальные медиаматериалы (без учёта регистра; учитываются и вхождения внутри других слов)
+- Сформировано: 2026-12-25 08:37 UTC
 - Проверено дискуссий: 56
 - Проверено комментариев: 157
 - Проверено ответов: 39
-- Найдено вхождений: 0
+- Найдено вхождений: 22
 
 Для заголовка дискуссии и основного сообщения ID комментария не применяется.
 
 | Дискуссия № | Где найдено | ID комментария | Совпадение | Фрагмент текста | Ссылка |
 |---:|---|---:|---|---|---|
-| — | Совпадений не найдено | — | — | — | — |
+| 48 | Комментарий | 17907562 | Остальные медиаматериалы | …ts/45a608a6-4f21-4b0a-844b-945635ec46d8" />  </a>  </div>  <p></p>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/robot-kro… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/48#discussioncomment-17907562) |
+| 48 | Комментарий | 17907651 | Остальные медиаматериалы | …ts/20ea4599-71d7-4e84-a70c-e8d0fbb36f22" />  </a>  </div>  <p></p>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/robot-kro… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/48#discussioncomment-17907651) |
+| 15 | Комментарий | 17785238 | Остальные медиаматериалы | …ts/a6eb30b4-b602-483f-b09b-ff1796af452d" />  </a>  </div>  <p></p>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/faire/yablonevo… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/15#discussioncomment-17785238) |
+| 15 | Комментарий | 17785346 | Остальные медиаматериалы | …ts/82e99005-e109-44a4-9e5d-1b076e14dc5a" />  </a>  </div>  <p></p>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/faire/yablonevo… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/15#discussioncomment-17785346) |
+| 80 | Комментарий | 17930150 | Остальные медиаматериалы | …achments/assets/0a815fb7-3479-4c81-9a1b-3e4c1d26d011" />    &thinsp;  Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/avtomobil… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/80#discussioncomment-17930150) |
+| 66 | Комментарий | 17788254 | Остальные медиаматериалы | …ments/assets/c17c429c-ff09-4519-8790-6130f256a77b" />-->    &thinsp;  Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/faire/pano-uslo… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/66#discussioncomment-17788254) |
+| 63 | Комментарий | 17929401 | Остальные медиаматериалы | …achments/assets/99569772-5d4c-44be-85d4-5a55cfbba918" />    &thinsp;  Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/faire/plavnoe-z… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/63#discussioncomment-17929401) |
+| 77 | Комментарий | 17906620 | Остальные медиаматериалы | …achments/assets/ed0244ca-9e74-4bed-8a16-9a3d6d3590d0" />    &thinsp;  Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/robot-kor… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/77#discussioncomment-17906620) |
+| 76 | Комментарий | 17906260 | Остальные медиаматериалы | …achments/assets/4bf567cf-5439-4dfa-8ba6-7061944f2947" />    &thinsp;  Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/detektor-… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/76#discussioncomment-17906260) |
+| 75 | Комментарий | 17905922 | Остальные медиаматериалы | …achments/assets/93dd368c-6628-4565-88f4-b95d95e5092b" />    &thinsp;  Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/faire/robot-str… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/75#discussioncomment-17905922) |
+| 13 | Комментарий | 17905240 | Остальные медиаматериалы | …chments/assets/dd98bc81-af8c-434e-86fd-c322c0afaa42)    </details>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/vibrohod-… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/13#discussioncomment-17905240) |
+| 74 | Комментарий | 17904508 | Остальные медиаматериалы | …chments/assets/91c2e949-b30f-45d1-80d8-8a30a457a419)    </details>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/faire/fonarik-s… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/74#discussioncomment-17904508) |
+| 73 | Комментарий | 17903493 | Остальные медиаматериалы | …ssets/e2c45555-7c6a-4bbb-852b-41151608331f" />    </p>  </details>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/sputnik-1… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/73#discussioncomment-17903493) |
+| 72 | Комментарий | 17902742 | Остальные медиаматериалы | …chments/assets/cdcb7273-7c34-44c3-bfcc-5dcdbb68ea0a)    </details>    Остальные медиаматериалы основного проекта смотри [здесь](https://eaststandart.github.io/faire… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/72#discussioncomment-17902742) |
+| 71 | Комментарий | 17902322 | Остальные медиаматериалы | …chments/assets/5e9b5d45-7e07-401e-87cc-2954e4cfcfad)    </details>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/faire/nastolnay… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/71#discussioncomment-17902322) |
+| 70 | Комментарий | 17901967 | Остальные медиаматериалы | …chments/assets/2045d3e4-d1c8-41b0-b520-629720f3ac83)    </details>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/faire/simple-ca… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/70#discussioncomment-17901967) |
+| 69 | Комментарий | 17882786 | Остальные медиаматериалы | …achments/assets/70702871-aaac-4dd5-9af3-ec4056d189a2" />    &thinsp;  Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/metronom-… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/69#discussioncomment-17882786) |
+| 68 | Комментарий | 17825619 | Остальные медиаматериалы | …achments/assets/309cb21a-25f6-459c-8e4c-856279162e95" />    &thinsp;  Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/muzykalny… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/68#discussioncomment-17825619) |
+| 67 | Комментарий | 17814003 | Остальные медиаматериалы | …sets/9b3fa043-3913-4d1a-8b54-1dec71df5b76" />    </p>  </details>     Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/podstavka… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/67#discussioncomment-17814003) |
+| 64 | Комментарий | 17785459 | Остальные медиаматериалы | …achments/assets/b34b8407-60b2-4970-bd11-dd3356c53d34" />    &thinsp;  Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/elektronn… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/64#discussioncomment-17785459) |
+| 14 | Комментарий | 17202365 | Остальные медиаматериалы | …ts/ddd939d7-4410-4a8a-9f51-8df4e07d23eb" />  </a>  </div>  <p></p>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/prazdnich… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/14#discussioncomment-17202365) |
+| 14 | Комментарий | 17784751 | Остальные медиаматериалы | …ts/124e4e60-8254-41c9-bb56-36c45db89f63" />  </a>  </div>  <p></p>    Остальные медиаматериалы поделки смотри [здесь](https://eaststandart.github.io/media/prazdnich… | [Открыть](https://github.com/eaststandart/eaststandart.github.io/discussions/14#discussioncomment-17784751) |

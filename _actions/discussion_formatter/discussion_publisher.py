@@ -71,7 +71,10 @@ def replace_frontmatter_value(frontmatter, key, value):
     replacement = f"{key}: {value}"
     if pattern.search(frontmatter):
         return pattern.sub(replacement, frontmatter, count=1)
-    return frontmatter.rstrip() + "\n" + replacement
+    lines = frontmatter.splitlines()
+    insert_at = len(lines) - 1 if lines and lines[-1].strip() == "---" else len(lines)
+    lines.insert(insert_at, replacement)
+    return "\n".join(lines) + "\n"
 
 
 def extract_section_body(document, heading, ends_with_newline):
@@ -180,6 +183,11 @@ def publish_file(token, path):
     expected_body = extract_section_body(document, "Текущее отображение", current_ends)
     new_body = extract_section_body(document, "После форматирования", updated_ends)
 
+    PUBLISHED_DIR.mkdir(parents=True, exist_ok=True)
+    destination = PUBLISHED_DIR / path.name
+    if destination.exists():
+        raise PublishError(f"Destination already exists: {destination}")
+
     current = find_comment(token, discussion_number, comment_id)
     if current.get("body") != expected_body:
         raise PublishError(
@@ -196,10 +204,6 @@ def publish_file(token, path):
     frontmatter = replace_frontmatter_value(frontmatter, "date", date)
     final_text = frontmatter + document
 
-    PUBLISHED_DIR.mkdir(parents=True, exist_ok=True)
-    destination = PUBLISHED_DIR / path.name
-    if destination.exists():
-        raise PublishError(f"Destination already exists: {destination}")
     temporary = destination.with_suffix(destination.suffix + ".tmp")
     temporary.write_text(final_text, encoding="utf-8")
     shutil.move(str(temporary), str(destination))

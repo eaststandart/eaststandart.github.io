@@ -488,7 +488,7 @@ def main():
         description="Preview or apply an exact phrase replacement in one GitHub Discussion."
     )
     parser.add_argument(
-        "--mode", choices=("preview", "preview-all", "replace-test", "replace-discussion", "replace-all"), required=True
+        "--mode", choices=("preview", "preview-all", "preview-multiline", "replace-multiline", "replace-test", "replace-discussion", "replace-all"), required=True
     )
     parser.add_argument("--discussion", type=int)
     parser.add_argument(
@@ -502,6 +502,10 @@ def main():
         help="Replacement text (defaults to the existing configured phrase).",
     )
     args = parser.parse_args()
+
+    if args.mode in ("preview-multiline", "replace-multiline"):
+        args.search_text = args.search_text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\r")
+        args.replacement_text = args.replacement_text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\r")
 
     TARGET_PHRASE = args.search_text
     REPLACEMENT_PHRASE = args.replacement_text
@@ -520,9 +524,9 @@ def main():
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise ReplacementError("GITHUB_TOKEN is not configured.")
-    if args.mode == "preview-all":
+    if args.mode in ("preview-all", "preview-multiline"):
         preview_all(token)
-    elif args.mode == "replace-all":
+    elif args.mode in ("replace-all", "replace-multiline"):
         replace_all(token)
     else:
         process(token, args.discussion, apply=(args.mode in ("replace-test", "replace-discussion")))

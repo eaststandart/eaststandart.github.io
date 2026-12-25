@@ -264,7 +264,7 @@ def build_occurrence_map(token, search_text, text_mode, discussion_number=None):
         ))
         rows.extend(matching_rows(
             discussion.get("body"), discussion, "Основное сообщение",
-            None, discussion.get("url"), search_text,
+            None, discussion.get("url"), search_text, text_mode,
         ))
         for comment in list_discussion_comments(token, number):
             comment_count += 1

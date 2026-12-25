@@ -525,7 +525,7 @@ def main():
     elif args.mode == "replace-all":
         replace_all(token)
     else:
-        process(token, args.discussion, apply=(args.mode in ("replace-test", "replace-discussion"))
+        process(token, args.discussion, apply=(args.mode in ("replace-test", "replace-discussion")))
 
 
 if __name__ == "__main__":

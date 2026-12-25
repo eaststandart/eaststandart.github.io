@@ -23,7 +23,6 @@ TARGET_PHRASE = "*Проверил и отправил преподавател�
 REPLACEMENT_PHRASE = "*Проверил и отправил преподаватель: **EastLab***"
 REPORT_FILE = "discussion-output/replacement-report.md"
 REQUEST_TIMEOUT = 30
-TEST_DISCUSSION_NUMBER = 38
 
 
 class ReplacementError(Exception):
@@ -504,7 +503,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Preview or apply an exact text replacement in GitHub Discussions."
     )
-    parser.add_argument("--mode", choices=("preview", "replace", "replace-38"), required=True)
+    parser.add_argument("--mode", choices=("preview", "replace"), required=True)
     parser.add_argument("--text-mode", choices=("string", "multiline"), default="string")
     parser.add_argument("--discussion", type=int)
     parser.add_argument("--comment-id", type=int)
@@ -535,20 +534,11 @@ def main():
         parser.error("--comment-id must be a positive integer.")
     if args.discussion is not None and args.discussion < 1:
         parser.error("--discussion must be a positive integer.")
-    if args.mode == "replace-38" and args.discussion != TEST_DISCUSSION_NUMBER:
-        parser.error(
-            f"replace-38 is restricted to Discussion #{TEST_DISCUSSION_NUMBER}."
-        )
-    if args.mode == "replace-38" and args.comment_id is not None:
-        parser.error("--comment-id is not supported in replace-38 mode.")
-
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise ReplacementError("GITHUB_TOKEN is not configured.")
 
-    if args.mode == "replace-38":
-        process(token, args.discussion, apply=True)
-    elif args.discussion is None:
+    if args.discussion is None:
         if args.comment_id is not None:
             parser.error("--comment-id requires --discussion.")
         process_all(

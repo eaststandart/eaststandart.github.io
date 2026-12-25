@@ -77,7 +77,7 @@ def replace_frontmatter_value(frontmatter, key, value):
     return "\n".join(lines) + "\n"
 
 
-def extract_section_body(document, heading, ends_with_newline):
+def extract_section_body(document, heading):
     heading_match = re.search(rf"(?m)^### {re.escape(heading)}\s*$", document)
     if not heading_match:
         raise PublishError(f"Missing section: {heading}")
@@ -102,8 +102,6 @@ def extract_section_body(document, heading, ends_with_newline):
         body = body[:-2]
     elif body.endswith("\n"):
         body = body[:-1]
-    if ends_with_newline:
-        body += "\n"
     return body
 
 
@@ -178,10 +176,8 @@ def publish_file(token, path):
     except (KeyError, ValueError) as error:
         raise PublishError(f"{path}: invalid discussion identifiers.") from error
 
-    current_ends = values.get("current_body_ends_with_newline", "false").lower() == "true"
-    updated_ends = values.get("formatted_body_ends_with_newline", "false").lower() == "true"
-    expected_body = extract_section_body(document, "Текущее отображение", current_ends)
-    new_body = extract_section_body(document, "После форматирования", updated_ends)
+    expected_body = extract_section_body(document, "Текущее отображение")
+    new_body = extract_section_body(document, "После форматирования")
 
     PUBLISHED_DIR.mkdir(parents=True, exist_ok=True)
     destination = PUBLISHED_DIR / path.name

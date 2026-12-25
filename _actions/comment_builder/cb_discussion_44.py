@@ -130,7 +130,7 @@ def _format_photo_block(title, description, media_content):
             url = photo["url"]
             gallery.extend([
                 f'<a href="{url}">',
-                f'  <img width="371" height="209" alt="" src="{url}" />',
+                f'  <img width="359" height="203" alt="" src="{url}" />',
                 "</a>",
             ])
         gallery.append("</div>")

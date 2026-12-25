@@ -18,29 +18,33 @@ on:
         options:
           - build-map
           - read-comment
-          - preview-replacement
-          - preview-all
-          - preview-multiline
-          - replace-multiline
+          - preview
+          - replace
           - replace-test
-          - replace-discussion
-          - replace-all
         default: build-map
+      text_mode:
+        description: "Text format"
+        required: true
+        type: choice
+        options:
+          - string
+          - multiline
+        default: string
       discussion_number:
         description: "Discussion number (read-comment or replacement mode)"
         required: false
         type: string
       comment_id:
-        description: "Numeric comment ID (multiline replacement mode or read-comment)"
+        description: "Numeric comment ID (preview/replace or read-comment)"
         required: false
         type: string
       search_text:
-        description: "Exact text to find (preview-replacement mode)"
+        description: "Exact text to find (preview/replace modes)"
         required: false
         type: string
         default: 'width="371" height="209"'
       replacement_text:
-        description: "Replacement text (preview-replacement mode)"
+        description: "Replacement text (replace mode)"
         required: false
         type: string
         default: 'width="33%"'
@@ -93,79 +97,37 @@ jobs:
           retention-days: 7
 
 
-      - name: Preview exact text replacement
-        if: inputs.mode == 'preview-replacement'
-        env:
-          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
-          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
-        run: python _actions/discussion_editor/replace_phrase.py --mode preview --discussion "${{ inputs.discussion_number }}"
-
-      - name: Preview exact phrase across all remaining discussions
-        if: inputs.mode == 'preview-all'
-        env:
-          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
-          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
-        run: python _actions/discussion_editor/replace_phrase.py --mode preview-all
-      - name: Preview multiline replacement
-        if: inputs.mode == 'preview-multiline'
+      - name: Preview or apply text replacement
+        if: inputs.mode == 'preview' || inputs.mode == 'replace'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
           DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
           DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
           DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
           COMMENT_ID: ${{ inputs.comment_id }}
+          TEXT_MODE: ${{ inputs.text_mode }}
+          MODE: ${{ inputs.mode }}
         run: |
-          ARGS=(--mode preview-multiline)
+          ARGS=(--mode "$MODE" --text-mode "$TEXT_MODE")
           if [ -n "$DISCUSSION_NUMBER" ]; then ARGS+=(--discussion "$DISCUSSION_NUMBER"); fi
           if [ -n "$COMMENT_ID" ]; then ARGS+=(--comment-id "$COMMENT_ID"); fi
           python _actions/discussion_editor/replace_phrase.py "${ARGS[@]}"
-
-      - name: Apply multiline replacement
-        if: inputs.mode == 'replace-multiline'
-        env:
-          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
-          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
-          DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
-          COMMENT_ID: ${{ inputs.comment_id }}
-        run: |
-          ARGS=(--mode replace-multiline)
-          if [ -n "$DISCUSSION_NUMBER" ]; then ARGS+=(--discussion "$DISCUSSION_NUMBER"); fi
-          if [ -n "$COMMENT_ID" ]; then ARGS+=(--comment-id "$COMMENT_ID"); fi
-          python _actions/discussion_editor/replace_phrase.py "${ARGS[@]}"
-
+      
       - name: Replace exact phrase in test discussion #38
         if: inputs.mode == 'replace-test'
         env:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_editor/replace_phrase.py --mode replace-test --discussion "${{ inputs.discussion_number }}"
 
-      - name: Replace exact text in selected discussion
-        if: inputs.mode == 'replace-discussion'
-        env:
-          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
-          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
-        run: python _actions/discussion_editor/replace_phrase.py --mode replace-discussion --discussion "${{ inputs.discussion_number }}"
-
-      - name: Replace exact phrase across all remaining discussions
-        if: inputs.mode == 'replace-all'
-        env:
-          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
-          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
-        run: python _actions/discussion_editor/replace_phrase.py --mode replace-all
-
       - name: Upload replacement report
-        if: inputs.mode == 'preview-replacement' || inputs.mode == 'preview-all' || inputs.mode == 'preview-multiline' || inputs.mode == 'replace-multiline' || inputs.mode == 'replace-test' || inputs.mode == 'replace-discussion' || inputs.mode == 'replace-all'
+        if: inputs.mode == 'preview' || inputs.mode == 'replace' || inputs.mode == 'replace-test'
         uses: actions/upload-artifact@v4
         with:
           name: discussion-replacement-report
           path: discussion-output/replacement-report.md
           if-no-files-found: error
           retention-days: 7
+
       - name: Read comment
         if: inputs.mode == 'read-comment'
         env:

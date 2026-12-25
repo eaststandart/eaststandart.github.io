@@ -182,7 +182,7 @@ def format_images(body):
     for item in eligible:
         match = item[0]
         gap = body[previous_end:match.start()] if previous_end is not None else ""
-        if current and not gap.isspace():
+        if current and gap and not gap.isspace():
             groups.append(current)
             current = []
         current.append(item)

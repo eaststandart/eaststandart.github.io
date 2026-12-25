@@ -393,6 +393,8 @@ def create_report(token, args):
     lines = [
         "# Проверка форматирования фото- и видеоматериалов",
         "",
+        "## Общая информация",
+        "",
         f"- Репозиторий: {OWNER}/{REPOSITORY}",
         f"- Область проверки: {scope}",
         f"- Сформировано: {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}",
@@ -402,35 +404,20 @@ def create_report(token, args):
         f"- Комментариев с предлагаемыми изменениями: {changed}",
         "",
         "**Проверочный режим: содержимое GitHub Discussions не изменяется.**",
-        "",
-        "| Дискуссия / комментарий | Статус | Фото | Видео |",
-        "|---|---|---:|---:|",
     ]
 
     for item, updated, counts, status in entries:
         number = item["number"]
         discussion_url = f"https://github.com/{OWNER}/{REPOSITORY}/discussions/{number}"
         comment_url = item["url"] or discussion_url
-        target = (
-            f"[№ {number}]({discussion_url}) / "
-            f"[{item['id']}]({comment_url})"
-        )
-        lines.append(
-            f"| {target} | {status} | {counts['images']} "
-            f"({counts['image_groups']} групп) | {counts['videos']} "
-            f"({counts['video_groups']} групп) |"
-        )
-
-    for item, updated, counts, status in entries:
-        number = item["number"]
-        comment_url = item["url"] or (
-            f"https://github.com/{OWNER}/{REPOSITORY}/discussions/{number}"
-        )
         lines.extend([
             "",
-            f"## [№ {number} / {item['id']}]({comment_url})",
+            f"## № {number} / ID {item['id']}",
             "",
-            "### До форматирования",
+            f"[Дискуссия № {number}]({discussion_url})",
+            f"[Комментарий {item['id']}]({comment_url})",
+            "",
+            "### Текущее отображение",
             "",
             markdown_code_block(item["body"]),
             "",

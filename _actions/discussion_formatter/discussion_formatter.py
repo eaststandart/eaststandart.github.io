@@ -15,7 +15,7 @@ import requests
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
-REPORT_FILE = Path("discussion-output/discussion-format-preview.md")
+REPORT_FILE = Path("_actions/discussion_formatter/discussion-format-preview.md")
 TIMEOUT = 30
 VIDEO_EXTENSIONS = ("mp4", "mov", "webm", "m4v", "avi", "mkv", "ogv")
 

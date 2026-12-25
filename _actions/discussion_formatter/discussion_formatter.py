@@ -300,9 +300,45 @@ def format_videos(body):
     return result, len(found), len(groups)
 
 
+def ensure_blank_line_after_headings(body):
+    lines = body.splitlines(keepends=True)
+    result = []
+    fence_char = None
+    fence_length = 0
+
+    for index, line in enumerate(lines):
+        stripped = line.lstrip()
+        fence = re.match(r"(`{3,}|~{3,})", stripped)
+
+        if fence_char is None and fence:
+            fence_char = fence.group(1)[0]
+            fence_length = len(fence.group(1))
+            result.append(line)
+            continue
+
+        if fence_char is not None:
+            result.append(line)
+            if (
+                fence
+                and fence.group(1)[0] == fence_char
+                and len(fence.group(1)) >= fence_length
+            ):
+                fence_char = None
+                fence_length = 0
+            continue
+
+        result.append(line)
+        if re.match(r"^#{1,6}(?:[ \\t]+|$)", line.rstrip("\\r\\n")):
+            if index + 1 < len(lines) and lines[index + 1].strip():
+                result.append("\\n")
+
+    return "".join(result)
+
+
 def format_body(body):
     updated, image_count, image_groups = format_images(body or "")
     updated, video_count, video_groups = format_videos(updated)
+    updated = ensure_blank_line_after_headings(updated)
     return updated, {
         "images": image_count,
         "image_groups": image_groups,

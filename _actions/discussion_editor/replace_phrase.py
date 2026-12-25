@@ -483,6 +483,7 @@ def process(token, number, apply):
 
 
 def main():
+    global TARGET_PHRASE, REPLACEMENT_PHRASE
     parser = argparse.ArgumentParser(
         description="Preview or apply an exact phrase replacement in one GitHub Discussion."
     )
@@ -502,7 +503,6 @@ def main():
     )
     args = parser.parse_args()
 
-    global TARGET_PHRASE, REPLACEMENT_PHRASE
     TARGET_PHRASE = args.search_text
     REPLACEMENT_PHRASE = args.replacement_text
     if not TARGET_PHRASE:

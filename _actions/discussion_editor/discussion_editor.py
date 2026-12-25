@@ -190,9 +190,12 @@ def markdown_cell(value):
     return str(value or "").replace("|", r"\|").replace("\r", " ").replace("\n", " ").strip()
 
 
-def matching_rows(text, discussion, object_type, comment_id, url, search_text):
+def matching_rows(text, discussion, object_type, comment_id, url, search_text, text_mode):
     if not isinstance(text, str) or not text:
         return []
+    if text_mode == "multiline":
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
+        search_text = search_text.replace("\r\n", "\n").replace("\r", "\n")
     pattern = re.compile(re.escape(search_text), re.IGNORECASE)
     rows = []
     for match in pattern.finditer(text):
@@ -257,7 +260,7 @@ def build_occurrence_map(token, search_text, text_mode, discussion_number=None):
         number = discussion["number"]
         rows.extend(matching_rows(
             discussion.get("title"), discussion, "Заголовок дискуссии",
-            None, discussion.get("url"), search_text,
+            None, discussion.get("url"), search_text, text_mode,
         ))
         rows.extend(matching_rows(
             discussion.get("body"), discussion, "Основное сообщение",
@@ -267,7 +270,7 @@ def build_occurrence_map(token, search_text, text_mode, discussion_number=None):
             comment_count += 1
             rows.extend(matching_rows(
                 comment.get("body"), discussion, "Комментарий",
-                comment.get("databaseId"), comment.get("url"), search_text,
+                comment.get("databaseId"), comment.get("url"), search_text, text_mode,
             ))
             if comment.get("id"):
                 for reply in list_comment_replies(token, comment["id"]):
@@ -275,7 +278,7 @@ def build_occurrence_map(token, search_text, text_mode, discussion_number=None):
                     rows.extend(matching_rows(
                         reply.get("body"), discussion, "Ответ",
                         reply.get("databaseId"), reply.get("url") or comment.get("url"),
-                        search_text,
+                        search_text, text_mode,
                     ))
 
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")

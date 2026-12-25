@@ -82,7 +82,7 @@ jobs:
               ;;
           esac
           if [ "$APPLY_CHANGES" = "true" ]; then ARGS+=(--apply); fi
-          python _actions/discussion_editor/discussion_formatter.py "\${ARGS[@]}"
+          python _actions/discussion_formatter/discussion_formatter.py "\${ARGS[@]}"
       - name: Upload formatting report
         uses: actions/upload-artifact@v4
         with:

@@ -379,6 +379,8 @@ def create_change_file(item, updated):
         f"discussion_comment: {comment_id}",
         f'resource: "{resource}"',
         "published: false",
+        f'current_body_ends_with_newline: {str(item["body"].endswith(chr(10))).lower()}',
+        f'formatted_body_ends_with_newline: {str(updated.endswith(chr(10))).lower()}',
         "---",
         "",
         "### Текущее отображение",

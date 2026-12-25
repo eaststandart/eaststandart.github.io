@@ -488,7 +488,7 @@ def main():
         description="Preview or apply an exact phrase replacement in one GitHub Discussion."
     )
     parser.add_argument(
-        "--mode", choices=("preview", "preview-all", "replace-test", "replace-all"), required=True
+        "--mode", choices=("preview", "preview-all", "replace-test", "replace-discussion", "replace-all"), required=True
     )
     parser.add_argument("--discussion", type=int)
     parser.add_argument(
@@ -508,7 +508,7 @@ def main():
     if not TARGET_PHRASE:
         parser.error("--search-text must not be empty.")
 
-    if args.mode in ("preview", "replace-test") and args.discussion is None:
+    if args.mode in ("preview", "replace-test", "replace-discussion") and args.discussion is None:
         parser.error("--discussion is required for this mode.")
     if args.discussion is not None and args.discussion < 1:
         parser.error("--discussion must be a positive integer.")
@@ -525,7 +525,7 @@ def main():
     elif args.mode == "replace-all":
         replace_all(token)
     else:
-        process(token, args.discussion, apply=(args.mode == "replace-test"))
+        process(token, args.discussion, apply=(args.mode in ("replace-test", "replace-discussion"))
 
 
 if __name__ == "__main__":

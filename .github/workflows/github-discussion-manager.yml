@@ -106,7 +106,16 @@ jobs:
             echo "No preparation file changes."
           else
             git commit -m "Update discussion format preview report"
-            git push
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying with the latest main."
+            done
+            echo "Unable to push preparation files after 5 attempts."
+            exit 1
           fi
 
       - name: Save published files
@@ -120,5 +129,14 @@ jobs:
             echo "No published files to save."
           else
             git commit -m "Publish approved discussion changes"
-            git push
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying with the latest main."
+            done
+            echo "Unable to push published files after 5 attempts."
+            exit 1
           fi

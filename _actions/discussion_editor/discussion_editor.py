@@ -242,7 +242,7 @@ def get_discussion_for_map(token, number):
     return discussion
 
 
-def build_occurrence_map(token, search_text, discussion_number=None):
+def build_occurrence_map(token, search_text, text_mode, discussion_number=None):
     rows = []
     discussion_count = 0
     comment_count = 0
@@ -285,7 +285,7 @@ def build_occurrence_map(token, search_text, discussion_number=None):
         "",
         f"- Репозиторий: {OWNER}/{REPOSITORY}",
         f"- Область поиска: {'все открытые и закрытые дискуссии' if discussion_number is None else f'дискуссия #{discussion_number}'}",
-        f"- Тип текста: {'многострочный фрагмент' if '\\n' in search_text else 'строка'}",
+        f"- Формат поиска: {text_mode}",
         f"- Поисковый текст: {markdown_cell(search_text)} (без учёта регистра; учитываются и вхождения внутри других слов)",
         f"- Сформировано: {generated_at}",
         f"- Проверено дискуссий: {discussion_count}",
@@ -363,7 +363,7 @@ def main():
     if not token:
         raise DiscussionReadError("GITHUB_TOKEN is not configured.")
     if args.mode == "build-map":
-        build_occurrence_map(token, args.search_text, args.discussion)
+        build_occurrence_map(token, args.search_text, args.text_mode, args.discussion)
     else:
         read_one_comment(token, args.discussion, args.comment_id)
 

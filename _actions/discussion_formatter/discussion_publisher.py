@@ -183,6 +183,10 @@ def update_comment(token, node_id, body):
     return comment
 
 
+def normalize_line_endings(text):
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def publish_file(token, path):
     text = path.read_text(encoding="utf-8")
     values, document, frontmatter_end = parse_frontmatter(text)
@@ -204,7 +208,7 @@ def publish_file(token, path):
         raise PublishError(f"Destination already exists: {destination}")
 
     current = find_comment(token, discussion_number, comment_id)
-    if current.get("body") != expected_body:
+    if normalize_line_endings(current.get("body") or "") != normalize_line_endings(expected_body):
         raise PublishError(
             f"{path}: GitHub comment changed after preparation; publication skipped."
         )

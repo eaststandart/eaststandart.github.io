@@ -14,7 +14,7 @@ import requests
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
-REPORT_FILE = Path("_actions/discussion_formatter/discussion-format-preview.md")
+CHANGE_DIR = Path("_actions/discussion_formatter/discussion")
 TIMEOUT = 30
 VIDEO_EXTENSIONS = ("mp4", "mov", "webm", "m4v", "avi", "mkv", "ogv")
 
@@ -366,74 +366,63 @@ def markdown_code_block(value):
     return fence + "markdown\n" + text + fence
 
 
-def create_report(token, args):
+def create_change_file(item, updated):
+    number = item["number"]
+    comment_id = item["id"]
+    resource = item["url"] or (
+        f"https://github.com/{OWNER}/{REPOSITORY}/discussions/"
+        f"{number}#discussioncomment-{comment_id}"
+    )
+    lines = [
+        "---",
+        f"discussion_number: {number}",
+        f"discussion_comment: {comment_id}",
+        f'resource: "{resource}"',
+        "published: false",
+        "---",
+        "",
+        "### Текущее отображение",
+        "",
+        markdown_code_block(item["body"]),
+        "",
+        "### После форматирования",
+        "",
+        markdown_code_block(updated),
+        "",
+    ]
+    directory = CHANGE_DIR / "_prepublish"
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"discussion-{number}-{comment_id}.md"
+    if path.exists():
+        print(f"Skipped existing file (preserving manual edits): {path}")
+        return False
+    path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"Created: {path}")
+    return True
+
+
+def create_change_files(token, args):
     selected = collect(token, args)
-    entries = []
-    image_total = video_total = changed = 0
+    image_total = video_total = changed = created = 0
 
     for item in selected:
         updated, counts = format_body(item["body"])
         image_total += counts["images"]
         video_total += counts["videos"]
-        status = "без изменений" if updated == item["body"] else "требуется форматирование"
-        if updated != item["body"]:
-            changed += 1
-        entries.append((item, updated, counts, status))
+        if updated == item["body"]:
+            continue
+        changed += 1
+        if create_change_file(item, updated):
+            created += 1
 
-    scope = (
-        "все дискуссии"
-        if not args.discussion and not args.target_comment
-        else "указанные комментарии"
-        if args.target_comment
-        else f"дискуссия #{args.discussion}"
-    )
-    if args.comment_id:
-        scope += f", комментарий ID {args.comment_id}"
-
-    lines = [
-        "# Проверка форматирования фото- и видеоматериалов",
-        "",
-        "## Общая информация",
-        "",
-        f"- Репозиторий: {OWNER}/{REPOSITORY}",
-        f"- Область проверки: {scope}",
-        f"- Сформировано: {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}",
-        f"- Проверено комментариев и ответов: {len(selected)}",
-        f"- Найдено изображений для форматирования: {image_total}",
-        f"- Найдено видео-ссылок для форматирования: {video_total}",
-        f"- Комментариев с предлагаемыми изменениями: {changed}",
-        "",
-        "**Проверочный режим: содержимое GitHub Discussions не изменяется.**",
-    ]
-
-    for item, updated, counts, status in entries:
-        number = item["number"]
-        discussion_url = f"https://github.com/{OWNER}/{REPOSITORY}/discussions/{number}"
-        comment_url = item["url"] or discussion_url
-        lines.extend([
-            "",
-            f"## № {number} / ID {item['id']}",
-            "",
-            f"[Дискуссия № {number}]({discussion_url})",
-            f"[Комментарий {item['id']}]({comment_url})",
-            "",
-            "### Текущее отображение",
-            "",
-            markdown_code_block(item["body"]),
-            "",
-            "### После форматирования",
-            "",
-            markdown_code_block(updated),
-        ])
-
-    REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Comments checked: {len(selected)}")
     print(f"Images found for formatting: {image_total}")
     print(f"Video links found for formatting: {video_total}")
     print(f"Comments with proposed changes: {changed}")
-    print("Comments updated: 0 (preview-only mode)")
-    print(f"Report saved to: {REPORT_FILE}")
+    print(f"New preparation files created: {created}")
+    print("Comments updated: 0 (preparation-only mode)")
+
+
 
 
 def main():
@@ -476,7 +465,7 @@ def main():
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise FormatError("GITHUB_TOKEN is not configured.")
-    create_report(token, args)
+    create_change_files(token, args)
 
 
 if __name__ == "__main__":

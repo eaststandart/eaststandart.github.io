@@ -490,7 +490,23 @@ def main():
         "--mode", choices=("preview", "preview-all", "replace-test", "replace-all"), required=True
     )
     parser.add_argument("--discussion", type=int)
+    parser.add_argument(
+        "--search-text",
+        default=os.environ.get("DISCUSSION_SEARCH_TEXT", TARGET_PHRASE),
+        help="Exact text to find (defaults to the existing configured phrase).",
+    )
+    parser.add_argument(
+        "--replacement-text",
+        default=os.environ.get("DISCUSSION_REPLACEMENT_TEXT", REPLACEMENT_PHRASE),
+        help="Replacement text (defaults to the existing configured phrase).",
+    )
     args = parser.parse_args()
+
+    global TARGET_PHRASE, REPLACEMENT_PHRASE
+    TARGET_PHRASE = args.search_text
+    REPLACEMENT_PHRASE = args.replacement_text
+    if not TARGET_PHRASE:
+        parser.error("--search-text must not be empty.")
 
     if args.mode in ("preview", "replace-test") and args.discussion is None:
         parser.error("--discussion is required for this mode.")

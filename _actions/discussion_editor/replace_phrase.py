@@ -228,26 +228,25 @@ def list_discussions(token):
     )
 
 
-def write_all_preview_report(results):
+def write_all_preview_report(results, search_text):
     lines = [
-        "# Предварительный отчёт по точной фразе в GitHub Discussions",
+        "# Предварительный отчёт по точной замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
-        "- Область проверки: все открытые и закрытые дискуссии" if include_test else "- Область проверки: все открытые и закрытые дискуссии, кроме тестовой № 38",
-        f"- Старая фраза: {TARGET_PHRASE}",
-        f"- Новая фраза (только для справки): {REPLACEMENT_PHRASE}",
+        "- Область проверки: все открытые и закрытые дискуссии",
+        f"- Искомый текст: {markdown_cell(search_text)}",
         f"- Проверено дискуссий: {len(results)}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
-        "**Режим только для чтения. Замены не выполнялись. Заголовки дискуссий не проверялись.**",
+        "**Режим только для чтения. Замены не выполнялись.**",
         "",
     ]
     total_objects = 0
     total_occurrences = 0
     discussions_with_matches = 0
     for discussion, targets in results:
-        matched = [item for item in targets if TARGET_PHRASE in item["body"]]
-        occurrences = sum(item["body"].count(TARGET_PHRASE) for item in matched)
+        matched = [item for item in targets if search_text in item["body"]]
+        occurrences = sum(item["body"].count(search_text) for item in matched)
         total_objects += len(matched)
         total_occurrences += occurrences
         if matched:
@@ -260,18 +259,17 @@ def write_all_preview_report(results):
             "| Тип объекта | ID комментария | Совпадений | Фрагмент | Ссылка |",
             "|---|---:|---:|---|---|",
         ])
-        if matched:
-            for item in matched:
-                lines.append(
-                    "| {kind} | {comment_id} | {count} | {excerpt} | [Открыть]({url}) |".format(
-                        kind=markdown_cell(item["kind"]),
-                        comment_id=item["database_id"] if item["database_id"] is not None else "—",
-                        count=item["body"].count(TARGET_PHRASE),
-                        excerpt=markdown_cell(excerpt(item["body"])),
-                        url=item["url"],
-                    )
+        for item in matched:
+            lines.append(
+                "| {kind} | {comment_id} | {count} | {excerpt} | [Открыть]({url}) |".format(
+                    kind=markdown_cell(item["kind"]),
+                    comment_id=item["database_id"] if item["database_id"] is not None else "—",
+                    count=item["body"].count(search_text),
+                    excerpt=markdown_cell(excerpt_for(item["body"], search_text)),
+                    url=item["url"],
                 )
-        else:
+            )
+        if not matched:
             lines.append("| Совпадений не найдено | — | 0 | — | — |")
         lines.append("")
     lines[7:7] = [
@@ -283,47 +281,36 @@ def write_all_preview_report(results):
     with open(REPORT_FILE, "w", encoding="utf-8") as report:
         report.write("\n".join(lines) + "\n")
     print(
-        f"Checked discussions: {len(results)}; "
-        f"matching discussions: {discussions_with_matches}; "
-        f"matching objects: {total_objects}; exact occurrences: {total_occurrences}"
+        f"Checked discussions: {len(results)}; matching discussions: "
+        f"{discussions_with_matches}; matching objects: {total_objects}; "
+        f"exact occurrences: {total_occurrences}"
     )
 
 
-def preview_all(token, include_test=False):
-    results = []
-    for discussion_stub in list_discussions(token):
-        number = discussion_stub["number"]
-        if not include_test and number == TEST_DISCUSSION_NUMBER:
-            continue
-        discussion = get_discussion(token, number)
-        targets = collect_targets(token, discussion)
-        results.append((discussion, targets))
-    write_all_preview_report(results)
-
-def write_all_apply_report(results, replacements, remaining, include_test=False):
+def write_all_apply_report(results, search_text, replacement_text, replacements, remaining):
     lines = [
         "# Отчёт о массовой точечной замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
-        "- Область: все открытые и закрытые дискуссии" if include_test else "- Область: все открытые и закрытые дискуссии, кроме тестовой № 38",
-        f"- Старая фраза: {TARGET_PHRASE}",
-        f"- Новая фраза: {REPLACEMENT_PHRASE}",
+        "- Область: все открытые и закрытые дискуссии",
+        f"- Старый текст: {markdown_cell(search_text)}",
+        f"- Новый текст: {markdown_cell(replacement_text)}",
         f"- Проверено дискуссий: {len(results)}",
         f"- Выполнено замен: {replacements}",
         f"- Осталось старых совпадений после повторной проверки: {remaining}",
         f"- Проверка: {'успешна' if remaining == 0 else 'НЕ ПРОЙДЕНА'}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
-        "Заменялась только точная фраза в основном сообщении, комментариях и ответах. Заголовки и другие варианты написания не изменялись.",
+        "Заменялся только указанный текст в основном сообщении, комментариях и ответах.",
         "",
     ]
     for discussion, targets in results:
-        changed = [item for item in targets if TARGET_PHRASE in item["body"]]
+        changed = [item for item in targets if search_text in item["body"]]
         if not changed:
             continue
         lines.extend([
             f"## [#{discussion['number']}: {markdown_cell(discussion.get('title'))}]({discussion.get('url')})",
-            "| Тип объекта | ID комментария | Замен до операции | Ссылка |",
+            "| Тип объекта | ID комментария | Совпадений до замены | Ссылка |",
             "|---|---:|---:|---|",
         ])
         for item in changed:
@@ -331,56 +318,71 @@ def write_all_apply_report(results, replacements, remaining, include_test=False)
                 "| {kind} | {comment_id} | {count} | [Открыть]({url}) |".format(
                     kind=markdown_cell(item["kind"]),
                     comment_id=item["database_id"] if item["database_id"] is not None else "—",
-                    count=item["body"].count(TARGET_PHRASE),
+                    count=item["body"].count(search_text),
                     url=item["url"],
                 )
             )
         lines.append("")
     os.makedirs("discussion-output", exist_ok=True)
     with open(REPORT_FILE, "w", encoding="utf-8") as report:
-        report.write("\\n".join(lines) + "\\n")
+        report.write("\n".join(lines) + "\n")
     print(
         f"Checked discussions: {len(results)}; replacements: {replacements}; "
         f"remaining old occurrences: {remaining}"
     )
 
 
-def replace_all(token, include_test=False):
+def excerpt_for(body, phrase):
+    position = body.find(phrase)
+    if position < 0:
+        return ""
+    start = max(0, position - 65)
+    end = min(len(body), position + len(phrase) + 65)
+    value = body[start:end].replace("\r", " ").replace("\n", " ")
+    if start:
+        value = "…" + value
+    if end < len(body):
+        value += "…"
+    return value
+
+
+def process_all(token, search_text, replacement_text, apply):
     results = []
     replacements = 0
     for discussion_stub in list_discussions(token):
-        number = discussion_stub["number"]
-        if not include_test and number == TEST_DISCUSSION_NUMBER:
-            continue
-        discussion = get_discussion(token, number)
+        discussion = get_discussion(token, discussion_stub["number"])
         targets = collect_targets(token, discussion)
         results.append((discussion, targets))
+        if not apply:
+            continue
         for item in targets:
-            count = item["body"].count(TARGET_PHRASE)
+            count = item["body"].count(search_text)
             if not count:
                 continue
-            updated_body = item["body"].replace(TARGET_PHRASE, REPLACEMENT_PHRASE)
+            updated_body = item["body"].replace(search_text, replacement_text)
             if item["kind"] == "Основное сообщение":
                 update_discussion(token, item["node_id"], updated_body)
             else:
                 update_comment(token, item["node_id"], updated_body)
             replacements += count
 
+    if not apply:
+        write_all_preview_report(results, search_text)
+        return
+
     remaining = 0
     for discussion_stub in list_discussions(token):
-        number = discussion_stub["number"]
-        if not include_test and number == TEST_DISCUSSION_NUMBER:
-            continue
-        discussion = get_discussion(token, number)
+        discussion = get_discussion(token, discussion_stub["number"])
         remaining += sum(
-            item["body"].count(TARGET_PHRASE)
+            item["body"].count(search_text)
             for item in collect_targets(token, discussion)
         )
-
-    write_all_apply_report(results, replacements, remaining, include_test=include_test)
+    write_all_apply_report(
+        results, search_text, replacement_text, replacements, remaining
+    )
     if remaining:
         raise ReplacementError(
-            f"Mass replacement verification failed: {remaining} old phrase occurrence(s) remain."
+            f"Mass replacement verification failed: {remaining} old occurrence(s) remain."
         )
 
 
@@ -438,7 +440,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None):
                     kind=markdown_cell(item["kind"]),
                     comment_id=item["database_id"] if item["database_id"] is not None else "—",
                     count=item["body"].count(TARGET_PHRASE),
-                    excerpt=markdown_cell(excerpt(item["body"])),
+                    excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE)),
                     url=item["url"],
                 )
             )
@@ -500,26 +502,25 @@ def process(token, number, apply, comment_id=None):
 def main():
     global TARGET_PHRASE, REPLACEMENT_PHRASE
     parser = argparse.ArgumentParser(
-        description="Preview or apply an exact phrase replacement in one GitHub Discussion."
+        description="Preview or apply an exact text replacement in GitHub Discussions."
     )
-    parser.add_argument(
-        "--mode", choices=("preview", "preview-all", "preview-multiline", "replace-multiline", "replace-test", "replace-discussion", "replace-all"), required=True
-    )
+    parser.add_argument("--mode", choices=("preview", "replace", "replace-test"), required=True)
+    parser.add_argument("--text-mode", choices=("string", "multiline"), default="string")
     parser.add_argument("--discussion", type=int)
     parser.add_argument("--comment-id", type=int)
     parser.add_argument(
         "--search-text",
         default=os.environ.get("DISCUSSION_SEARCH_TEXT", TARGET_PHRASE),
-        help="Exact text to find (defaults to the existing configured phrase).",
+        help="Exact text to find.",
     )
     parser.add_argument(
         "--replacement-text",
         default=os.environ.get("DISCUSSION_REPLACEMENT_TEXT", REPLACEMENT_PHRASE),
-        help="Replacement text (defaults to the existing configured phrase).",
+        help="Replacement text.",
     )
     args = parser.parse_args()
 
-    if args.mode in ("preview-multiline", "replace-multiline"):
+    if args.text_mode == "multiline":
         args.search_text = args.search_text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\r")
         args.replacement_text = args.replacement_text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\r")
 
@@ -528,44 +529,45 @@ def main():
     if not TARGET_PHRASE:
         parser.error("--search-text must not be empty.")
 
-    if args.mode in ("preview", "replace-test", "replace-discussion") and args.discussion is None:
-        parser.error("--discussion is required for this mode.")
-    if args.comment_id is not None and args.mode not in ("preview-multiline", "replace-multiline"):
-        parser.error("--comment-id is supported only in multiline modes.")
     if args.comment_id is not None and args.discussion is None:
         parser.error("--discussion is required when --comment-id is used.")
     if args.comment_id is not None and args.comment_id < 1:
         parser.error("--comment-id must be a positive integer.")
-    if args.mode in ("preview-multiline", "replace-multiline") and args.discussion is not None and args.discussion < 1:
-        parser.error("--discussion must be a positive integer.")
     if args.discussion is not None and args.discussion < 1:
         parser.error("--discussion must be a positive integer.")
     if args.mode == "replace-test" and args.discussion != TEST_DISCUSSION_NUMBER:
         parser.error(
             f"replace-test is restricted to Discussion #{TEST_DISCUSSION_NUMBER}."
         )
+    if args.mode == "replace-test" and args.comment_id is not None:
+        parser.error("--comment-id is not supported in replace-test mode.")
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise ReplacementError("GITHUB_TOKEN is not configured.")
-    if args.mode == "preview-all":
-        preview_all(token)
-    elif args.mode == "replace-all":
-        replace_all(token)
-    elif args.mode == "preview-multiline":
-        if args.discussion is None:
-            preview_all(token, include_test=True)
-        else:
-            process(token, args.discussion, apply=False, comment_id=args.comment_id)
-    elif args.mode == "replace-multiline":
-        if args.discussion is None:
-            replace_all(token, include_test=True)
-        else:
-            process(token, args.discussion, apply=True, comment_id=args.comment_id)
+
+    if args.mode == "replace-test":
+        process(token, args.discussion, apply=True)
+    elif args.discussion is None:
+        if args.comment_id is not None:
+            parser.error("--comment-id requires --discussion.")
+        process_all(
+            token, TARGET_PHRASE, REPLACEMENT_PHRASE,
+            apply=(args.mode == "replace"),
+        )
     else:
-        process(token, args.discussion, apply=(args.mode in ("replace-test", "replace-discussion")))
+        process(
+            token, args.discussion, apply=(args.mode == "replace"),
+            comment_id=args.comment_id,
+        )
 
 
+if __name__ == "__main__":
+    try:
+        main()
+    except ReplacementError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        sys.exit(1)
 if __name__ == "__main__":
     try:
         main()

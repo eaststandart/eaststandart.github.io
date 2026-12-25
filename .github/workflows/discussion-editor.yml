@@ -21,6 +21,7 @@ on:
           - preview-replacement
           - preview-all
           - replace-test
+          - replace-discussion
           - replace-all
         default: build-map
       discussion_number:
@@ -109,6 +110,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
         run: python _actions/discussion_editor/replace_phrase.py --mode replace-test --discussion "${{ inputs.discussion_number }}"
 
+      - name: Replace exact text in selected discussion
+        if: inputs.mode == 'replace-discussion'
+        env:
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
+          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
+        run: python _actions/discussion_editor/replace_phrase.py --mode replace-discussion --discussion "${{ inputs.discussion_number }}"
+
       - name: Replace exact phrase across all remaining discussions
         if: inputs.mode == 'replace-all'
         env:
@@ -116,7 +125,7 @@ jobs:
         run: python _actions/discussion_editor/replace_phrase.py --mode replace-all
 
       - name: Upload replacement report
-        if: inputs.mode == 'preview-replacement' || inputs.mode == 'preview-all' || inputs.mode == 'replace-test' || inputs.mode == 'replace-all'
+        if: inputs.mode == 'preview-replacement' || inputs.mode == 'preview-all' || inputs.mode == 'replace-test' || inputs.mode == 'replace-discussion' || inputs.mode == 'replace-all'
         uses: actions/upload-artifact@v4
         with:
           name: discussion-replacement-report

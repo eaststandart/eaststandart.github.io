@@ -328,9 +328,9 @@ def ensure_blank_line_after_headings(body):
             continue
 
         result.append(line)
-        if re.match(r"^#{1,6}(?:[ \\t]+|$)", line.rstrip("\\r\\n")):
+        if re.match(r"^#{1,6}(?:[ \t]+|$)", line.rstrip("\r\n")):
             if index + 1 < len(lines) and lines[index + 1].strip():
-                result.append("\\n")
+                result.append("\n")
 
     return "".join(result)
 

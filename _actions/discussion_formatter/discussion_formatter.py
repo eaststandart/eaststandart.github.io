@@ -441,7 +441,7 @@ def create_report(token, args):
         ])
 
     REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_FILE.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    REPORT_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Comments checked: {len(selected)}")
     print(f"Images found for formatting: {image_total}")
     print(f"Video links found for formatting: {video_total}")

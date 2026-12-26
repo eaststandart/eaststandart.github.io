@@ -13,13 +13,8 @@ const allowedTeachers = ["eaststandart", "eastemitting"];
 
 let accessToken = localStorage.getItem("github_discussions_editor_token");
 
-// Автоматический вход, если ключ уже сохранен в браузере.
+// Автоматический вход, если ключ уже сохранен в браузере
 document.addEventListener("DOMContentLoaded", () => {
-  const loginButton = document.getElementById("btn-login");
-  if (loginButton) {
-    loginButton.addEventListener("click", submitToken);
-  }
-
   if (accessToken) {
     showEditor();
   }
@@ -36,7 +31,7 @@ function submitToken() {
 
   const loginButton = document.getElementById("btn-login");
   loginButton.disabled = true;
-  loginButton.innerText = "Проверка токена...";
+  loginButton.innerText = "Проверка пароля...";
 
   fetch("https://api.github.com/user", {
     headers: { "Authorization": `token ${tokenValue}` }
@@ -53,7 +48,7 @@ function submitToken() {
     } else {
       alert("Неверный ключ доступа! Проверьте символы.");
       loginButton.disabled = false;
-      loginButton.innerText = "Подключить редактор";
+      loginButton.innerText = "🔓 Подключить редактор";
     }
   })
   .catch(err => {
@@ -120,7 +115,7 @@ function checkTeacherAuthorization() {
       initDiscussionsEditor();
     }
 
-    showNotify("Пользователь: " + userLogin, "info");
+    showNotify("👨‍🎓 Преподаватель: " + userLogin, "info");
   })
   .catch(err => {
     console.error(err);

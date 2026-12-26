@@ -25,6 +25,9 @@ let selectedEditorGroup = "";
 let selectedEditorMode = "";
 
 function initDiscussionsEditor() {
+  document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
+    button.disabled = false;
+  });
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
 }
@@ -44,11 +47,14 @@ function selectEditorGroup(group) {
   if (activeGroupButton) activeGroupButton.classList.add("active");
 
   const modeSelect = document.getElementById("editor-mode");
-  modeSelect.innerHTML = '<option value="">Выберите режим</option>';
+  modeSelect.innerHTML = '<option value="" disabled selected>Выберите режим</option>';
+  modeSelect.classList.add("is-placeholder");
+  modeSelect.style.color = "#6c757d";
   editorModeDefinitions[group].forEach(mode => {
     const option = document.createElement("option");
     option.value = mode.value;
     option.textContent = mode.label;
+    option.style.color = "#212529";
     modeSelect.appendChild(option);
   });
   modeSelect.disabled = false;
@@ -61,6 +67,9 @@ function selectEditorMode(mode) {
   const modes = editorModeDefinitions[selectedEditorGroup] || [];
   if (!modes.some(item => item.value === mode)) return;
   selectedEditorMode = mode;
+  const modeSelect = document.getElementById("editor-mode");
+  modeSelect.classList.remove("is-placeholder");
+  modeSelect.style.color = "#212529";
 
   document.querySelectorAll("#editor-modes-container .editor-choice").forEach(button => {
     button.classList.remove("active");
@@ -108,41 +117,52 @@ function createEditorField(label, name, type, options) {
   return wrapper;
 }
 
-function createEditorTextModeAndDiscussionReferenceField() {
+function createEditorDiscussionReferenceField(options) {
+  options = options || {};
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
 
   const line = document.createElement("div");
   line.className = "header-line";
 
-  const textModeField = document.createElement("select");
-  textModeField.id = "editor-field-text_mode";
-  textModeField.name = "text_mode";
-  textModeField.required = true;
-  textModeField.style.width = "auto";
-  textModeField.style.maxWidth = "120px";
-  textModeField.style.marginBottom = "0";
+  if (options.includeTextMode !== false) {
+    const textModeField = document.createElement("select");
+    textModeField.id = "editor-field-text_mode";
+    textModeField.name = "text_mode";
+    textModeField.required = true;
+    textModeField.classList.add("is-placeholder");
+    textModeField.style.color = "#6c757d";
+    textModeField.addEventListener("change", () => {
+      textModeField.classList.remove("is-placeholder");
+      textModeField.style.color = "#212529";
+    });
+    textModeField.style.width = "100px";
+    textModeField.style.maxWidth = "100px";
+    textModeField.style.flex = "0 0 100px";
+    textModeField.style.marginBottom = "0";
 
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Формат текста";
-  placeholder.disabled = true;
-  placeholder.selected = true;
-  textModeField.appendChild(placeholder);
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "формат";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    textModeField.appendChild(placeholder);
 
-  [
-    { value: "string", label: "string" },
-    { value: "multiline", label: "multiline" }
-  ].forEach(choice => {
-    const option = document.createElement("option");
-    option.value = choice.value;
-    option.textContent = choice.label;
-    textModeField.appendChild(option);
-  });
-  line.appendChild(textModeField);
+    [
+      { value: "string", label: "string" },
+      { value: "multiline", label: "multiline" }
+    ].forEach(choice => {
+      const option = document.createElement("option");
+      option.value = choice.value;
+      option.textContent = choice.label;
+      option.style.color = "#212529";
+      textModeField.appendChild(option);
+    });
+    line.appendChild(textModeField);
+  }
 
   const prefix = document.createElement("span");
-  prefix.className = "inline-label";
+  prefix.className = "inline-label header-label-spacer";
   prefix.textContent = "🗣️:";
   line.appendChild(prefix);
 
@@ -153,6 +173,7 @@ function createEditorTextModeAndDiscussionReferenceField() {
   discussionField.className = "input-disc";
   discussionField.maxLength = 3;
   discussionField.placeholder = "№";
+  discussionField.required = Boolean(options.required);
   line.appendChild(discussionField);
 
   const separator = document.createElement("span");
@@ -166,6 +187,7 @@ function createEditorTextModeAndDiscussionReferenceField() {
   commentField.name = "comment_id";
   commentField.className = "input-commit";
   commentField.placeholder = "коммит";
+  commentField.required = Boolean(options.required);
   line.appendChild(commentField);
 
   wrapper.appendChild(line);
@@ -177,7 +199,14 @@ function appendEditorFields(fields) {
   container.innerHTML = "";
   fields.forEach(field => {
     if (field.type === "text-mode-discussion-reference") {
-      container.appendChild(createEditorTextModeAndDiscussionReferenceField());
+      container.appendChild(createEditorDiscussionReferenceField());
+      return;
+    }
+    if (field.type === "discussion-reference") {
+      container.appendChild(createEditorDiscussionReferenceField({
+        includeTextMode: false,
+        required: field.options && field.options.required
+      }));
       return;
     }
     container.appendChild(createEditorField(
@@ -189,9 +218,7 @@ function appendEditorFields(fields) {
 function renderEditorModeFields(mode) {
   const commonFields = [
     { type: "text-mode-discussion-reference" },
-    { label: "Искомый текст", name: "search_text", type: "textarea", options: {
-      defaultValue: 'width="371" height="209"'
-    }}
+    { label: "Искомый текст", name: "search_text", type: "textarea" }
   ];
 
   const forms = {
@@ -203,8 +230,7 @@ function renderEditorModeFields(mode) {
     ]),
     "build-map": commonFields,
     "read-comment": [
-      { label: "Номер обсуждения", name: "discussion_number", options: { required: true } },
-      { label: "ID комментария", name: "comment_id", options: { required: true } }
+      { type: "discussion-reference", options: { required: true } }
     ],
     format: [
       { label: "Область обработки", name: "scope", type: "select", options: {
@@ -228,6 +254,20 @@ function renderEditorModeFields(mode) {
     return;
   }
   appendEditorFields(forms[mode] || []);
+
+  if (["preview", "replace", "build-map"].includes(mode)) {
+    const textModeField = document.getElementById("editor-field-text_mode");
+    const searchTextField = document.getElementById("editor-field-search_text");
+    const updateSearchTextPlaceholder = () => {
+      searchTextField.placeholder = textModeField.value === "string"
+        ? "Введите текст в строку"
+        : textModeField.value === "multiline"
+          ? "Введите текст абзацем"
+          : "";
+    };
+    textModeField.addEventListener("change", updateSearchTextPlaceholder);
+    updateSearchTextPlaceholder();
+  }
 
   if (mode === "format") {
     const scopeField = document.getElementById("editor-field-scope");

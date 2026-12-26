@@ -498,6 +498,23 @@
 .discussions-editor .editor-field select,
 .discussions-editor .editor-field textarea { margin-bottom: 0; }
 .discussions-editor .editor-field textarea { min-height: 100px; }
+.discussions-editor select.is-placeholder {
+    color: #6c757d;
+}
+.discussions-editor #editor-field-text_mode option:not([value=""]),
+.discussions-editor #editor-mode option:not([value=""]) {
+    color: #212529;
+}
+
+.discussions-editor #editor-groups-container .btn-day:disabled {
+    background-color: #e9ecef;
+    color: #adb5bd;
+    border-color: #dee2e6;
+    cursor: not-allowed;
+    opacity: 0.6;
+    border-left: none !important;
+}
+
 
 /* Контейнер и кнопки выбора групп: правила Журнала посещаемости 1:1 */
 .discussions-editor .days-flex-container {

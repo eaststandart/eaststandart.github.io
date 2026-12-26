@@ -115,6 +115,7 @@ function appendEditorFields(fields) {
 function renderEditorModeFields(mode) {
   const commonFields = [
     { label: "Формат текста", name: "text_mode", type: "select", options: {
+      defaultValue: "string",
       choices: [
         { value: "string", label: "string" },
         { value: "multiline", label: "multiline" }
@@ -122,13 +123,17 @@ function renderEditorModeFields(mode) {
     }},
     { label: "Номер обсуждения (необязательно)", name: "discussion_number" },
     { label: "ID комментария (необязательно)", name: "comment_id" },
-    { label: "Искомый текст", name: "search_text", type: "textarea" }
+    { label: "Искомый текст", name: "search_text", type: "textarea", options: {
+      defaultValue: 'width="371" height="209"'
+    }}
   ];
 
   const forms = {
     preview: commonFields,
     replace: commonFields.concat([
-      { label: "Текст для замены", name: "replacement_text", type: "textarea" }
+      { label: "Текст для замены", name: "replacement_text", type: "textarea", options: {
+        defaultValue: 'width="33%"'
+      }}
     ]),
     "build-map": commonFields,
     "read-comment": [
@@ -137,6 +142,7 @@ function renderEditorModeFields(mode) {
     ],
     format: [
       { label: "Область обработки", name: "scope", type: "select", options: {
+        defaultValue: "targets",
         choices: [
           { value: "targets", label: "targets" },
           { value: "all", label: "all" },
@@ -156,4 +162,24 @@ function renderEditorModeFields(mode) {
     return;
   }
   appendEditorFields(forms[mode] || []);
+
+  if (mode === "format") {
+    const scopeField = document.getElementById("editor-field-scope");
+    scopeField.addEventListener("change", updateFormatScopeFields);
+    updateFormatScopeFields();
+  }
+}
+
+function updateFormatScopeFields() {
+  const scope = document.getElementById("editor-field-scope").value;
+  const discussionField = document.getElementById("editor-field-discussion_number");
+  const commentField = document.getElementById("editor-field-comment_id");
+
+  discussionField.required = scope === "discussion" || scope === "comment";
+  discussionField.disabled = !discussionField.required;
+  commentField.required = scope === "comment";
+  commentField.disabled = !commentField.required;
+
+  if (discussionField.disabled) discussionField.value = "";
+  if (commentField.disabled) commentField.value = "";
 }

@@ -1,5 +1,5 @@
 # ==============================================================================
- 
+
 # @module  discussion-editor.yml
 # @about   Автоматизация работы с GitHub Discussions.
 # @purpose Запускает сценарии чтения обсуждений, поиска упоминаний и точечной замены фраз по ручному запросу.
@@ -197,5 +197,7 @@ jobs:
 
       - name: Close processed request gate
         env:
+          MY_FINE_TOKEN: ${{ secrets.MY_FINE_TOKEN }}
           REQUEST_FILE: ${{ steps.editor-pipeline.outputs.request_file }}
+          RESULT_PATH: ${{ steps.editor-pipeline.outputs.result_path }}
         run: python _actions/discussion_editor/de_gate_closer.py

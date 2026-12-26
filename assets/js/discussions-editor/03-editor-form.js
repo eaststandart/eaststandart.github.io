@@ -108,10 +108,57 @@ function createEditorField(label, name, type, options) {
   return wrapper;
 }
 
+function createEditorDiscussionReferenceField() {
+  const wrapper = document.createElement("div");
+  wrapper.className = "editor-field";
+
+  const fieldLabel = document.createElement("label");
+  fieldLabel.htmlFor = "editor-field-discussion_number";
+  fieldLabel.textContent = "Номер обсуждения и комментария";
+  wrapper.appendChild(fieldLabel);
+
+  const line = document.createElement("div");
+  line.className = "header-line";
+
+  const prefix = document.createElement("span");
+  prefix.className = "inline-label";
+  prefix.textContent = "🗣️:";
+  line.appendChild(prefix);
+
+  const discussionField = document.createElement("input");
+  discussionField.type = "text";
+  discussionField.id = "editor-field-discussion_number";
+  discussionField.name = "discussion_number";
+  discussionField.className = "input-disc";
+  discussionField.maxLength = 3;
+  discussionField.placeholder = "№";
+  line.appendChild(discussionField);
+
+  const separator = document.createElement("span");
+  separator.className = "inline-label";
+  separator.textContent = "-";
+  line.appendChild(separator);
+
+  const commentField = document.createElement("input");
+  commentField.type = "text";
+  commentField.id = "editor-field-comment_id";
+  commentField.name = "comment_id";
+  commentField.className = "input-commit";
+  commentField.placeholder = "коммит";
+  line.appendChild(commentField);
+
+  wrapper.appendChild(line);
+  return wrapper;
+}
+
 function appendEditorFields(fields) {
   const container = document.getElementById("request-form-container");
   container.innerHTML = "";
   fields.forEach(field => {
+    if (field.type === "discussion-reference") {
+      container.appendChild(createEditorDiscussionReferenceField());
+      return;
+    }
     container.appendChild(createEditorField(
       field.label, field.name, field.type, field.options
     ));
@@ -127,8 +174,7 @@ function renderEditorModeFields(mode) {
         { value: "multiline", label: "multiline" }
       ]
     }},
-    { label: "Номер обсуждения (необязательно)", name: "discussion_number" },
-    { label: "ID комментария (необязательно)", name: "comment_id" },
+    { type: "discussion-reference" },
     { label: "Искомый текст", name: "search_text", type: "textarea", options: {
       defaultValue: 'width="371" height="209"'
     }}

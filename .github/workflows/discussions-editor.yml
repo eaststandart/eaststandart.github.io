@@ -1,0 +1,203 @@
+# ==============================================================================
+
+# @module  discussions-editor.yml
+# @about   Автоматизация работы с GitHub Discussions.
+# @purpose Запускает сценарии чтения обсуждений, поиска упоминаний и точечной замены фраз по ручному запросу.
+# @author  EastLab
+# @version 1.0.0
+# ==============================================================================
+name: GitHub Discussion Editor
+
+on:
+  repository_dispatch:
+    types: [discussions-editor-request]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Main: preview, replace. Utility: build-map, read-comment."
+        required: true
+        type: choice
+        options:
+          - build-map
+          - read-comment
+          - preview
+          - replace
+        default: build-map
+      text_mode:
+        description: "Text format for preview, replace and build-map: string or multiline (supports \\n escapes)"
+        required: true
+        type: choice
+        options:
+          - string
+          - multiline
+        default: string
+      discussion_number:
+        description: "Optional discussion number for build-map, preview, replace or read-comment"
+        required: false
+        type: string
+      comment_id:
+        description: "Numeric comment ID (preview/replace or read-comment)"
+        required: false
+        type: string
+      search_text:
+        description: "Exact text or fragment; in multiline mode use \\n for line breaks and \\n\\n for blank lines"
+        required: false
+        type: string
+        default: 'width="371" height="209"'
+      replacement_text:
+        description: "Replacement text (replace mode)"
+        required: false
+        type: string
+        default: 'width="33%"'
+
+permissions:
+  contents: write
+  discussions: write
+
+jobs:
+  discussion-editor:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: python -m pip install requests
+
+      - name: Build occurrence map
+        if: inputs.mode == 'build-map'
+        env:
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
+          DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
+          COMMENT_ID: ${{ inputs.comment_id }}
+          TEXT_MODE: ${{ inputs.text_mode }}
+        run: |
+          ARGS=(--mode build-map --text-mode "$TEXT_MODE" --search-text "$DISCUSSION_SEARCH_TEXT")
+          if [ -n "$DISCUSSION_NUMBER" ]; then ARGS+=(--discussion "$DISCUSSION_NUMBER"); fi
+          if [ -n "$COMMENT_ID" ]; then ARGS+=(--comment-id "$COMMENT_ID"); fi
+          python _actions/discussions_editor/discussion_editor.py "${ARGS[@]}"
+
+      - name: Commit occurrence map
+        if: inputs.mode == 'build-map'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- _actions/discussions_editor/discussion-map.md
+          if git diff --cached --quiet; then
+            echo "The occurrence map has not changed."
+          else
+            git commit -m "Update GitHub Discussions occurrence map"
+            git push
+          fi
+
+      - name: Upload occurrence map
+        if: inputs.mode == 'build-map'
+        uses: actions/upload-artifact@v4
+        with:
+          name: discussion-occurrence-map
+          path: _actions/discussions_editor/discussion-map.md
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Preview or apply text replacement
+        if: inputs.mode == 'preview' || inputs.mode == 'replace'
+        env:
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_SEARCH_TEXT: ${{ inputs.search_text }}
+          DISCUSSION_REPLACEMENT_TEXT: ${{ inputs.replacement_text }}
+          DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
+          COMMENT_ID: ${{ inputs.comment_id }}
+          TEXT_MODE: ${{ inputs.text_mode }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          ARGS=(--mode "$MODE" --text-mode "$TEXT_MODE")
+          if [ -n "$DISCUSSION_NUMBER" ]; then ARGS+=(--discussion "$DISCUSSION_NUMBER"); fi
+          if [ -n "$COMMENT_ID" ]; then ARGS+=(--comment-id "$COMMENT_ID"); fi
+          python _actions/discussions_editor/replace_phrase.py "${ARGS[@]}"
+
+      - name: Upload replacement report
+        if: inputs.mode == 'preview' || inputs.mode == 'replace'
+        uses: actions/upload-artifact@v4
+        with:
+          name: discussion-replacement-report
+          path: discussion-output/replacement-report.md
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Read comment
+        if: inputs.mode == 'read-comment'
+        env:
+          GITHUB_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
+          DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
+          COMMENT_ID: ${{ inputs.comment_id }}
+        run: |
+          python _actions/discussions_editor/discussion_editor.py \
+            --mode read-comment \
+            --discussion "$DISCUSSION_NUMBER" \
+            --comment-id "$COMMENT_ID"
+
+      - name: Upload Markdown result
+        if: inputs.mode == 'read-comment'
+        uses: actions/upload-artifact@v4
+        with:
+          name: discussion-comment-${{ inputs.discussion_number }}-${{ inputs.comment_id }}
+          path: discussion-output/discussion-comment.md
+          if-no-files-found: error
+          retention-days: 7
+
+  process-json-request:
+    if: github.event_name == 'repository_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      discussions: write
+    steps:
+      - name: Check out site repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out Discussions Editor repository
+        uses: actions/checkout@v4
+        with:
+          repository: eaststandart/eastlab-discussions-editor
+          token: ${{ secrets.MY_FINE_TOKEN }}
+          path: _editor
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: python -m pip install requests
+
+      - name: Run Discussions Editor pipeline
+        id: editor-pipeline
+        env:
+          REQUEST_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python _actions/discussions_editor/discussion_editor_pipeline.py
+
+      - name: Upload request result
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.editor-pipeline.outputs.artifact_name }}
+          path: ${{ steps.editor-pipeline.outputs.artifact_path }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Close processed request gate
+        env:
+          MY_FINE_TOKEN: ${{ secrets.MY_FINE_TOKEN }}
+          REQUEST_FILE: ${{ steps.editor-pipeline.outputs.request_file }}
+          RESULT_PATH: ${{ steps.editor-pipeline.outputs.result_path }}
+        run: python _actions/discussions_editor/de_gate_closer.py

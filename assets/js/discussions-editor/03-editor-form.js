@@ -7,7 +7,7 @@
  */
 
 const editorModeDefinitions = {
-  main: [
+  replacer: [
     { value: "preview", label: "Preview" },
     { value: "replace", label: "Replace" }
   ],
@@ -15,7 +15,7 @@ const editorModeDefinitions = {
     { value: "build-map", label: "Build map" },
     { value: "read-comment", label: "Read comment" }
   ],
-  manager: [
+  editor: [
     { value: "format", label: "Format" },
     { value: "publish", label: "Publish" }
   ]

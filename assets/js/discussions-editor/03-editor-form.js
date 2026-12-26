@@ -117,46 +117,49 @@ function createEditorField(label, name, type, options) {
   return wrapper;
 }
 
-function createEditorTextModeAndDiscussionReferenceField() {
+function createEditorDiscussionReferenceField(options) {
+  options = options || {};
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
 
   const line = document.createElement("div");
   line.className = "header-line";
 
-  const textModeField = document.createElement("select");
-  textModeField.id = "editor-field-text_mode";
-  textModeField.name = "text_mode";
-  textModeField.required = true;
-  textModeField.classList.add("is-placeholder");
-  textModeField.style.color = "#6c757d";
-  textModeField.addEventListener("change", () => {
-    textModeField.classList.remove("is-placeholder");
-    textModeField.style.color = "#212529";
-  });
-  textModeField.style.width = "100px";
-  textModeField.style.maxWidth = "100px";
-  textModeField.style.flex = "0 0 100px";
-  textModeField.style.marginBottom = "0";
+  if (options.includeTextMode !== false) {
+    const textModeField = document.createElement("select");
+    textModeField.id = "editor-field-text_mode";
+    textModeField.name = "text_mode";
+    textModeField.required = true;
+    textModeField.classList.add("is-placeholder");
+    textModeField.style.color = "#6c757d";
+    textModeField.addEventListener("change", () => {
+      textModeField.classList.remove("is-placeholder");
+      textModeField.style.color = "#212529";
+    });
+    textModeField.style.width = "100px";
+    textModeField.style.maxWidth = "100px";
+    textModeField.style.flex = "0 0 100px";
+    textModeField.style.marginBottom = "0";
 
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "формат";
-  placeholder.disabled = true;
-  placeholder.selected = true;
-  textModeField.appendChild(placeholder);
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "формат";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    textModeField.appendChild(placeholder);
 
-  [
-    { value: "string", label: "string" },
-    { value: "multiline", label: "multiline" }
-  ].forEach(choice => {
-    const option = document.createElement("option");
-    option.value = choice.value;
-    option.textContent = choice.label;
-    option.style.color = "#212529";
-    textModeField.appendChild(option);
-  });
-  line.appendChild(textModeField);
+    [
+      { value: "string", label: "string" },
+      { value: "multiline", label: "multiline" }
+    ].forEach(choice => {
+      const option = document.createElement("option");
+      option.value = choice.value;
+      option.textContent = choice.label;
+      option.style.color = "#212529";
+      textModeField.appendChild(option);
+    });
+    line.appendChild(textModeField);
+  }
 
   const prefix = document.createElement("span");
   prefix.className = "inline-label header-label-spacer";
@@ -170,6 +173,7 @@ function createEditorTextModeAndDiscussionReferenceField() {
   discussionField.className = "input-disc";
   discussionField.maxLength = 3;
   discussionField.placeholder = "№";
+  discussionField.required = Boolean(options.required);
   line.appendChild(discussionField);
 
   const separator = document.createElement("span");
@@ -183,6 +187,7 @@ function createEditorTextModeAndDiscussionReferenceField() {
   commentField.name = "comment_id";
   commentField.className = "input-commit";
   commentField.placeholder = "коммит";
+  commentField.required = Boolean(options.required);
   line.appendChild(commentField);
 
   wrapper.appendChild(line);
@@ -194,7 +199,14 @@ function appendEditorFields(fields) {
   container.innerHTML = "";
   fields.forEach(field => {
     if (field.type === "text-mode-discussion-reference") {
-      container.appendChild(createEditorTextModeAndDiscussionReferenceField());
+      container.appendChild(createEditorDiscussionReferenceField());
+      return;
+    }
+    if (field.type === "discussion-reference") {
+      container.appendChild(createEditorDiscussionReferenceField({
+        includeTextMode: false,
+        required: field.options && field.options.required
+      }));
       return;
     }
     container.appendChild(createEditorField(
@@ -220,8 +232,7 @@ function renderEditorModeFields(mode) {
     ]),
     "build-map": commonFields,
     "read-comment": [
-      { label: "Номер обсуждения", name: "discussion_number", options: { required: true } },
-      { label: "ID комментария", name: "comment_id", options: { required: true } }
+      { type: "discussion-reference", options: { required: true } }
     ],
     format: [
       { label: "Область обработки", name: "scope", type: "select", options: {

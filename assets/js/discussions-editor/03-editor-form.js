@@ -44,8 +44,9 @@ function selectEditorGroup(group) {
   if (activeGroupButton) activeGroupButton.classList.add("active");
 
   const modeSelect = document.getElementById("editor-mode");
-  modeSelect.innerHTML = '<option value="">Выберите режим</option>';
+  modeSelect.innerHTML = '<option value="" disabled selected>Выберите режим</option>';
   modeSelect.classList.add("is-placeholder");
+  modeSelect.style.color = "#6c757d";
   editorModeDefinitions[group].forEach(mode => {
     const option = document.createElement("option");
     option.value = mode.value;
@@ -62,7 +63,9 @@ function selectEditorMode(mode) {
   const modes = editorModeDefinitions[selectedEditorGroup] || [];
   if (!modes.some(item => item.value === mode)) return;
   selectedEditorMode = mode;
-  document.getElementById("editor-mode").classList.remove("is-placeholder");
+  const modeSelect = document.getElementById("editor-mode");
+  modeSelect.classList.remove("is-placeholder");
+  modeSelect.style.color = "#212529";
 
   document.querySelectorAll("#editor-modes-container .editor-choice").forEach(button => {
     button.classList.remove("active");
@@ -122,11 +125,14 @@ function createEditorTextModeAndDiscussionReferenceField() {
   textModeField.name = "text_mode";
   textModeField.required = true;
   textModeField.classList.add("is-placeholder");
+  textModeField.style.color = "#6c757d";
   textModeField.addEventListener("change", () => {
     textModeField.classList.remove("is-placeholder");
+    textModeField.style.color = "#212529";
   });
-  textModeField.style.width = "auto";
+  textModeField.style.width = "120px";
   textModeField.style.maxWidth = "120px";
+  textModeField.style.flex = "0 0 120px";
   textModeField.style.marginBottom = "0";
 
   const placeholder = document.createElement("option");
@@ -143,12 +149,13 @@ function createEditorTextModeAndDiscussionReferenceField() {
     const option = document.createElement("option");
     option.value = choice.value;
     option.textContent = choice.label;
+    option.style.color = "#212529";
     textModeField.appendChild(option);
   });
   line.appendChild(textModeField);
 
   const prefix = document.createElement("span");
-  prefix.className = "inline-label";
+  prefix.className = "inline-label header-label-spacer";
   prefix.textContent = "🗣️:";
   line.appendChild(prefix);
 

@@ -257,6 +257,8 @@ function renderEditorModeFields(mode) {
   appendEditorFields(forms[mode] || []);
 
   if (["preview", "replace", "build-map"].includes(mode)) {
+    const searchTextField = document.getElementById("editor-field-search_text");
+    if (mode === "build-map") searchTextField.required = true;
     const textModeField = document.getElementById("editor-field-text_mode");
     const textFields = [
       document.getElementById("editor-field-search_text"),

@@ -122,6 +122,7 @@ def run_pipeline():
     if output_path:
         with open(output_path, "a", encoding="utf-8") as output:
             output.write(f"request_file={request_data['request_file']}\n")
+            output.write(f"result_path={saved['destination']}\n")
 
     print(
         "[ДИСПЕТЧЕР] Конвейер обработки завершён. "

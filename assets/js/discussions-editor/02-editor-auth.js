@@ -111,7 +111,6 @@ function checkTeacherAuthorization() {
     if (!allowedTeachers.includes(userLogin)) {
       showNotify("Доступ заблокирован!", "error");
       localStorage.removeItem("github_discussions_editor_token");
-      accessToken = null;
       return;
     }
 

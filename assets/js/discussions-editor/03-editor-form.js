@@ -75,7 +75,7 @@ function selectEditorMode(mode) {
   if (activeModeButton) activeModeButton.classList.add("active");
 
   renderEditorModeFields(mode);
-  document.getElementById("submit-btn").disabled = true;
+  document.getElementById("submit-btn").disabled = false;
 }
 
 function createEditorField(label, name, type, options) {

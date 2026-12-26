@@ -114,6 +114,37 @@ function createEditorField(label, name, type, options) {
   return wrapper;
 }
 
+function createEditorInlineSelectField(options) {
+  options = options || {};
+  const field = document.createElement("select");
+  field.id = "editor-field-" + options.name;
+  field.name = options.name;
+  field.required = Boolean(options.required);
+  field.classList.add("header-label-spacer");
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = options.placeholder;
+  placeholder.disabled = true;
+  placeholder.selected = !options.defaultValue;
+  field.appendChild(placeholder);
+
+  (options.choices || []).forEach(choice => {
+    const option = document.createElement("option");
+    option.value = choice.value;
+    option.textContent = choice.label;
+    field.appendChild(option);
+  });
+
+  if (options.defaultValue) field.value = options.defaultValue;
+  else field.classList.add("is-placeholder");
+
+  field.addEventListener("change", () => {
+    field.classList.remove("is-placeholder");
+  });
+  return field;
+}
+
 function createEditorDiscussionReferenceField(options) {
   options = options || {};
   const wrapper = document.createElement("div");
@@ -151,34 +182,20 @@ function createEditorDiscussionReferenceField(options) {
   commentField.required = Boolean(options.required);
   line.appendChild(commentField);
 
-  if (options.includeTextMode !== false) {
-    const textModeField = document.createElement("select");
-    textModeField.id = "editor-field-text_mode";
-    textModeField.name = "text_mode";
-    textModeField.required = true;
-    textModeField.classList.add("is-placeholder");
-    textModeField.addEventListener("change", () => {
-      textModeField.classList.remove("is-placeholder");
-    });
-    textModeField.classList.add("header-label-spacer");
+  if (options.includeTextMode) {
+    line.appendChild(createEditorInlineSelectField({
+      name: "text_mode",
+      placeholder: "формат",
+      required: true,
+      choices: [
+        { value: "string", label: "string" },
+        { value: "multiline", label: "multiline" }
+      ]
+    }));
+  }
 
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = "формат";
-    placeholder.disabled = true;
-    placeholder.selected = true;
-    textModeField.appendChild(placeholder);
-
-    [
-      { value: "string", label: "string" },
-      { value: "multiline", label: "multiline" }
-    ].forEach(choice => {
-      const option = document.createElement("option");
-      option.value = choice.value;
-      option.textContent = choice.label;
-      textModeField.appendChild(option);
-    });
-    line.appendChild(textModeField);
+  if (options.selector) {
+    line.appendChild(createEditorInlineSelectField(options.selector));
   }
 
   wrapper.appendChild(line);
@@ -189,15 +206,8 @@ function appendEditorFields(fields) {
   const container = document.getElementById("request-form-container");
   container.innerHTML = "";
   fields.forEach(field => {
-    if (field.type === "text-mode-discussion-reference") {
-      container.appendChild(createEditorDiscussionReferenceField());
-      return;
-    }
     if (field.type === "discussion-reference") {
-      container.appendChild(createEditorDiscussionReferenceField({
-        includeTextMode: false,
-        required: field.options && field.options.required
-      }));
+      container.appendChild(createEditorDiscussionReferenceField(field.options));
       return;
     }
     container.appendChild(createEditorField(
@@ -208,33 +218,33 @@ function appendEditorFields(fields) {
 
 function renderEditorModeFields(mode) {
   const commonFields = [
-    { type: "text-mode-discussion-reference" },
+    { type: "discussion-reference", options: { includeTextMode: true } },
     { label: "Искомый текст", name: "search_text", type: "textarea" }
   ];
 
   const forms = {
     preview: commonFields,
     replace: commonFields.concat([
-      { label: "Текст для замены", name: "replacement_text", type: "textarea", options: {
-        defaultValue: 'width="33%"'
-      }}
+      { label: "Текст для замены", name: "replacement_text", type: "textarea" }
     ]),
     "build-map": commonFields,
     "read-comment": [
       { type: "discussion-reference", options: { required: true } }
     ],
     format: [
-      { label: "Область обработки", name: "scope", type: "select", options: {
-        defaultValue: "targets",
-        choices: [
-          { value: "targets", label: "targets" },
-          { value: "all", label: "all" },
-          { value: "discussion", label: "discussion" },
-          { value: "comment", label: "comment" }
-        ]
-      }},
-      { label: "Номер обсуждения (для scope discussion или comment)", name: "discussion_number" },
-      { label: "ID комментария (для scope comment)", name: "comment_id" }
+      { type: "discussion-reference", options: {
+        selector: {
+          name: "scope",
+          placeholder: "область",
+          defaultValue: "targets",
+          choices: [
+            { value: "targets", label: "targets" },
+            { value: "all", label: "all" },
+            { value: "discussion", label: "discussion" },
+            { value: "comment", label: "comment" }
+          ]
+        }
+      }}
     ],
     publish: []
   };
@@ -248,16 +258,20 @@ function renderEditorModeFields(mode) {
 
   if (["preview", "replace", "build-map"].includes(mode)) {
     const textModeField = document.getElementById("editor-field-text_mode");
-    const searchTextField = document.getElementById("editor-field-search_text");
-    const updateSearchTextPlaceholder = () => {
-      searchTextField.placeholder = textModeField.value === "string"
+    const textFields = [
+      document.getElementById("editor-field-search_text"),
+      document.getElementById("editor-field-replacement_text")
+    ].filter(Boolean);
+    const updateTextPlaceholders = () => {
+      const placeholder = textModeField.value === "string"
         ? "Введите текст в строку"
         : textModeField.value === "multiline"
           ? "Введите текст абзацем"
           : "";
+      textFields.forEach(field => field.placeholder = placeholder);
     };
-    textModeField.addEventListener("change", updateSearchTextPlaceholder);
-    updateSearchTextPlaceholder();
+    textModeField.addEventListener("change", updateTextPlaceholders);
+    updateTextPlaceholders();
   }
 
   if (mode === "format") {

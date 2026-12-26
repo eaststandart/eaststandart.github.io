@@ -467,6 +467,10 @@
 }
 
 /* Кнопки выбора групп: оформление 1:1 по кнопкам дней Журнала посещаемости */
+.discussions-editor #editor-groups-container .btn-day {
+    width: auto;
+}
+
 .discussions-editor .editor-group-main { border-left: 4px solid #e63946; }
 .discussions-editor .editor-group-utility { border-left: 4px solid #d9480f; }
 .discussions-editor .editor-group-manager { border-left: 4px solid #f59f00; }

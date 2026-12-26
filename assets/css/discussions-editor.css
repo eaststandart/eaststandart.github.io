@@ -246,7 +246,7 @@
 }
 
 /* Полная блокировка рабочей области редактора */
-.discussions-editor #journal-section.is-locked > :not(#notification) {
+.discussions-editor #editor-section.is-locked > :not(#notification) {
   pointer-events: none;
   user-select: none;
   opacity: 0.6;

@@ -125,6 +125,35 @@ function createEditorDiscussionReferenceField(options) {
   const line = document.createElement("div");
   line.className = "header-line";
 
+  const prefix = document.createElement("span");
+  prefix.className = "inline-label";
+  prefix.textContent = "🗣️:";
+  line.appendChild(prefix);
+
+  const discussionField = document.createElement("input");
+  discussionField.type = "text";
+  discussionField.id = "editor-field-discussion_number";
+  discussionField.name = "discussion_number";
+  discussionField.className = "input-disc";
+  discussionField.maxLength = 3;
+  discussionField.placeholder = "№";
+  discussionField.required = Boolean(options.required);
+  line.appendChild(discussionField);
+
+  const separator = document.createElement("span");
+  separator.className = "inline-label";
+  separator.textContent = "-";
+  line.appendChild(separator);
+
+  const commentField = document.createElement("input");
+  commentField.type = "text";
+  commentField.id = "editor-field-comment_id";
+  commentField.name = "comment_id";
+  commentField.className = "input-commit";
+  commentField.placeholder = "коммит";
+  commentField.required = Boolean(options.required);
+  line.appendChild(commentField);
+
   if (options.includeTextMode !== false) {
     const textModeField = document.createElement("select");
     textModeField.id = "editor-field-text_mode";
@@ -160,35 +189,6 @@ function createEditorDiscussionReferenceField(options) {
     });
     line.appendChild(textModeField);
   }
-
-  const prefix = document.createElement("span");
-  prefix.className = "inline-label header-label-spacer";
-  prefix.textContent = "🗣️:";
-  line.appendChild(prefix);
-
-  const discussionField = document.createElement("input");
-  discussionField.type = "text";
-  discussionField.id = "editor-field-discussion_number";
-  discussionField.name = "discussion_number";
-  discussionField.className = "input-disc";
-  discussionField.maxLength = 3;
-  discussionField.placeholder = "№";
-  discussionField.required = Boolean(options.required);
-  line.appendChild(discussionField);
-
-  const separator = document.createElement("span");
-  separator.className = "inline-label";
-  separator.textContent = "-";
-  line.appendChild(separator);
-
-  const commentField = document.createElement("input");
-  commentField.type = "text";
-  commentField.id = "editor-field-comment_id";
-  commentField.name = "comment_id";
-  commentField.className = "input-commit";
-  commentField.placeholder = "коммит";
-  commentField.required = Boolean(options.required);
-  line.appendChild(commentField);
 
   wrapper.appendChild(line);
   return wrapper;

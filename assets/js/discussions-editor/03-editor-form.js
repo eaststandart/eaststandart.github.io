@@ -115,20 +115,21 @@ function createEditorTextModeAndDiscussionReferenceField() {
   const line = document.createElement("div");
   line.className = "header-line";
 
-  const formatLabel = document.createElement("label");
-  formatLabel.htmlFor = "editor-field-text_mode";
-  formatLabel.className = "inline-label";
-  formatLabel.textContent = "Формат текста";
-  formatLabel.style.display = "inline";
-  formatLabel.style.margin = "0";
-  line.appendChild(formatLabel);
-
   const textModeField = document.createElement("select");
   textModeField.id = "editor-field-text_mode";
   textModeField.name = "text_mode";
+  textModeField.required = true;
   textModeField.style.width = "auto";
   textModeField.style.maxWidth = "120px";
   textModeField.style.marginBottom = "0";
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Формат текста";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  textModeField.appendChild(placeholder);
+
   [
     { value: "string", label: "string" },
     { value: "multiline", label: "multiline" }
@@ -138,7 +139,6 @@ function createEditorTextModeAndDiscussionReferenceField() {
     option.textContent = choice.label;
     textModeField.appendChild(option);
   });
-  textModeField.value = "string";
   line.appendChild(textModeField);
 
   const prefix = document.createElement("span");

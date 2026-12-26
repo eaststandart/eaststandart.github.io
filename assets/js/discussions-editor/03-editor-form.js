@@ -108,17 +108,38 @@ function createEditorField(label, name, type, options) {
   return wrapper;
 }
 
-function createEditorDiscussionReferenceField() {
+function createEditorTextModeAndDiscussionReferenceField() {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
 
-  const fieldLabel = document.createElement("label");
-  fieldLabel.htmlFor = "editor-field-discussion_number";
-  fieldLabel.textContent = "Номер обсуждения и комментария";
-  wrapper.appendChild(fieldLabel);
-
   const line = document.createElement("div");
   line.className = "header-line";
+
+  const formatLabel = document.createElement("label");
+  formatLabel.htmlFor = "editor-field-text_mode";
+  formatLabel.className = "inline-label";
+  formatLabel.textContent = "Формат текста";
+  formatLabel.style.display = "inline";
+  formatLabel.style.margin = "0";
+  line.appendChild(formatLabel);
+
+  const textModeField = document.createElement("select");
+  textModeField.id = "editor-field-text_mode";
+  textModeField.name = "text_mode";
+  textModeField.style.width = "auto";
+  textModeField.style.maxWidth = "120px";
+  textModeField.style.marginBottom = "0";
+  [
+    { value: "string", label: "string" },
+    { value: "multiline", label: "multiline" }
+  ].forEach(choice => {
+    const option = document.createElement("option");
+    option.value = choice.value;
+    option.textContent = choice.label;
+    textModeField.appendChild(option);
+  });
+  textModeField.value = "string";
+  line.appendChild(textModeField);
 
   const prefix = document.createElement("span");
   prefix.className = "inline-label";
@@ -155,8 +176,8 @@ function appendEditorFields(fields) {
   const container = document.getElementById("request-form-container");
   container.innerHTML = "";
   fields.forEach(field => {
-    if (field.type === "discussion-reference") {
-      container.appendChild(createEditorDiscussionReferenceField());
+    if (field.type === "text-mode-discussion-reference") {
+      container.appendChild(createEditorTextModeAndDiscussionReferenceField());
       return;
     }
     container.appendChild(createEditorField(
@@ -167,14 +188,7 @@ function appendEditorFields(fields) {
 
 function renderEditorModeFields(mode) {
   const commonFields = [
-    { label: "Формат текста", name: "text_mode", type: "select", options: {
-      defaultValue: "string",
-      choices: [
-        { value: "string", label: "string" },
-        { value: "multiline", label: "multiline" }
-      ]
-    }},
-    { type: "discussion-reference" },
+    { type: "text-mode-discussion-reference" },
     { label: "Искомый текст", name: "search_text", type: "textarea", options: {
       defaultValue: 'width="371" height="209"'
     }}

@@ -9,10 +9,10 @@
 <div class="discussions-editor">
   <!-- БЛОК АВТОРИЗАЦИИ ПО ТОКЕНУ GITHUB -->
   <div id="auth-section" class="auth-box">
-    <h3 class="auth-title">Доступ к редактору</h3>
-    <p class="auth-desc">Вставьте ваш личный ключ доступа GitHub, чтобы открыть редактор:</p>
+    <h3 class="auth-title">🔑 Доступ к редактору</h3>
+    <p class="auth-desc">Вставьте ваш личный ключ доступа (ghp_), чтобы открыть редактор:</p>
     <input type="password" id="token-input" class="input-text" placeholder="ghp_...">
-    <button type="button" id="btn-login" class="btn-big btn-auth">Подключить редактор</button>
+    <button id="btn-login" class="btn-big btn-auth" onclick="submitToken()">🔓 Подключить редактор</button>
   </div>
 
   <!-- РАБОЧАЯ ОБЛАСТЬ РЕДАКТОРА: СКРЫТА ДО УСПЕШНОЙ АВТОРИЗАЦИИ -->

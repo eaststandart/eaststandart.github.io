@@ -7,7 +7,7 @@ emoji: "✒️"
 custom_css: ["/assets/css/discussions-editor.css"]
 ---
 
-{% include discussions-editor.liquid %} 
+{% include discussions-editor.liquid %}
 
 <div id="instructions-section" class="discussions-editor" markdown="1">
   <details class="auth-box margin-top-15 regulation">

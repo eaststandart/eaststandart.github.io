@@ -502,9 +502,11 @@
     color: #6c757d;
 }
 .discussions-editor #editor-field-text_mode {
-    align-self: stretch;
-    box-sizing: border-box;
-    padding: 10px 4px;
+    width: 100px !important;
+    max-width: 100px !important;
+    flex: 0 0 100px;
+    margin-bottom: 0 !important;
+    padding: 10px 4px !important;
 }
 .discussions-editor #editor-field-text_mode option:not([value=""]),
 .discussions-editor #editor-mode option:not([value=""]) {

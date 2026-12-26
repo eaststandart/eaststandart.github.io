@@ -218,9 +218,7 @@ function appendEditorFields(fields) {
 function renderEditorModeFields(mode) {
   const commonFields = [
     { type: "text-mode-discussion-reference" },
-    { label: "Искомый текст", name: "search_text", type: "textarea", options: {
-      defaultValue: 'width="371" height="209"'
-    }}
+    { label: "Искомый текст", name: "search_text", type: "textarea" }
   ];
 
   const forms = {
@@ -256,6 +254,20 @@ function renderEditorModeFields(mode) {
     return;
   }
   appendEditorFields(forms[mode] || []);
+
+  if (["preview", "replace", "build-map"].includes(mode)) {
+    const textModeField = document.getElementById("editor-field-text_mode");
+    const searchTextField = document.getElementById("editor-field-search_text");
+    const updateSearchTextPlaceholder = () => {
+      searchTextField.placeholder = textModeField.value === "string"
+        ? "Введите текст в строку"
+        : textModeField.value === "multiline"
+          ? "Введите текст абзацем"
+          : "";
+    };
+    textModeField.addEventListener("change", updateSearchTextPlaceholder);
+    updateSearchTextPlaceholder();
+  }
 
   if (mode === "format") {
     const scopeField = document.getElementById("editor-field-scope");

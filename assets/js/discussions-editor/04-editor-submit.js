@@ -40,6 +40,10 @@ async function submitEditorRequest() {
     showNotify("Выберите группу и режим работы.", "error");
     return;
   }
+  if (selectedEditorGroup !== "utility") {
+    showNotify("Группы Replacer и Editor пока не подключены к обработчикам. Запрос не отправлен.", "error");
+    return;
+  }
   const formContainer = document.getElementById("request-form-container");
   const invalidField = formContainer.querySelector(":invalid");
   if (invalidField) {
@@ -52,6 +56,10 @@ async function submitEditorRequest() {
     return;
   }
   const parameters = collectEditorRequestParameters();
+  if (selectedEditorMode === "build-map" && parameters.comment_id) {
+    showNotify("Режим Build map пока не принимает ID комментария. Очистите поле «коммит».", "error");
+    return;
+  }
   const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
     editorRequestRepository + "/contents/_input";
   button.disabled = true;
@@ -77,7 +85,7 @@ async function submitEditorRequest() {
         })
       });
       if (response.ok) break;
-      if (response.status !== 409 && response.status !== 422) {
+      if (response.status !== 409) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
       }

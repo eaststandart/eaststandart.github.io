@@ -475,9 +475,9 @@
     width: auto;
 }
 
-.discussions-editor .editor-group-main { border-left: 4px solid #2b8a3e; }
+.discussions-editor .editor-group-replacer { border-left: 4px solid #2b8a3e; }
 .discussions-editor .editor-group-utility { border-left: 4px solid #e63946; }
-.discussions-editor .editor-group-manager { border-left: 4px solid #1c7ed6; }
+.discussions-editor .editor-group-editor { border-left: 4px solid #1c7ed6; }
 
 .discussions-editor .btn-day.active.editor-group-main {
     background-color: #2b8a3e !important;

@@ -28,7 +28,7 @@
     </div>
 
     <!-- 1. ВЫБОР РЕЖИМА РАБОТЫ -->
-    <div class="block margin-top-15">
+    <div id="editor-mode-block" class="block margin-top-15 hidden">
       <h3 class="section-title-clean">1. Режим работы:</h3>
       <select id="editor-mode" disabled onchange="selectEditorMode(this.value)">
         <option value="">Выберите режим</option>
@@ -36,7 +36,7 @@
     </div>
 
     <!-- 2. ПАРАМЕТРЫ ВЫБРАННОГО РЕЖИМА -->
-    <div class="block margin-top-15">
+    <div id="editor-parameters-block" class="block margin-top-15 hidden">
       <h3 class="section-title-clean">2. Параметры режима</h3>
       <div id="request-form-container"></div>
       <button type="button" class="btn-big btn-save" id="submit-btn" disabled>Отправить запрос</button>

@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Main: preview, replace. Utility: build-map, read-comment."
+        description: "Replacer: preview, replace. Utility: build-map, read-comment."
         required: true
         type: choice
         options:

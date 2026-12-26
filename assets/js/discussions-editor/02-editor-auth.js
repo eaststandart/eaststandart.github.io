@@ -55,7 +55,7 @@ function submitToken() {
     console.error(err);
     alert("Ошибка сети. Проверьте интернет-соединение.");
     loginButton.disabled = false;
-    loginButton.innerText = "Подключить редактор";
+    loginButton.innerText = "🔓 Подключить редактор";
   });
 }
 

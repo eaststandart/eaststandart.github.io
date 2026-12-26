@@ -498,6 +498,10 @@
 .discussions-editor .editor-field select,
 .discussions-editor .editor-field textarea { margin-bottom: 0; }
 .discussions-editor .editor-field textarea { min-height: 100px; }
+.discussions-editor select.is-placeholder {
+    color: #6c757d;
+}
+
 
 /* Контейнер и кнопки выбора групп: правила Журнала посещаемости 1:1 */
 .discussions-editor .days-flex-container {

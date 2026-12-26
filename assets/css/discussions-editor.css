@@ -475,20 +475,20 @@
     width: auto;
 }
 
-.discussions-editor .editor-group-main { border-left: 4px solid #e63946; }
-.discussions-editor .editor-group-utility { border-left: 4px solid #d9480f; }
-.discussions-editor .editor-group-manager { border-left: 4px solid #f59f00; }
+.discussions-editor .editor-group-main { border-left: 4px solid #2b8a3e; }
+.discussions-editor .editor-group-utility { border-left: 4px solid #e63946; }
+.discussions-editor .editor-group-manager { border-left: 4px solid #1c7ed6; }
 
 .discussions-editor .btn-day.active.editor-group-main {
-    background-color: #e63946 !important;
+    background-color: #2b8a3e !important;
     color: white !important;
 }
 .discussions-editor .btn-day.active.editor-group-utility {
-    background-color: #d9480f !important;
+    background-color: #e63946 !important;
     color: white !important;
 }
 .discussions-editor .btn-day.active.editor-group-manager {
-    background-color: #f59f00 !important;
+    background-color: #1c7ed6 !important;
     color: white !important;
 }
 

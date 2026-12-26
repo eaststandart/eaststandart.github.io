@@ -403,6 +403,10 @@
     background-color: #24292e;
     color: white;
 }
+.discussions-editor .btn-save {
+    background-color: #37b24d;
+    color: white;
+}
 .discussions-editor .margin-top-15 {
     margin-top: 1rem;
 }

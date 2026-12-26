@@ -34,6 +34,9 @@ function selectEditorGroup(group) {
   selectedEditorGroup = group;
   selectedEditorMode = "";
 
+  document.getElementById("editor-mode-block").classList.remove("hidden");
+  document.getElementById("editor-parameters-block").classList.remove("hidden");
+
   document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
     button.classList.remove("active");
   });

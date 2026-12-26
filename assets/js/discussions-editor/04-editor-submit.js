@@ -1,0 +1,99 @@
+/**
+ * @module  04-editor-submit.js
+ * @about   Модуль отправки запросов Редактора дискуссий.
+ * @purpose Формирует JSON-запрос выбранного режима и сохраняет его в _input репозитория Редактора через GitHub Contents API.
+ * @author  EastLab
+ * @version 1.0.0
+ */
+
+const editorRequestOwner = "eaststandart";
+const editorRequestRepository = "eastlab-discussions-editor";
+
+const editorRequestButton = document.getElementById("submit-btn");
+if (editorRequestButton) {
+  editorRequestButton.addEventListener("click", submitEditorRequest);
+}
+
+function collectEditorRequestParameters() {
+  const container = document.getElementById("request-form-container");
+  const parameters = {};
+  container.querySelectorAll("[name]").forEach(field => {
+    if (field.disabled) return;
+    const value = String(field.value ?? "").trim();
+    if (value !== "") parameters[field.name] = value;
+  });
+  return parameters;
+}
+
+function encodeEditorRequest(content) {
+  return btoa(unescape(encodeURIComponent(content)));
+}
+
+async function submitEditorRequest() {
+  const button = document.getElementById("submit-btn");
+  if (!button || button.disabled || window.editorOperationLocked) return;
+  if (!accessToken) {
+    showNotify("Нет активного токена GitHub. Повторите авторизацию.", "error");
+    return;
+  }
+  if (!selectedEditorGroup || !selectedEditorMode) {
+    showNotify("Выберите группу и режим работы.", "error");
+    return;
+  }
+  const formContainer = document.getElementById("request-form-container");
+  const invalidField = formContainer.querySelector(":invalid");
+  if (invalidField) {
+    invalidField.reportValidity();
+    return;
+  }
+  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  if (!teacher) {
+    showNotify("Не удалось определить пользователя GitHub. Повторите авторизацию.", "error");
+    return;
+  }
+  const parameters = collectEditorRequestParameters();
+  const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
+    editorRequestRepository + "/contents/_input";
+  button.disabled = true;
+  setEditorOperationLock(true);
+  button.textContent = "Отправка запроса...";
+  try {
+    let timestamp = Math.floor(Date.now() / 1000);
+    let response = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const request = { timestamp, teacher, group: selectedEditorGroup, mode: selectedEditorMode, parameters };
+      const filename = "request-" + timestamp + ".json";
+      response = await fetch(requestUrl + "/" + filename, {
+        method: "PUT",
+        headers: {
+          Authorization: "Bearer " + accessToken,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: "Queue Discussions Editor request " + filename,
+          content: encodeEditorRequest(JSON.stringify(request, null, 2)),
+          branch: "main"
+        })
+      });
+      if (response.ok) break;
+      if (response.status !== 409 && response.status !== 422) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
+      }
+      timestamp++;
+      response = null;
+    }
+    if (!response || !response.ok) {
+      throw new Error("Не удалось подобрать свободное имя файла запроса. Повторите отправку.");
+    }
+    showNotify("Запрос " + selectedEditorMode + " отправлен в очередь Редактора.", "success");
+  } catch (error) {
+    console.error("[DISCUSSIONS EDITOR] Ошибка отправки запроса:", error);
+    showNotify(error.message || "Не удалось отправить запрос.", "error");
+  } finally {
+    button.textContent = "Отправить запрос";
+    button.disabled = false;
+    setEditorOperationLock(false);
+  }
+}

@@ -137,9 +137,9 @@ jobs:
           DISCUSSION_NUMBER: ${{ inputs.discussion_number }}
           COMMENT_ID: ${{ inputs.comment_id }}
         run: |
-          python _actions/discussion_editor/discussion_editor.py \\
-            --mode read-comment \\
-            --discussion "$DISCUSSION_NUMBER" \\
+          python _actions/discussion_editor/discussion_editor.py \
+            --mode read-comment \
+            --discussion "$DISCUSSION_NUMBER" \
             --comment-id "$COMMENT_ID"
 
       - name: Upload Markdown result

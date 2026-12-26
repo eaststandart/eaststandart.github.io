@@ -1,0 +1,159 @@
+/**
+ * @module  03-editor-form.js
+ * @about   Модуль выбора групп, режимов и построения формы Редактора дискуссий.
+ * @purpose Отображение параметров выбранного режима по входным параметрам существующих workflow.
+ * @author  EastLab
+ * @version 1.0.0
+ */
+
+const editorModeDefinitions = {
+  main: [
+    { value: "preview", label: "Preview" },
+    { value: "replace", label: "Replace" }
+  ],
+  utility: [
+    { value: "build-map", label: "Build map" },
+    { value: "read-comment", label: "Read comment" }
+  ],
+  manager: [
+    { value: "format", label: "Format" },
+    { value: "publish", label: "Publish" }
+  ]
+};
+
+let selectedEditorGroup = "";
+let selectedEditorMode = "";
+
+function initDiscussionsEditor() {
+  const submitButton = document.getElementById("submit-btn");
+  if (submitButton) submitButton.disabled = true;
+}
+
+function selectEditorGroup(group) {
+  if (!editorModeDefinitions[group]) return;
+  selectedEditorGroup = group;
+  selectedEditorMode = "";
+
+  document.querySelectorAll("#editor-groups-container .editor-choice").forEach(button => {
+    button.classList.remove("active");
+  });
+  const activeGroupButton = document.getElementById("btn-editor-group-" + group);
+  if (activeGroupButton) activeGroupButton.classList.add("active");
+
+  const modesContainer = document.getElementById("editor-modes-container");
+  modesContainer.innerHTML = editorModeDefinitions[group].map(mode =>
+    '<button type="button" class="btn-big btn-day btn-day-transition editor-choice editor-mode-' +
+    group + '" id="btn-editor-mode-' + mode.value + '" onclick="selectEditorMode(\'' +
+    mode.value + '\')">' + mode.label + '</button>'
+  ).join("");
+
+  document.getElementById("request-form-container").innerHTML = "";
+  document.getElementById("submit-btn").disabled = true;
+}
+
+function selectEditorMode(mode) {
+  const modes = editorModeDefinitions[selectedEditorGroup] || [];
+  if (!modes.some(item => item.value === mode)) return;
+  selectedEditorMode = mode;
+
+  document.querySelectorAll("#editor-modes-container .editor-choice").forEach(button => {
+    button.classList.remove("active");
+  });
+  const activeModeButton = document.getElementById("btn-editor-mode-" + mode);
+  if (activeModeButton) activeModeButton.classList.add("active");
+
+  renderEditorModeFields(mode);
+  document.getElementById("submit-btn").disabled = true;
+}
+
+function createEditorField(label, name, type, options) {
+  type = type || "text";
+  options = options || {};
+  const wrapper = document.createElement("div");
+  wrapper.className = "editor-field";
+
+  const fieldLabel = document.createElement("label");
+  fieldLabel.htmlFor = "editor-field-" + name;
+  fieldLabel.textContent = label;
+  wrapper.appendChild(fieldLabel);
+
+  let field;
+  if (type === "textarea") {
+    field = document.createElement("textarea");
+  } else if (type === "select") {
+    field = document.createElement("select");
+    (options.choices || []).forEach(choice => {
+      const option = document.createElement("option");
+      option.value = choice.value;
+      option.textContent = choice.label;
+      field.appendChild(option);
+    });
+  } else {
+    field = document.createElement("input");
+    field.type = type;
+  }
+
+  field.id = "editor-field-" + name;
+  field.name = name;
+  field.placeholder = options.placeholder || "";
+  field.required = Boolean(options.required);
+  if (options.defaultValue !== undefined) field.value = options.defaultValue;
+  wrapper.appendChild(field);
+  return wrapper;
+}
+
+function appendEditorFields(fields) {
+  const container = document.getElementById("request-form-container");
+  container.innerHTML = "";
+  fields.forEach(field => {
+    container.appendChild(createEditorField(
+      field.label, field.name, field.type, field.options
+    ));
+  });
+}
+
+function renderEditorModeFields(mode) {
+  const commonFields = [
+    { label: "Формат текста", name: "text_mode", type: "select", options: {
+      choices: [
+        { value: "string", label: "string" },
+        { value: "multiline", label: "multiline" }
+      ]
+    }},
+    { label: "Номер обсуждения (необязательно)", name: "discussion_number" },
+    { label: "ID комментария (необязательно)", name: "comment_id" },
+    { label: "Искомый текст", name: "search_text", type: "textarea" }
+  ];
+
+  const forms = {
+    preview: commonFields,
+    replace: commonFields.concat([
+      { label: "Текст для замены", name: "replacement_text", type: "textarea" }
+    ]),
+    "build-map": commonFields,
+    "read-comment": [
+      { label: "Номер обсуждения", name: "discussion_number", options: { required: true } },
+      { label: "ID комментария", name: "comment_id", options: { required: true } }
+    ],
+    format: [
+      { label: "Область обработки", name: "scope", type: "select", options: {
+        choices: [
+          { value: "targets", label: "targets" },
+          { value: "all", label: "all" },
+          { value: "discussion", label: "discussion" },
+          { value: "comment", label: "comment" }
+        ]
+      }},
+      { label: "Номер обсуждения (для scope discussion или comment)", name: "discussion_number" },
+      { label: "ID комментария (для scope comment)", name: "comment_id" }
+    ],
+    publish: []
+  };
+
+  if (mode === "publish") {
+    document.getElementById("request-form-container").innerHTML =
+      "<p>Публикация подготовленных изменений из файлов предварительной подготовки.</p>";
+    return;
+  }
+  appendEditorFields(forms[mode] || []);
+}

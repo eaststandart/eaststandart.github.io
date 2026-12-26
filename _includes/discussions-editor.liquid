@@ -23,19 +23,12 @@
     <!-- ВЫБОР ГРУППЫ И РЕЖИМА -->
     <div class="block margin-top-15">
       <h3 class="section-title-clean">1. Режим работы</h3>
-      <div class="header-line">
-        <select id="editor-group">
-          <option value="">Выберите группу</option>
-          <option value="main">Main</option>
-          <option value="utility">Utility</option>
-          <option value="manager">Manager</option>
-        </select>
+      <div id="editor-groups-container" class="editor-choice-container">
+        <button type="button" id="btn-editor-group-main" class="btn-big btn-day btn-day-transition editor-choice editor-group-main" onclick="selectEditorGroup('main')">Main</button>
+        <button type="button" id="btn-editor-group-utility" class="btn-big btn-day btn-day-transition editor-choice editor-group-utility" onclick="selectEditorGroup('utility')">Utility</button>
+        <button type="button" id="btn-editor-group-manager" class="btn-big btn-day btn-day-transition editor-choice editor-group-manager" onclick="selectEditorGroup('manager')">Manager</button>
       </div>
-      <div class="header-line">
-        <select id="editor-mode" disabled>
-          <option value="">Выберите режим</option>
-        </select>
-      </div>
+      <div id="editor-modes-container" class="editor-choice-container margin-top-15"></div>
     </div>
 
     <!-- ПАРАМЕТРЫ ВЫБРАННОГО РЕЖИМА -->
@@ -58,3 +51,4 @@
 
 <!-- 2. АВТОРИЗАЦИЯ И ПРОВЕРКА ДОСТУПА -->
 <script src="{{ '/assets/js/discussions-editor/02-editor-auth.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/discussions-editor/03-editor-form.js' | relative_url }}"></script>

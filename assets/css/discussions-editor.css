@@ -501,6 +501,11 @@
 .discussions-editor select.is-placeholder {
     color: #6c757d;
 }
+.discussions-editor #editor-field-text_mode {
+    align-self: stretch;
+    box-sizing: border-box;
+    padding: 10px 4px;
+}
 .discussions-editor #editor-field-text_mode option:not([value=""]),
 .discussions-editor #editor-mode option:not([value=""]) {
     color: #212529;

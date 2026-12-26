@@ -20,15 +20,19 @@
     <!-- СТАТУСНЫЕ СООБЩЕНИЯ РЕДАКТОРА -->
     <div id="notification" class="notify"></div>
 
-    <!-- ВЫБОР ГРУППЫ И РЕЖИМА -->
+    <!-- КНОПКИ ВЫБОРА ГРУПП -->
+    <div id="editor-groups-container" class="days-flex-container">
+      <button id="btn-editor-group-main" class="btn-big btn-day btn-day-transition editor-group-main" onclick="selectEditorGroup('main')">Main</button>
+      <button id="btn-editor-group-utility" class="btn-big btn-day btn-day-transition editor-group-utility" onclick="selectEditorGroup('utility')">Utility</button>
+      <button id="btn-editor-group-manager" class="btn-big btn-day btn-day-transition editor-group-manager" onclick="selectEditorGroup('manager')">Manager</button>
+    </div>
+
+    <!-- ВЫБОР РЕЖИМА ВЫБРАННОЙ ГРУППЫ -->
     <div class="block margin-top-15">
-      <h3 class="section-title-clean">1. Режим работы</h3>
-      <div id="editor-groups-container" class="editor-choice-container">
-        <button type="button" id="btn-editor-group-main" class="btn-big btn-day btn-day-transition editor-choice editor-group-main" onclick="selectEditorGroup('main')">Main</button>
-        <button type="button" id="btn-editor-group-utility" class="btn-big btn-day btn-day-transition editor-choice editor-group-utility" onclick="selectEditorGroup('utility')">Utility</button>
-        <button type="button" id="btn-editor-group-manager" class="btn-big btn-day btn-day-transition editor-choice editor-group-manager" onclick="selectEditorGroup('manager')">Manager</button>
-      </div>
-      <div id="editor-modes-container" class="editor-choice-container margin-top-15"></div>
+      <h3 class="section-title-clean">Группа</h3>
+      <select id="editor-mode" disabled onchange="selectEditorMode(this.value)">
+        <option value="">Сначала выберите группу</option>
+      </select>
     </div>
 
     <!-- ПАРАМЕТРЫ ВЫБРАННОГО РЕЖИМА -->

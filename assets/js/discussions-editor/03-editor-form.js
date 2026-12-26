@@ -49,12 +49,10 @@ function selectEditorGroup(group) {
   const modeSelect = document.getElementById("editor-mode");
   modeSelect.innerHTML = '<option value="" disabled selected>Выберите режим</option>';
   modeSelect.classList.add("is-placeholder");
-  modeSelect.style.color = "#6c757d";
   editorModeDefinitions[group].forEach(mode => {
     const option = document.createElement("option");
     option.value = mode.value;
     option.textContent = mode.label;
-    option.style.color = "#212529";
     modeSelect.appendChild(option);
   });
   modeSelect.disabled = false;
@@ -69,7 +67,6 @@ function selectEditorMode(mode) {
   selectedEditorMode = mode;
   const modeSelect = document.getElementById("editor-mode");
   modeSelect.classList.remove("is-placeholder");
-  modeSelect.style.color = "#212529";
 
   document.querySelectorAll("#editor-modes-container .editor-choice").forEach(button => {
     button.classList.remove("active");
@@ -160,15 +157,10 @@ function createEditorDiscussionReferenceField(options) {
     textModeField.name = "text_mode";
     textModeField.required = true;
     textModeField.classList.add("is-placeholder");
-    textModeField.style.color = "#6c757d";
     textModeField.addEventListener("change", () => {
       textModeField.classList.remove("is-placeholder");
-      textModeField.style.color = "#212529";
     });
-    textModeField.style.width = "100px";
-    textModeField.style.maxWidth = "100px";
-    textModeField.style.flex = "0 0 100px";
-    textModeField.style.marginBottom = "0";
+    textModeField.classList.add("header-label-spacer");
 
     const placeholder = document.createElement("option");
     placeholder.value = "";
@@ -184,7 +176,6 @@ function createEditorDiscussionReferenceField(options) {
       const option = document.createElement("option");
       option.value = choice.value;
       option.textContent = choice.label;
-      option.style.color = "#212529";
       textModeField.appendChild(option);
     });
     line.appendChild(textModeField);

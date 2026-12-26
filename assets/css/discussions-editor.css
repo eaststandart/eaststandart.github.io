@@ -501,7 +501,8 @@
 .discussions-editor select.is-placeholder {
     color: #6c757d;
 }
-.discussions-editor #editor-field-text_mode {
+.discussions-editor #editor-field-text_mode,
+.discussions-editor #editor-field-scope {
     width: 100px !important;
     max-width: 100px !important;
     flex: 0 0 100px;
@@ -509,6 +510,7 @@
     padding: 10px 4px !important;
 }
 .discussions-editor #editor-field-text_mode option:not([value=""]),
+.discussions-editor #editor-field-scope option:not([value=""]),
 .discussions-editor #editor-mode option:not([value=""]) {
     color: #212529;
 }

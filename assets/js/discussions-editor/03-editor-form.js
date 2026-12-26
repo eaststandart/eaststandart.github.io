@@ -25,6 +25,9 @@ let selectedEditorGroup = "";
 let selectedEditorMode = "";
 
 function initDiscussionsEditor() {
+  document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
+    button.disabled = false;
+  });
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
 }
@@ -51,6 +54,7 @@ function selectEditorGroup(group) {
     const option = document.createElement("option");
     option.value = mode.value;
     option.textContent = mode.label;
+    option.style.color = "#212529";
     modeSelect.appendChild(option);
   });
   modeSelect.disabled = false;
@@ -130,14 +134,14 @@ function createEditorTextModeAndDiscussionReferenceField() {
     textModeField.classList.remove("is-placeholder");
     textModeField.style.color = "#212529";
   });
-  textModeField.style.width = "120px";
-  textModeField.style.maxWidth = "120px";
-  textModeField.style.flex = "0 0 120px";
+  textModeField.style.width = "100px";
+  textModeField.style.maxWidth = "100px";
+  textModeField.style.flex = "0 0 100px";
   textModeField.style.marginBottom = "0";
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Формат";
+  placeholder.textContent = "формат";
   placeholder.disabled = true;
   placeholder.selected = true;
   textModeField.appendChild(placeholder);

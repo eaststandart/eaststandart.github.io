@@ -466,59 +466,27 @@
     font-size: 15px;
 }
 
-/* Кнопки выбора групп и режимов: оформление по кнопкам дней Журнала посещаемости */
-.discussions-editor .editor-choice-container {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-.discussions-editor .editor-choice {
-    background-color: #f1f3f5;
-    color: #495057;
-    border: 1px solid #ced4da;
-    padding: 10px 0px;
-    margin: 0;
-    font-size: 14px;
-    flex: 1;
-    min-width: 30px;
-    text-align: center;
-    border-radius: 6px;
-    font-weight: bold;
-    transition: 0.2s;
-}
-.discussions-editor .editor-choice:disabled {
-    background-color: #e9ecef;
-    color: #adb5bd;
-    border-color: #dee2e6;
-    cursor: not-allowed;
-    opacity: 0.6;
-    border-left: none !important;
-}
-.discussions-editor .editor-group-main,
-.discussions-editor .editor-mode-main { border-left: 4px solid #e63946; }
-.discussions-editor .editor-group-utility,
-.discussions-editor .editor-mode-utility { border-left: 4px solid #d9480f; }
-.discussions-editor .editor-group-manager,
-.discussions-editor .editor-mode-manager { border-left: 4px solid #f59f00; }
-.discussions-editor .editor-choice.active.editor-group-main,
-.discussions-editor .editor-choice.active.editor-mode-main {
+/* Кнопки выбора групп: оформление 1:1 по кнопкам дней Журнала посещаемости */
+.discussions-editor .editor-group-main { border-left: 4px solid #e63946; }
+.discussions-editor .editor-group-utility { border-left: 4px solid #d9480f; }
+.discussions-editor .editor-group-manager { border-left: 4px solid #f59f00; }
+
+.discussions-editor .btn-day.active.editor-group-main {
     background-color: #e63946 !important;
     color: white !important;
 }
-.discussions-editor .editor-choice.active.editor-group-utility,
-.discussions-editor .editor-choice.active.editor-mode-utility {
+.discussions-editor .btn-day.active.editor-group-utility {
     background-color: #d9480f !important;
     color: white !important;
 }
-.discussions-editor .editor-choice.active.editor-group-manager,
-.discussions-editor .editor-choice.active.editor-mode-manager {
+.discussions-editor .btn-day.active.editor-group-manager {
     background-color: #f59f00 !important;
     color: white !important;
 }
+
 .discussions-editor .editor-field { margin-bottom: 10px; }
 .discussions-editor .editor-field label { margin-top: 10px; }
 .discussions-editor .editor-field input,
 .discussions-editor .editor-field select,
 .discussions-editor .editor-field textarea { margin-bottom: 0; }
 .discussions-editor .editor-field textarea { min-height: 100px; }
-

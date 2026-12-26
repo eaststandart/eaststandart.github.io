@@ -17,12 +17,12 @@ from pathlib import Path
 EDITOR_DIR = Path("_editor")
 REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
 MODE_GROUPS = {
-    "preview": "main",
-    "replace": "main",
+    "preview": "replacer",
+    "replace": "replacer",
     "build-map": "utility",
     "read-comment": "utility",
-    "format": "manager",
-    "publish": "manager",
+    "format": "editor",
+    "publish": "editor",
 }
 
 

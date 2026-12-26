@@ -45,6 +45,7 @@ function selectEditorGroup(group) {
 
   const modeSelect = document.getElementById("editor-mode");
   modeSelect.innerHTML = '<option value="">Выберите режим</option>';
+  modeSelect.classList.add("is-placeholder");
   editorModeDefinitions[group].forEach(mode => {
     const option = document.createElement("option");
     option.value = mode.value;
@@ -61,6 +62,7 @@ function selectEditorMode(mode) {
   const modes = editorModeDefinitions[selectedEditorGroup] || [];
   if (!modes.some(item => item.value === mode)) return;
   selectedEditorMode = mode;
+  document.getElementById("editor-mode").classList.remove("is-placeholder");
 
   document.querySelectorAll("#editor-modes-container .editor-choice").forEach(button => {
     button.classList.remove("active");
@@ -119,13 +121,17 @@ function createEditorTextModeAndDiscussionReferenceField() {
   textModeField.id = "editor-field-text_mode";
   textModeField.name = "text_mode";
   textModeField.required = true;
+  textModeField.classList.add("is-placeholder");
+  textModeField.addEventListener("change", () => {
+    textModeField.classList.remove("is-placeholder");
+  });
   textModeField.style.width = "auto";
   textModeField.style.maxWidth = "120px";
   textModeField.style.marginBottom = "0";
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Формат текста";
+  placeholder.textContent = "Формат";
   placeholder.disabled = true;
   placeholder.selected = true;
   textModeField.appendChild(placeholder);

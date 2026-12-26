@@ -34,18 +34,21 @@ function selectEditorGroup(group) {
   selectedEditorGroup = group;
   selectedEditorMode = "";
 
-  document.querySelectorAll("#editor-groups-container .editor-choice").forEach(button => {
+  document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
     button.classList.remove("active");
   });
   const activeGroupButton = document.getElementById("btn-editor-group-" + group);
   if (activeGroupButton) activeGroupButton.classList.add("active");
 
-  const modesContainer = document.getElementById("editor-modes-container");
-  modesContainer.innerHTML = editorModeDefinitions[group].map(mode =>
-    '<button type="button" class="btn-big btn-day btn-day-transition editor-choice editor-mode-' +
-    group + '" id="btn-editor-mode-' + mode.value + '" onclick="selectEditorMode(\'' +
-    mode.value + '\')">' + mode.label + '</button>'
-  ).join("");
+  const modeSelect = document.getElementById("editor-mode");
+  modeSelect.innerHTML = '<option value="">Выберите режим</option>';
+  editorModeDefinitions[group].forEach(mode => {
+    const option = document.createElement("option");
+    option.value = mode.value;
+    option.textContent = mode.label;
+    modeSelect.appendChild(option);
+  });
+  modeSelect.disabled = false;
 
   document.getElementById("request-form-container").innerHTML = "";
   document.getElementById("submit-btn").disabled = true;

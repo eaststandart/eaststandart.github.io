@@ -24,6 +24,7 @@ const editorModeDefinitions = {
 let selectedEditorGroup = "";
 let selectedEditorMode = "";
 let selectedEditorPublishManifest = null;
+let editorPublishBaselinePublished = false;
 
 function initDiscussionsEditor() {
   document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
@@ -408,7 +409,11 @@ function appendEditorPublishFlags() {
   });
   botFlag.addEventListener("change", updateEditorPublishButton);
   deleteFlag.addEventListener("change", () => {
-    if (deleteFlag.checked) publishFlag.checked = false;
+    if (deleteFlag.checked) {
+      publishFlag.checked = false;
+    } else {
+      publishFlag.checked = editorPublishBaselinePublished;
+    }
     updateEditorPublishButton();
   });
 
@@ -557,7 +562,9 @@ async function loadEditorPublishManifest(path) {
     const publishFlag = document.getElementById("editor-field-published");
     const botFlag = document.getElementById("editor-field-publish_as_bot");
     const deleteFlag = document.getElementById("editor-field-delete-manifest");
-    if (publishFlag) publishFlag.checked = readEditorManifestValue(frontMatter, "published").toLowerCase() === "true";
+    editorPublishBaselinePublished =
+      readEditorManifestValue(frontMatter, "published").toLowerCase() === "true";
+    if (publishFlag) publishFlag.checked = editorPublishBaselinePublished;
     if (botFlag) {
       const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
       const canPublishAsAdmin = ["eaststandart", "EastLab"].includes(teacher);

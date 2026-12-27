@@ -117,7 +117,7 @@ function checkTeacherAuthorization() {
       initDiscussionsEditor();
     }
 
-    showNotify("Преподаватель: " + userLogin, "info");
+    showNotify("👨‍🎓 Преподаватель: " + userLogin, "info");
     setEditorFormLock(false);
     if (typeof initDiscussionsEditor === "function") {
       initDiscussionsEditor();

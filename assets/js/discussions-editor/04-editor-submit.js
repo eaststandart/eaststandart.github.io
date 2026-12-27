@@ -95,7 +95,7 @@ async function submitEditorRequest() {
             ? parameters.discussion_number + "-"
             : "";
       const filename = "request-" + selectedEditorGroup + "-" +
-        selectedEditorMode + "-" + requestIdentifiers + timestamp + ".json";
+        selectedEditorMode + "-" + requestIdentifiers + timestamp + "-" + teacher + ".json";
       response = await fetch(requestUrl + "/" + filename, {
         method: "PUT",
         headers: {

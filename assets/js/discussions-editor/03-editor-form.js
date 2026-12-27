@@ -364,8 +364,8 @@ function appendEditorPublishFlags() {
   publishFlag.name = "published";
   publishLabel.appendChild(publishFlag);
 
-  const publishText = document.createElement("label");
-  publishText.htmlFor = "editor-field-published";
+  const publishText = document.createElement("span");
+  publishText.id = "editor-publish-label-text";
   publishText.textContent = "Опубликовать";
   publishLabel.appendChild(publishText);
 

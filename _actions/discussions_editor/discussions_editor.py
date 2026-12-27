@@ -42,7 +42,6 @@ UTILITY_PARAMETERS = {
 REPLACER_PARAMETERS = {
     "preview": {
         "search_text": "--search-text",
-        "replacement_text": "--replacement-text",
         "text_mode": "--text-mode",
         "discussion_number": "--discussion-number",
         "comment_id": "--comment-id",

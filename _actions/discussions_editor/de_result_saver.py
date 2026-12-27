@@ -121,7 +121,7 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
                 old_file.unlink()
         staging_dir.mkdir(parents=True, exist_ok=True)
         for filename, file_content in prepared_files.items():
-            if not re.fullmatch(r"discussion-\\d+-\\d+\\.md", filename):
+            if not re.fullmatch(r"discussion-\d+-\d+\.md", filename):
                 raise ResultSaveError(f"Недопустимое имя подготовленного файла: {filename}.")
             if not isinstance(file_content, str):
                 raise ResultSaveError(f"Содержимое {filename} должно быть текстом.")

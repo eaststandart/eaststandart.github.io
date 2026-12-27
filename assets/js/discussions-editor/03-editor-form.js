@@ -329,11 +329,6 @@ function appendEditorPublishManifestField() {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
 
-  const label = document.createElement("label");
-  label.htmlFor = "editor-field-manifest";
-  label.textContent = "Подготовленная дискуссия";
-  wrapper.appendChild(label);
-
   const select = document.createElement("select");
   select.id = "editor-field-manifest";
   select.name = "manifest";
@@ -360,7 +355,7 @@ function appendEditorPublishFlags() {
   block.id = "editor-publish-block";
   block.className = "block margin-top-15 publish-block";
 
-  const publishLabel = document.createElement("label");
+  const publishLabel = document.createElement("div");
   publishLabel.className = "publish-option";
 
   const publishFlag = document.createElement("input");
@@ -369,7 +364,8 @@ function appendEditorPublishFlags() {
   publishFlag.name = "published";
   publishLabel.appendChild(publishFlag);
 
-  const publishText = document.createElement("span");
+  const publishText = document.createElement("label");
+  publishText.htmlFor = "editor-field-published";
   publishText.textContent = "Опубликовать";
   publishLabel.appendChild(publishText);
 
@@ -383,7 +379,7 @@ function appendEditorPublishFlags() {
   botLabel.appendChild(botFlag);
 
   const botText = document.createElement("span");
-  botText.textContent = "От робота";
+  botText.textContent = "🤖";
   botLabel.appendChild(botText);
 
   const deleteLabel = document.createElement("span");
@@ -419,8 +415,8 @@ function appendEditorPublishFlags() {
 
   const parametersBlock = document.getElementById("editor-parameters-block");
   const submitButton = document.getElementById("submit-btn");
-  parametersBlock.appendChild(block);
-  block.appendChild(submitButton);
+  submitButton.className = "btn";
+  parametersBlock.insertBefore(block, submitButton);
 }
 
 function restoreEditorSubmitButton() {
@@ -430,6 +426,11 @@ function restoreEditorSubmitButton() {
   const submitButton = document.getElementById("submit-btn");
 
   if (publishBlock) publishBlock.remove();
+  if (submitButton) {
+    submitButton.className = "btn-big btn-save";
+    submitButton.textContent = "Отправить запрос";
+    submitButton.classList.remove("is-delete-requested", "is-publish-requested");
+  }
   if (parametersBlock && requestForm && submitButton) {
     parametersBlock.insertBefore(submitButton, requestForm.nextSibling);
   }
@@ -477,8 +478,8 @@ async function loadEditorPublishManifests() {
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = manifests.length
-      ? "Выберите подготовленный манифест →"
-      : "Подготовленные манифесты не найдены";
+      ? "Выберите дискуссию ↓"
+      : "Подготовленные дискуссии не найдены";
     placeholder.disabled = true;
     placeholder.selected = true;
     select.appendChild(placeholder);

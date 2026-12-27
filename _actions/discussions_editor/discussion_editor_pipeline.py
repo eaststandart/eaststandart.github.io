@@ -3,9 +3,9 @@
 """
 @module  discussion_editor_pipeline.py
 @about   Управляющий модуль конвейера Редактора дискуссий на стороне сайта.
-@purpose Координирует получение JSON-запроса, запуск подсистемы Редактора и сохранение результата для Artifact.
+@purpose Получает JSON-запрос из изолированного репозитория через GitHub REST API, запускает подсистему Редактора и сохраняет результат для Artifact.
 @author  EastLab
-@version 1.0.0
+@version 1.1.0
 """
 
 import json
@@ -18,7 +18,8 @@ import de_request_parser
 import de_result_saver
 
 
-EDITOR_DIR = Path("_editor")
+CORE_DIR = Path("_actions/discussions_editor/core")
+RESULT_DIR = Path("_editor")
 
 UTILITY_PARAMETERS = {
     "build-map": {
@@ -38,7 +39,7 @@ class PipelineError(Exception):
 
 
 def run_editor_subsystem(group, mode, parameters):
-    """Передаёт запрос общему управляющему модулю в репозитории Редактора."""
+    """Передаёт запрос управляющему модулю Редактора на стороне сайта."""
     if group != "utility" or mode not in UTILITY_PARAMETERS:
         raise PipelineError(
             f"Подсистема {group}/{mode} пока не подключена. "
@@ -55,7 +56,7 @@ def run_editor_subsystem(group, mode, parameters):
 
     command = [
         sys.executable,
-        "_actions/discussions_editor.py",
+        "discussions_editor.py",
         "--group",
         group,
         "--mode",
@@ -72,7 +73,7 @@ def run_editor_subsystem(group, mode, parameters):
     try:
         completed = subprocess.run(
             command,
-            cwd=EDITOR_DIR,
+            cwd=CORE_DIR,
             env=environment,
             check=True,
             capture_output=True,
@@ -95,10 +96,11 @@ def run_editor_subsystem(group, mode, parameters):
 
 
 def run_pipeline():
-    """Выполняет конвейер до этапа сохранения Artifact; очистка вынесена отдельно."""
+    """Выполняет конвейер до сохранения Artifact; очистка выполняется отдельно."""
     request_data = de_request_parser.collect_request()
     print(
-        "[ДИСПЕТЧЕР] Получен запрос: группа=%s, режим=%s, файл=%s."
+        "[ДИСПЕТЧЕР] Получен запрос через GitHub API: "
+        "группа=%s, режим=%s, файл=%s."
         % (
             request_data["group"],
             request_data["mode"],
@@ -115,13 +117,14 @@ def run_pipeline():
         request_data["mode"],
         request_data["parameters"],
         result,
-        EDITOR_DIR,
+        RESULT_DIR,
     )
 
     output_path = os.environ.get("GITHUB_OUTPUT")
     if output_path:
         with open(output_path, "a", encoding="utf-8") as output:
             output.write(f"request_file={request_data['request_file']}\n")
+            output.write(f"request_sha={request_data['request_sha']}\n")
             output.write(f"result_path={saved['destination']}\n")
 
     print(

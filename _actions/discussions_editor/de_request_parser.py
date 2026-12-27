@@ -162,11 +162,24 @@ def collect_request():
         raise RequestDataError(
             "Группа и режим в имени файла не совпадают с параметрами JSON-запроса."
         )
+    has_filename_discussion = filename_discussion is not None
+    has_filename_comment = filename_comment is not None
     if mode == "read-comment":
-        if filename_discussion is None or filename_comment is None:
+        if not has_filename_discussion or not has_filename_comment:
             raise RequestDataError(
                 "Имя файла read-comment должно содержать номер Discussion и ID комментария."
             )
+    elif group == "replacer":
+        if has_filename_discussion != has_filename_comment:
+            raise RequestDataError(
+                "Для запроса Replacer в имени файла должны быть указаны оба идентификатора или ни одного."
+            )
+    elif has_filename_discussion or has_filename_comment:
+        raise RequestDataError(
+            "Идентификаторы Discussion и комментария в имени файла допустимы только для read-comment и Replacer."
+        )
+
+    if has_filename_discussion and has_filename_comment:
         if (
             str(parameters.get("discussion_number")) != filename_discussion
             or str(parameters.get("comment_id")) != filename_comment
@@ -174,9 +187,11 @@ def collect_request():
             raise RequestDataError(
                 "Идентификаторы в имени файла не совпадают с параметрами JSON-запроса."
             )
-    elif filename_discussion is not None or filename_comment is not None:
+    elif group == "replacer" and (
+        parameters.get("discussion_number") or parameters.get("comment_id")
+    ):
         raise RequestDataError(
-            "Идентификаторы Discussion и комментария в имени файла допустимы только для read-comment."
+            "Для запроса Replacer оба идентификатора должны присутствовать в имени файла."
         )
 
     logger.info(

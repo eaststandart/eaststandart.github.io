@@ -331,16 +331,20 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
             continue
         lines.extend([
             f"## [#{discussion['number']}: {markdown_cell(discussion.get('title'))}]({discussion.get('url')})",
-            "| Дискуссия | Найдено в | Фрагмент текста |",
-            "|---|---|---|",
+            "| Дискуссия | Найдено в | Как было | Как стало |",
+            "|---|---|---|---|",
         ])
         for item in changed:
             count = count_matches(item["body"], search_text, text_mode)
+            before, after = replacement_contexts(
+                item["body"], search_text, replacement_text, text_mode
+            )
             lines.append(
-                "| {discussion} | {found_in} | {excerpt} |".format(
+                "| {discussion} | {found_in} | {before} | {after} |".format(
                     discussion=discussion_cell(discussion["number"], item),
                     found_in=found_in_cell(item, count),
-                    excerpt=markdown_cell(excerpt_for(item["body"], search_text, text_mode)),
+                    before=markdown_cell(before),
+                    after=markdown_cell(after),
                 )
             )
         lines.append("")
@@ -365,6 +369,30 @@ def excerpt_for(body, phrase, text_mode):
     if end < len(body):
         value += "…"
     return value
+
+
+def replacement_contexts(body, search_text, replacement_text, text_mode):
+    match = search_pattern(search_text, text_mode).search(body)
+    if match is None:
+        return "", ""
+
+    start = max(0, match.start() - 65)
+    end = min(len(body), match.end() + 65)
+    prefix = body[start:match.start()]
+    suffix = body[match.end():end]
+
+    before = body[start:end]
+    after = prefix + replacement_text + suffix
+
+    before = before.replace("\\r", " ").replace("\\n", " ")
+    after = after.replace("\\r", " ").replace("\\n", " ")
+    if start:
+        before = "…" + before
+        after = "…" + after
+    if end < len(body):
+        before += "…"
+        after += "…"
+    return before, after
 
 
 def process_all(token, search_text, replacement_text, apply, text_mode):
@@ -462,27 +490,57 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         "",
         "Заголовок дискуссии не проверялся и не изменялся. Другие варианты написания EastLab не затрагивались.",
         "",
-        "| Дискуссия | Найдено в | Фрагмент текста |",
-        "|---|---|---|",
     ])
+    if mode == "preview":
+        lines.extend([
+            "| Дискуссия | Найдено в | Фрагмент текста |",
+            "|---|---|---|",
+        ])
+    else:
+        lines.extend([
+            "| Дискуссия | Найдено в | Как было | Как стало |",
+            "|---|---|---|---|",
+        ])
     if matched:
         for item in matched:
             count = count_matches(item["body"], TARGET_PHRASE, text_mode)
+            if mode == "preview":
+                lines.append(
+                    "| {discussion} | {found_in} | {excerpt} |".format(
+                        discussion=discussion_cell(number, item),
+                        found_in=found_in_cell(item, count),
+                        excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE, text_mode)),
+                    )
+                )
+            else:
+                before, after = replacement_contexts(
+                    item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
+                )
+                lines.append(
+                    "| {discussion} | {found_in} | {before} | {after} |".format(
+                        discussion=discussion_cell(number, item),
+                        found_in=found_in_cell(item, count),
+                        before=markdown_cell(before),
+                        after=markdown_cell(after),
+                    )
+                )
+    else:
+        if mode == "preview":
             lines.append(
-                "| {discussion} | {found_in} | {excerpt} |".format(
-                    discussion=discussion_cell(number, item),
-                    found_in=found_in_cell(item, count),
-                    excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE, text_mode)),
+                "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено / 0 | — |".format(
+                    number=number,
+                    owner=OWNER,
+                    repository=REPOSITORY,
                 )
             )
-    else:
-        lines.append(
-            "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено / 0 | — |".format(
-                number=number,
-                owner=OWNER,
-                repository=REPOSITORY,
+        else:
+            lines.append(
+                "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено / 0 | — | — |".format(
+                    number=number,
+                    owner=OWNER,
+                    repository=REPOSITORY,
+                )
             )
-        )
 
     os.makedirs("discussion-output", exist_ok=True)
     with open(REPORT_FILE, "w", encoding="utf-8") as report:

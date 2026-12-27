@@ -258,6 +258,17 @@ async function submitEditorPublishManifest() {
   } finally {
     button.textContent = "Отправить запрос";
     setEditorFormLock(false);
+    if (!selectedEditorPublishManifest) {
+      const deleteFlag = document.getElementById("editor-field-delete-manifest");
+      if (deleteFlag) {
+        deleteFlag.checked = false;
+        deleteFlag.disabled = true;
+      }
+    }
+    const manifestSelect = document.getElementById("editor-field-manifest");
+    if (manifestSelect) {
+      manifestSelect.disabled = !Array.from(manifestSelect.options).some(option => option.value);
+    }
     updateEditorPublishButton();
   }
 }

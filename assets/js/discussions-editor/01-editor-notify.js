@@ -128,7 +128,7 @@ async function finishEditorFormOperation() {
   await wait(2000);
 
   const teacher = localStorage.getItem("github_discussions_editor_logged_user");
-  if (teacher) showNotify("Преподаватель: " + teacher, "info");
+  if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
 
   setEditorFormLock(false);
   if (typeof initDiscussionsEditor === "function") initDiscussionsEditor();

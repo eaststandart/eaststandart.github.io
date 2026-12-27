@@ -71,17 +71,19 @@ async function submitEditorRequest() {
     let response = null;
     for (let attempt = 0; attempt < 5; attempt++) {
       const request = { timestamp, teacher, group: selectedEditorGroup, mode: selectedEditorMode, parameters };
-      const hasDiscussionNumber = Boolean(parameters.discussion_number);
-      const hasCommentId = Boolean(parameters.comment_id);
-      if (selectedEditorGroup === "replacer" && hasDiscussionNumber !== hasCommentId) {
-        throw new Error("Для имени запроса Replacer укажите и номер Discussion, и ID комментария.");
-      }
-      const includeRequestIdentifiers =
-        selectedEditorMode === "read-comment" ||
-        (selectedEditorGroup === "replacer" && hasDiscussionNumber && hasCommentId);
-      const requestIdentifiers = includeRequestIdentifiers
+      const requestIdentifiers = selectedEditorMode === "read-comment"
         ? parameters.discussion_number + "-" + parameters.comment_id + "-"
-        : "";
+        : selectedEditorGroup === "replacer"
+          ? [
+              parameters.discussion_number,
+              parameters.comment_id
+            ].filter(Boolean).join("-") +
+            (
+              parameters.discussion_number || parameters.comment_id
+                ? "-"
+                : ""
+            )
+          : "";
       const filename = "request-" + selectedEditorGroup + "-" +
         selectedEditorMode + "-" + requestIdentifiers + timestamp + ".json";
       response = await fetch(requestUrl + "/" + filename, {

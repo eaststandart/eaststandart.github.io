@@ -23,6 +23,7 @@ const editorModeDefinitions = {
 
 let selectedEditorGroup = "";
 let selectedEditorMode = "";
+let selectedEditorPublishManifest = null;
 
 function initDiscussionsEditor() {
   document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
@@ -384,8 +385,32 @@ function appendEditorPublishFlags() {
   botText.textContent = "От робота";
   botLabel.appendChild(botText);
 
+  const deleteLabel = document.createElement("span");
+  deleteLabel.className = "publish-draft-option";
+  deleteLabel.title = "Удалить подготовленную дискуссию";
+  const deleteFlag = document.createElement("input");
+  deleteFlag.type = "checkbox";
+  deleteFlag.id = "editor-field-delete-manifest";
+  deleteFlag.name = "delete_manifest";
+  deleteFlag.disabled = true;
+  deleteLabel.appendChild(deleteFlag);
+  const deleteText = document.createElement("span");
+  deleteText.textContent = "🗑️";
+  deleteLabel.appendChild(deleteText);
+
   publishLabel.appendChild(botLabel);
+  publishLabel.appendChild(deleteLabel);
   block.appendChild(publishLabel);
+
+  publishFlag.addEventListener("change", () => {
+    if (publishFlag.checked) deleteFlag.checked = false;
+    updateEditorPublishButton();
+  });
+  botFlag.addEventListener("change", updateEditorPublishButton);
+  deleteFlag.addEventListener("change", () => {
+    if (deleteFlag.checked) publishFlag.checked = false;
+    updateEditorPublishButton();
+  });
 
   const parametersBlock = document.getElementById("editor-parameters-block");
   const submitButton = document.getElementById("submit-btn");
@@ -419,6 +444,7 @@ function setEditorPublishDefaultDate() {
 async function loadEditorPublishManifests() {
   const select = document.getElementById("editor-field-manifest");
   if (!select) return;
+  selectedEditorPublishManifest = null;
 
   try {
     const response = await fetch(
@@ -456,6 +482,7 @@ async function loadEditorPublishManifests() {
       const option = document.createElement("option");
       option.value = file.path;
       option.textContent = file.name;
+      option.dataset.sha = file.sha || "";
       select.appendChild(option);
     });
 
@@ -512,10 +539,49 @@ async function loadEditorPublishManifest(path) {
     const discussionField = document.getElementById("editor-field-discussion_number");
     const commentField = document.getElementById("editor-field-comment_id");
 
+    const selectedOption = document.getElementById("editor-field-manifest")
+      ?.selectedOptions?.[0];
+    selectedEditorPublishManifest = {
+      path,
+      sha: file.sha || selectedOption?.dataset.sha || "",
+      content: markdown
+    };
+
     if (dateField) dateField.value = readEditorManifestValue(frontMatter, "date");
     if (discussionField) discussionField.value = readEditorManifestValue(frontMatter, "discussion_number");
     if (commentField) commentField.value = readEditorManifestValue(frontMatter, "discussion_comment");
+
+    const publishFlag = document.getElementById("editor-field-published");
+    const botFlag = document.getElementById("editor-field-publish_as_bot");
+    const deleteFlag = document.getElementById("editor-field-delete-manifest");
+    if (publishFlag) publishFlag.checked = readEditorManifestValue(frontMatter, "published").toLowerCase() === "true";
+    if (botFlag) botFlag.checked = readEditorManifestValue(frontMatter, "publish_as_bot").toLowerCase() === "true";
+    if (deleteFlag) {
+      deleteFlag.checked = false;
+      deleteFlag.disabled = false;
+    }
+    const submitButton = document.getElementById("submit-btn");
+    if (submitButton) submitButton.disabled = false;
+    updateEditorPublishButton();
   } catch (error) {
     showNotify(error.message || "Не удалось прочитать подготовленный манифест.", "error");
   }
+}
+
+
+function updateEditorPublishButton() {
+  const button = document.getElementById("submit-btn");
+  const publishFlag = document.getElementById("editor-field-published");
+  const deleteFlag = document.getElementById("editor-field-delete-manifest");
+  if (!button || !publishFlag || !deleteFlag) return;
+  const deleting = deleteFlag.checked;
+  const publishing = publishFlag.checked;
+  button.textContent = deleting
+    ? "Удалить подготовленную дискуссию"
+    : publishing
+      ? "Поставить в очередь публикации"
+      : "Сохранить параметры";
+  button.classList.toggle("is-delete-requested", deleting);
+  button.classList.toggle("is-publish-requested", publishing && !deleting);
+  button.disabled = !selectedEditorPublishManifest;
 }

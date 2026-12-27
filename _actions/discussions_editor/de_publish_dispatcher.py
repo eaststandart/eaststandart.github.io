@@ -251,8 +251,14 @@ def publish_manifest(filename):
         raise PublishError("Манифест не помечен published: true.")
     if metadata.get("discussion_number") != discussion_number or metadata.get("discussion_comment") != comment_id:
         raise PublishError("Идентификаторы frontmatter не совпадают с именем файла.")
+    try:
+        publish_date = date.fromisoformat(metadata.get("date", ""))
+    except ValueError as error:
+        raise PublishError("Дата публикации имеет неверный формат.") from error
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", metadata.get("date", "")):
-        raise PublishError("Дата публикации имеет неверный формат.")
+        raise PublishError("Дата публикации должна иметь формат YYYY-MM-DD.")
+    if publish_date > datetime.now(ZoneInfo("Asia/Vladivostok")).date():
+        raise PublishError("Дата публикации ещё не наступила по Владивостоку.")
     if not re.fullmatch(r"[1-9]\d*", metadata.get("timestamp", "")):
         raise PublishError("Timestamp манифеста имеет неверный формат.")
 

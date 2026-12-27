@@ -30,8 +30,8 @@ REQUEST_NAME_PATTERN = re.compile(
 )
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 RESULT_PATH_PATTERN = re.compile(
-    r"^_data/(?:utility-build-map(?:-\d+)?|utility-read-comment-\d+-\d+|"
-    r"replacer-(?:preview|replace)(?:-\d+){0,2})-\d+\.md$"
+    r"^_discussions/(?:utility/utility-build-map(?:-\d+)?|utility/utility-read-comment-\d+-\d+|"
+    r"replacer/replacer-(?:preview|replace)(?:-\d+){0,2})-\d+\.md$"
 )
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)

@@ -3,7 +3,7 @@
 """
 @module  de_result_saver.py
 @about   Модуль сохранения результатов подсистем Редактора.
-@purpose Проверяет результат управляющего модуля, сохраняет его в _data и подготавливает GitHub Actions Artifact.
+@purpose Проверяет результат управляющего модуля, сохраняет его в _discussions и подготавливает GitHub Actions Artifact.
 @author  EastLab
 @version 1.2.0
 """
@@ -93,7 +93,7 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
     artifact_name = "-".join(
         [group, mode, *identifiers, str(timestamp)]
     )
-    destination_relative = f"_data/{artifact_name}.md"
+    destination_relative = f"_discussions/{group}/{artifact_name}.md"
     destination = Path(editor_dir) / destination_relative
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(content, encoding="utf-8")

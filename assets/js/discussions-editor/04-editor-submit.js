@@ -62,9 +62,9 @@ async function submitEditorRequest() {
   }
   const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
     editorRequestRepository + "/contents/_input";
-  button.disabled = true;
-  setEditorOperationLock(true);
+  setEditorFormLock(true);
   button.textContent = "Отправка запроса...";
+  let requestSent = false;
   try {
     let timestamp = Math.floor(Date.now() / 1000);
     let response = null;
@@ -95,13 +95,17 @@ async function submitEditorRequest() {
     if (!response || !response.ok) {
       throw new Error("Не удалось подобрать свободное имя файла запроса. Повторите отправку.");
     }
-    showNotify("Запрос " + selectedEditorMode + " отправлен в очередь Редактора.", "success");
+    showNotify("Запрос отправлен.", "success");
+    requestSent = true;
   } catch (error) {
     console.error("[DISCUSSIONS EDITOR] Ошибка отправки запроса:", error);
     showNotify(error.message || "Не удалось отправить запрос.", "error");
   } finally {
     button.textContent = "Отправить запрос";
-    button.disabled = false;
-    setEditorOperationLock(false);
+    if (requestSent) {
+      await finishEditorFormOperation();
+    } else {
+      setEditorFormLock(false);
+    }
   }
 }

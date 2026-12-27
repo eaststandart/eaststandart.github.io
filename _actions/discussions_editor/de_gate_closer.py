@@ -83,15 +83,16 @@ def close_gate(
         raise GateCloserError("Имя файла запроса имеет недопустимый формат.")
     request_match = REQUEST_NAME_PATTERN.fullmatch(request_file)
     request_teacher = request_match.group(6)
-    if not isinstance(result_path, str) or not RESULT_PATH_PATTERN.fullmatch(result_path) or not result_path.endswith(f"-{request_teacher}.md"):
-        raise GateCloserError("Путь результата не содержит teacher из имени запроса.")
     if not isinstance(request_sha, str) or not SHA_PATTERN.fullmatch(request_sha):
         raise GateCloserError("SHA обработанного запроса имеет недопустимый формат.")
     if (
         not isinstance(result_path, str)
         or not RESULT_PATH_PATTERN.fullmatch(result_path)
+        or not result_path.endswith(f"-{request_teacher}.md")
     ):
-        raise GateCloserError("Недопустимый путь результата для сохранения.")
+        raise GateCloserError(
+            "Путь результата должен иметь допустимый формат и содержать teacher из имени запроса."
+        )
 
     local_result = EDITOR_DIR / result_path
     if not local_result.is_file():

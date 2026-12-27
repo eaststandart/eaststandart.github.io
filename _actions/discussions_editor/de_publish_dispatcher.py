@@ -107,6 +107,13 @@ def extract_section_body(document, heading):
     return body[:-2] if body.endswith("\r\n") else body[:-1] if body.endswith("\n") else body
 
 
+def replace_frontmatter_value(document, key, value):
+    pattern = re.compile(rf"(?m)^{re.escape(key)}\\s*:.*$")
+    if not pattern.search(document):
+        raise PublishError(f"В frontmatter отсутствует поле {key}.")
+    return pattern.sub(f"{key}: {value}", document, count=1)
+
+
 def finalize_document(document):
     current = re.search(r"(?m)^### Текущее отображение\s*$", document)
     formatted = re.search(r"(?m)^### После форматирования\s*$", document)
@@ -324,6 +331,10 @@ def publish_manifest(filename):
         raise PublishError("Текст комментария изменился после подготовки; публикация отменена.")
 
     published_document = finalize_document(document)
+    actual_publish_date = datetime.now(ZoneInfo("Asia/Vladivostok")).date().isoformat()
+    published_document = replace_frontmatter_value(
+        published_document, "date", actual_publish_date
+    )
     archive_path = archive_manifest(filename, output_sha, published_document, admin_token)
     print(f"[de_publish_dispatcher] Манифест перемещён в {archive_path}.")
     return archive_path

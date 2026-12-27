@@ -31,7 +31,8 @@ REQUEST_NAME_PATTERN = re.compile(
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 RESULT_PATH_PATTERN = re.compile(
     r"^_discussions/(?:utility/utility-build-map(?:-\d+)?|utility/utility-read-comment-\d+-\d+|"
-    r"replacer/replacer-(?:preview|replace)(?:-\d+){0,2})-\d+\.md$"
+    r"replacer/replacer-(?:preview|replace)(?:-\d+){0,2}|"
+    r"editor/editor-format(?:-\d+){0,2})-\d+\.md$"
 )
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
@@ -174,7 +175,7 @@ def close_gate(
             staging_dir = EDITOR_DIR / "prepublish"
             prepared_files = sorted(staging_dir.glob("discussion-*.md"))
             for prepared_file in prepared_files:
-                if not re.fullmatch(r"discussion-\\d+-\\d+\\.md", prepared_file.name):
+                if not re.fullmatch(r"discussion-\d+-\d+\.md", prepared_file.name):
                     raise GateCloserError(
                         f"Недопустимое имя подготовленного файла: {prepared_file.name}."
                     )

@@ -121,7 +121,7 @@ def parse_targets(config):
     return targets
 
 
-def editor_create_change_file(item, updated, teacher):
+def editor_create_change_file(item, updated, teacher, request_timestamp):
     """Создаёт подготовленный файл с метаданными для Editor."""
     number = item["number"]
     comment_id = item["id"]
@@ -131,6 +131,8 @@ def editor_create_change_file(item, updated, teacher):
         raise EditorError(
             f"Для комментария {number}/{comment_id} GitHub не вернул корректную дату публикации."
         )
+    if isinstance(request_timestamp, bool) or not isinstance(request_timestamp, int) or request_timestamp < 1:
+        raise EditorError("Timestamp исходного запроса должен быть положительным целым числом.")
     resource = item["url"] or (
         f"https://github.com/{OWNER}/{SOURCE_REPOSITORY}/discussions/"
         f"{number}#discussioncomment-{comment_id}"
@@ -141,6 +143,7 @@ def editor_create_change_file(item, updated, teacher):
         f"discussion_number: {number}",
         f"discussion_comment: {comment_id}",
         f"date: {date}",
+        f"timestamp: {request_timestamp}",
         "published: false",
         f"teacher: {teacher}",
         f'resource: "{resource}"',
@@ -201,7 +204,7 @@ def translate_formatter_log(log_text):
     return "\n".join(lines)
 
 
-def run_format(teacher, token, parameters):
+def run_format(teacher, token, parameters, request_timestamp):
     if not token:
         raise EditorError("GITHUB_TOKEN не настроен.")
     if not isinstance(parameters, dict):
@@ -235,7 +238,7 @@ def run_format(teacher, token, parameters):
 
     directory, originals, original_shas = load_preparation_files(teacher)
     formatter.CHANGE_DIR = WORK_DIR
-    formatter.create_change_file = lambda item, updated: editor_create_change_file(item, updated, teacher)
+    formatter.create_change_file = lambda item, updated: editor_create_change_file(item, updated, teacher, request_timestamp)
     args = argparse.Namespace(
         target_comment=targets or [],
         discussion=discussion,

@@ -234,13 +234,7 @@ def publish_manifest(filename):
         raise PublishError("MY_ADMIN_TOKEN не настроен: невозможно безопасно архивировать манифест.")
 
     source_url = f"{SOURCE_API}/contents/_output/{quote(filename, safe='')}?ref={BRANCH}"
-    source_response = requests.get(
-        source_url,
-        headers={"Accept": "application/vnd.github+json", "User-Agent": "EastLab-Discussions-Editor"},
-        timeout=TIMEOUT,
-    )
-    if source_response.status_code != 200:
-        raise PublishError(f"Не удалось получить манифест из _output: HTTP {source_response.status_code}.")
+    source_response = api_request("GET", source_url, admin_token)
     payload = source_response.json()
     output_sha = payload.get("sha")
     try:

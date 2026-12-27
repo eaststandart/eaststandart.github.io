@@ -555,7 +555,14 @@ async function loadEditorPublishManifest(path) {
     const botFlag = document.getElementById("editor-field-publish_as_bot");
     const deleteFlag = document.getElementById("editor-field-delete-manifest");
     if (publishFlag) publishFlag.checked = readEditorManifestValue(frontMatter, "published").toLowerCase() === "true";
-    if (botFlag) botFlag.checked = readEditorManifestValue(frontMatter, "publish_as_bot").toLowerCase() === "true";
+    if (botFlag) {
+      const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
+      const canPublishAsAdmin = ["eaststandart", "EastLab"].includes(teacher);
+      botFlag.checked = canPublishAsAdmin
+        ? readEditorManifestValue(frontMatter, "publish_as_bot").toLowerCase() === "true"
+        : true;
+      botFlag.disabled = !canPublishAsAdmin;
+    }
     if (deleteFlag) {
       deleteFlag.checked = false;
       deleteFlag.disabled = false;

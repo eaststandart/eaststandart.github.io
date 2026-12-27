@@ -102,13 +102,21 @@ function resetEditorForm() {
     modeSelect.innerHTML = '<option value="" disabled selected>Выберите режим</option>';
     modeSelect.classList.add("is-placeholder");
     modeSelect.disabled = true;
+    if (window.editorFormLocked && modeSelect.hasAttribute("data-lock-disabled")) {
+      modeSelect.dataset.lockDisabled = "1";
+    }
   }
 
   const requestContainer = document.getElementById("request-form-container");
   if (requestContainer) requestContainer.innerHTML = "";
 
   const submitButton = document.getElementById("submit-btn");
-  if (submitButton) submitButton.disabled = true;
+  if (submitButton) {
+    submitButton.disabled = true;
+    if (window.editorFormLocked && submitButton.hasAttribute("data-lock-disabled")) {
+      submitButton.dataset.lockDisabled = "1";
+    }
+  }
 }
 
 // Завершает успешную отправку: показывает уведомление, сбрасывает форму и возвращает статус преподавателя.

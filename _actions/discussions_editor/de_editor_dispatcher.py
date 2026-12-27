@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--scope", choices=["targets", "custom"], default="targets")
     parser.add_argument("--discussion-number")
     parser.add_argument("--comment-id")
+    parser.add_argument("--timestamp", type=int, required=True)
     args = parser.parse_args()
     parameters = {"scope": args.scope}
     if args.discussion_number is not None:
@@ -26,7 +27,7 @@ def main():
         parameters["comment_id"] = args.comment_id
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     try:
-        result = run_format(args.teacher, token, parameters)
+        result = run_format(args.teacher, token, parameters, args.timestamp)
     except EditorError as error:
         print(f"[de_editor_dispatcher] {error}", file=sys.stderr)
         return 1

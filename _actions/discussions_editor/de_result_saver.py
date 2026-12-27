@@ -8,6 +8,7 @@
 @version 1.2.0
 """
 
+import json
 import logging
 import os
 import re
@@ -19,6 +20,7 @@ RESULT_FILES = {
     "read-comment": ("utility", "discussion-comment.md"),
     "preview": ("replacer", "replacer-report.md"),
     "replace": ("replacer", "replacer-report.md"),
+    "format": ("editor", "editor-format-report.md"),
 }
 
 logger = logging.getLogger(__name__)
@@ -57,6 +59,16 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
     if not isinstance(content, str):
         raise ResultSaveError("Содержимое результата должно быть Markdown-текстом.")
 
+    prepared_files = result.get("prepared_files", {})
+    prepared_file_shas = result.get("prepared_file_shas", {})
+    if mode == "format":
+        if not isinstance(prepared_files, dict):
+            raise ResultSaveError("prepared_files должен быть словарём имён и Markdown-содержимого.")
+        if not isinstance(prepared_file_shas, dict) or set(prepared_file_shas) != set(prepared_files):
+            raise ResultSaveError("prepared_file_shas должен содержать SHA для каждого подготовленного файла.")
+    elif prepared_files or prepared_file_shas:
+        raise ResultSaveError("Подготовленные файлы допускаются только для режима format.")
+
     timestamp = _positive_integer(request_timestamp, "timestamp JSON-запроса")
     identifiers = []
 
@@ -89,6 +101,14 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
         identifiers.append(
             str(_positive_integer(discussion_number, "discussion_number"))
         )
+    elif mode == "format":
+        if comment_id not in (None, "") and discussion_number in (None, ""):
+            raise ResultSaveError("Для результата format нельзя указывать comment_id без discussion_number.")
+        if parameters.get("scope", "targets") == "custom":
+            if discussion_number not in (None, ""):
+                identifiers.append(str(_positive_integer(discussion_number, "discussion_number")))
+            if comment_id not in (None, ""):
+                identifiers.append(str(_positive_integer(comment_id, "comment_id")))
 
     artifact_name = "-".join(
         [group, mode, *identifiers, str(timestamp)]
@@ -97,6 +117,29 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
     destination = Path(editor_dir) / destination_relative
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(content, encoding="utf-8")
+
+    if mode == "format":
+        staging_dir = Path(editor_dir) / "prepublish"
+        if staging_dir.exists():
+            for old_file in staging_dir.glob("*.md"):
+                old_file.unlink()
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        for filename, file_content in prepared_files.items():
+            if not re.fullmatch(r"discussion-\d+-\d+\.md", filename):
+                raise ResultSaveError(f"Недопустимое имя подготовленного файла: {filename}.")
+            if not isinstance(file_content, str):
+                raise ResultSaveError(f"Содержимое {filename} должно быть текстом.")
+            expected_sha = prepared_file_shas[filename]
+            if expected_sha is not None and not re.fullmatch(r"[0-9a-f]{40}", str(expected_sha)):
+                raise ResultSaveError(f"Некорректный исходный SHA для {filename}.")
+            (staging_dir / filename).write_text(file_content, encoding="utf-8")
+        manifest_path = Path(editor_dir) / "prepublish-manifest.json"
+        manifest_path.write_text(
+            json.dumps(prepared_file_shas, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        logger.info("Подготовлено файлов для атомарного сохранения: %d.", len(prepared_files))
+
     logger.info(
         "Результат сохранён: %s; размер=%d символов.",
         destination_relative,

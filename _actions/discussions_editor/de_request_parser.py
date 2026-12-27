@@ -176,6 +176,22 @@ def collect_request():
             raise RequestDataError(
                 "Для read-comment обязательны номер Discussion и ID комментария."
             )
+    elif mode == "format":
+        scope = parameters.get("scope", "targets")
+        if scope not in ("targets", "custom"):
+            raise RequestDataError("Для format параметр scope должен быть targets или custom.")
+        discussion_number = parameters.get("discussion_number")
+        comment_id = parameters.get("comment_id")
+        if comment_id not in (None, "") and discussion_number in (None, ""):
+            raise RequestDataError("Укажите номер обсуждения.")
+        if scope == "targets" and (
+            discussion_number not in (None, "") or comment_id not in (None, "")
+        ):
+            raise RequestDataError("Для scope=targets поля идентификаторов должны быть пустыми.")
+        expected_identifiers = (
+            [str(value) for value in (discussion_number, comment_id) if value not in (None, "")]
+            if scope == "custom" else []
+        )
     elif group == "replacer":
         expected_identifiers = [
             str(parameters[key])
@@ -208,6 +224,7 @@ def collect_request():
         "request_file": request_file,
         "request_sha": request_sha,
         "request": request,
+        "teacher": teacher,
         "group": group,
         "mode": mode,
         "parameters": parameters,

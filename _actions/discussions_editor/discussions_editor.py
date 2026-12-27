@@ -55,6 +55,14 @@ REPLACER_PARAMETERS = {
     },
 }
 
+EDITOR_PARAMETERS = {
+    "format": {
+        "scope": "--scope",
+        "discussion_number": "--discussion-number",
+        "comment_id": "--comment-id",
+    },
+}
+
 
 class DispatcherError(Exception):
     """Ошибка выполнения запроса Редактора дискуссий."""
@@ -70,7 +78,7 @@ def configure_logging():
     )
 
 
-def run_editor_subsystem(group, mode, parameters):
+def run_editor_subsystem(group, mode, parameters, teacher):
     """Передаёт запрос специализированной подсистеме Редактора."""
     if group == "utility" and mode in UTILITY_PARAMETERS:
         dispatcher_script = "de_utility_dispatcher.py"
@@ -78,6 +86,9 @@ def run_editor_subsystem(group, mode, parameters):
     elif group == "replacer" and mode in REPLACER_PARAMETERS:
         dispatcher_script = "de_replacer_dispatcher.py"
         allowed = REPLACER_PARAMETERS[mode]
+    elif group == "editor" and mode in EDITOR_PARAMETERS:
+        dispatcher_script = "de_editor_dispatcher.py"
+        allowed = EDITOR_PARAMETERS[mode]
     else:
         raise DispatcherError(
             f"Подсистема {group}/{mode} пока не подключена. "
@@ -99,6 +110,8 @@ def run_editor_subsystem(group, mode, parameters):
         "--mode",
         mode,
     ]
+    if group == "editor":
+        command.extend(["--teacher", teacher])
     for key, option in allowed.items():
         value = parameters.get(key)
         if value is not None:
@@ -156,6 +169,7 @@ def run_dispatcher():
         request_data["group"],
         request_data["mode"],
         request_data["parameters"],
+        request_data["teacher"],
     )
 
     logger.info("Этап 3/3: проверка и сохранение результата.")

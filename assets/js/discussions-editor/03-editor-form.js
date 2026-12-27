@@ -239,9 +239,7 @@ function renderEditorModeFields(mode) {
           defaultValue: "targets",
           choices: [
             { value: "targets", label: "targets" },
-            { value: "all", label: "all" },
-            { value: "discussion", label: "discussion" },
-            { value: "comment", label: "comment" }
+            { value: "custom", label: "custom" }
           ]
         }
       }}
@@ -288,11 +286,14 @@ function updateFormatScopeFields() {
   const discussionField = document.getElementById("editor-field-discussion_number");
   const commentField = document.getElementById("editor-field-comment_id");
 
-  discussionField.required = scope === "discussion" || scope === "comment";
-  discussionField.disabled = !discussionField.required;
-  commentField.required = scope === "comment";
-  commentField.disabled = !commentField.required;
+  const useTargets = scope === "targets";
+  discussionField.required = false;
+  commentField.required = false;
+  discussionField.disabled = useTargets;
+  commentField.disabled = useTargets;
 
-  if (discussionField.disabled) discussionField.value = "";
-  if (commentField.disabled) commentField.value = "";
+  if (useTargets) {
+    discussionField.value = "";
+    commentField.value = "";
+  }
 }

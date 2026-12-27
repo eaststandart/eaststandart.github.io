@@ -416,7 +416,8 @@ function appendEditorPublishFlags() {
   const parametersBlock = document.getElementById("editor-parameters-block");
   const submitButton = document.getElementById("submit-btn");
   submitButton.className = "btn";
-  parametersBlock.insertBefore(block, submitButton);
+  parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
+  block.appendChild(submitButton);
 }
 
 function restoreEditorSubmitButton() {
@@ -425,7 +426,12 @@ function restoreEditorSubmitButton() {
   const publishBlock = document.getElementById("editor-publish-block");
   const submitButton = document.getElementById("submit-btn");
 
-  if (publishBlock) publishBlock.remove();
+  if (publishBlock) {
+    if (submitButton && publishBlock.contains(submitButton)) {
+      publishBlock.removeChild(submitButton);
+    }
+    publishBlock.remove();
+  }
   if (submitButton) {
     submitButton.className = "btn-big btn-save";
     submitButton.textContent = "Отправить запрос";

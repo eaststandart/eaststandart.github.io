@@ -87,7 +87,9 @@ async function submitEditorRequest() {
                 ? "-"
                 : ""
             )
-          : "";
+          : selectedEditorMode === "build-map" && parameters.discussion_number
+            ? parameters.discussion_number + "-"
+            : "";
       const filename = "request-" + selectedEditorGroup + "-" +
         selectedEditorMode + "-" + requestIdentifiers + timestamp + ".json";
       response = await fetch(requestUrl + "/" + filename, {

@@ -26,7 +26,7 @@ let selectedEditorMode = "";
 
 function initDiscussionsEditor() {
   document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
-    button.disabled = false;
+    button.disabled = Boolean(window.editorFormLocked);
   });
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;

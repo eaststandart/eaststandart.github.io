@@ -56,8 +56,8 @@ async function submitEditorRequest() {
     showNotify("Укажите номер обсуждения", "error");
     return;
   }
-  if (selectedEditorGroup !== "utility") {
-    showNotify("Группы Replacer и Editor пока не подключены к обработчикам. Запрос не отправлен.", "error");
+  if (!["utility", "replacer"].includes(selectedEditorGroup)) {
+    showNotify("Группа Editor пока не подключена к обработчикам. Запрос не отправлен.", "error");
     return;
   }
   if (selectedEditorMode === "build-map" && parameters.comment_id) {

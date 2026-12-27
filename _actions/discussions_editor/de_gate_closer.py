@@ -29,9 +29,9 @@ REQUEST_NAME_PATTERN = re.compile(
     r"(?:(\d+)-)?(?:(\d+)-)?(\d+)\.json$"
 )
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
-RESULT_PATHS = {"_data/discussion-map.md"}
-RESULT_COMMENT_PATTERN = re.compile(
-    r"^_data/discussion-comment-\d+-\d+-\d+\.md$"
+RESULT_PATH_PATTERN = re.compile(
+    r"^_data/(?:utility-build-map(?:-\\d+)?|utility-read-comment-\\d+-\\d+|"
+    r"replacer-(?:preview|replace)(?:-\\d+){0,2})-\\d+\\.md$"
 )
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
@@ -82,8 +82,8 @@ def close_gate(
     if not isinstance(request_sha, str) or not SHA_PATTERN.fullmatch(request_sha):
         raise GateCloserError("SHA обработанного запроса имеет недопустимый формат.")
     if (
-        result_path not in RESULT_PATHS
-        and not RESULT_COMMENT_PATTERN.fullmatch(result_path)
+        not isinstance(result_path, str)
+        or not RESULT_PATH_PATTERN.fullmatch(result_path)
     ):
         raise GateCloserError("Недопустимый путь результата для сохранения.")
 

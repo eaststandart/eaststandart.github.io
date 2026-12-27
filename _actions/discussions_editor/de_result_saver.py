@@ -10,6 +10,7 @@
 
 import logging
 import os
+import re
 from pathlib import Path
 
 
@@ -53,6 +54,13 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
                 "Для результата read-comment нужны discussion_number и comment_id."
             )
         if (
+            not re.fullmatch(r"\d+", str(discussion_number))
+            or not re.fullmatch(r"\d+", str(comment_id))
+        ):
+            raise ResultSaveError(
+                "Для результата read-comment нужны числовые discussion_number и comment_id."
+            )
+        if (
             isinstance(request_timestamp, bool)
             or not isinstance(request_timestamp, int)
             or request_timestamp < 1
@@ -61,7 +69,7 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
                 "Для результата read-comment нужен корректный timestamp JSON-запроса."
             )
         artifact_name = (
-            f"discussion-comment-{discussion_number}-{comment_id}_{request_timestamp}"
+            f"discussion-comment-{discussion_number}-{comment_id}-{request_timestamp}"
         )
         destination_relative = f"_data/{artifact_name}.md"
     else:

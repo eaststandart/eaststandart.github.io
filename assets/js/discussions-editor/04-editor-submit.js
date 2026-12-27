@@ -64,6 +64,7 @@ async function submitEditorRequest() {
     editorRequestRepository + "/contents/_input";
   setEditorFormLock(true);
   button.textContent = "Отправка запроса...";
+  showNotify("Запрос отправляется...", "info");
   let requestSent = false;
   try {
     let timestamp = Math.floor(Date.now() / 1000);

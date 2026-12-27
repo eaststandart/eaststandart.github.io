@@ -9,6 +9,7 @@
 """
 
 import base64
+import json
 import logging
 import os
 import re
@@ -174,11 +175,53 @@ def close_gate(
         if request_match.group(2) == "format":
             staging_dir = EDITOR_DIR / "prepublish"
             prepared_files = sorted(staging_dir.glob("discussion-*.md"))
+            manifest_path = EDITOR_DIR / "prepublish-manifest.json"
+            if not manifest_path.is_file():
+                raise GateCloserError("Не найден манифест SHA подготовленных файлов.")
+            try:
+                expected_shas = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError) as error:
+                raise GateCloserError(f"Не удалось прочитать манифест SHA: {error}") from error
+            if not isinstance(expected_shas, dict) or set(expected_shas) != {
+                item.name for item in prepared_files
+            }:
+                raise GateCloserError("Состав манифеста SHA не совпадает с подготовленными файлами.")
+
             for prepared_file in prepared_files:
                 if not re.fullmatch(r"discussion-\d+-\d+\.md", prepared_file.name):
                     raise GateCloserError(
                         f"Недопустимое имя подготовленного файла: {prepared_file.name}."
                     )
+                expected_sha = expected_shas[prepared_file.name]
+                if expected_sha is not None and not re.fullmatch(r"[0-9a-f]{40}", str(expected_sha)):
+                    raise GateCloserError(f"Некорректный исходный SHA файла {prepared_file.name}.")
+
+                current_url = (
+                    f"{API_BASE}/contents/_discussions/editor/prepublish/"
+                    f"{quote(prepared_file.name, safe='')}?ref={parent_sha}"
+                )
+                try:
+                    current_response = session.get(current_url, timeout=REQUEST_TIMEOUT)
+                except requests.RequestException as error:
+                    raise GateCloserError(
+                        f"Не удалось проверить актуальность {prepared_file.name}: {error}"
+                    ) from error
+
+                if expected_sha is None:
+                    if current_response.status_code != 404:
+                        raise GateCloserError(
+                            f"Файл {prepared_file.name} появился в исходном репозитории во время обработки; "
+                            "сохранение отменено во избежание перезаписи."
+                        )
+                elif (
+                    current_response.status_code != 200
+                    or current_response.json().get("sha") != expected_sha
+                ):
+                    raise GateCloserError(
+                        f"Файл {prepared_file.name} изменился в исходном репозитории во время обработки; "
+                        "сохранение отменено, ручные изменения сохранены."
+                    )
+
                 prepared_blob = _request(
                     session,
                     "POST",

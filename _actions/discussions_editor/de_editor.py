@@ -137,12 +137,12 @@ def editor_create_change_file(item, updated):
     )
     lines = [
         "---",
+        "publish_as_bot: false",
         f"discussion_number: {number}",
         f"discussion_comment: {comment_id}",
-        f'resource: "{resource}"',
         f"date: {date}",
-        "publish_as_bot: false",
         "published: false",
+        f'resource: "{resource}"',
         "---",
         "",
         "### Текущее отображение",

@@ -305,7 +305,10 @@ def publish_manifest(filename):
     if not re.fullmatch(r"[1-9]\d*", metadata.get("timestamp", "")):
         raise PublishError("Timestamp манифеста имеет неверный формат.")
 
-    publish_as_bot = metadata.get("publish_as_bot", "").lower() == "true"
+    publish_as_bot_value = metadata.get("publish_as_bot", "false").lower()
+    if publish_as_bot_value not in ("true", "false"):
+        raise PublishError("Поле publish_as_bot должно иметь значение true или false.")
+    publish_as_bot = publish_as_bot_value == "true"
     if publish_as_bot:
         token = bot_token
         if not token:

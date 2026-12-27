@@ -156,14 +156,14 @@ async function submitEditorPublishManifest() {
     return;
   }
 
+  const deleteRequested =
+    document.getElementById("editor-field-delete-manifest")?.checked === true;
   const date = document.getElementById("editor-field-date")?.value.trim() || "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+  if (!deleteRequested && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     showNotify("Укажите дату в формате YYYY-MM-DD.", "error");
     return;
   }
 
-  const deleteRequested =
-    document.getElementById("editor-field-delete-manifest")?.checked === true;
   const publishRequested =
     document.getElementById("editor-field-published")?.checked === true;
   const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";

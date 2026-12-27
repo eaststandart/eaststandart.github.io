@@ -96,7 +96,7 @@ def comments(token, number):
       repository(owner: $owner, name: $repo) {
         discussion(number: $number) {
           comments(first: 100, after: $after) {
-            nodes { id databaseId body url }
+            nodes { id databaseId body url createdAt }
             pageInfo { hasNextPage endCursor }
           }
         }
@@ -115,7 +115,7 @@ def replies(token, node_id):
       node(id: $id) {
         ... on DiscussionComment {
           replies(first: 100, after: $after) {
-            nodes { id databaseId body url }
+            nodes { id databaseId body url createdAt }
             pageInfo { hasNextPage endCursor }
           }
         }
@@ -380,6 +380,7 @@ def collect(token, args):
                     "node_id": node.get("id"),
                     "id": cid,
                     "url": node.get("url", ""),
+                    "created_at": node.get("createdAt", ""),
                     "body": node.get("body") or "",
                 })
 

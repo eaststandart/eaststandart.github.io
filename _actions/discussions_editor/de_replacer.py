@@ -273,21 +273,25 @@ def write_all_preview_report(results, search_text, text_mode):
             f"- Объектов с совпадениями: {len(matched)}",
             f"- Точных совпадений: {occurrences}",
             "",
-            "| Тип объекта | ID комментария | Совпадений | Фрагмент | Ссылка |",
-            "|---|---:|---:|---|---|",
+            "| Дискуссия | Найдено в | Фрагмент текста |",
+            "|---|---|---|",
         ])
         for item in matched:
+            count = count_matches(item["body"], search_text, text_mode)
             lines.append(
-                "| {kind} | {comment_id} | {count} | {excerpt} | [Открыть]({url}) |".format(
-                    kind=markdown_cell(item["kind"]),
-                    comment_id=item["database_id"] if item["database_id"] is not None else "—",
-                    count=count_matches(item["body"], search_text, text_mode),
+                "| {discussion} | {found_in} | {excerpt} |".format(
+                    discussion=discussion_cell(discussion["number"], item),
+                    found_in=found_in_cell(item, count),
                     excerpt=markdown_cell(excerpt_for(item["body"], search_text, text_mode)),
-                    url=item["url"],
                 )
             )
         if not matched:
-            lines.append("| Совпадений не найдено | — | 0 | — | — |")
+            lines.append(
+                "| [{number}]({url}) | Совпадений не найдено / 0 | — |".format(
+                    number=discussion["number"],
+                    url=discussion.get("url", ""),
+                )
+            )
         lines.append("")
     lines[7:7] = [
         f"- Дискуссий с совпадениями: {discussions_with_matches}",
@@ -327,16 +331,16 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
             continue
         lines.extend([
             f"## [#{discussion['number']}: {markdown_cell(discussion.get('title'))}]({discussion.get('url')})",
-            "| Тип объекта | ID комментария | Совпадений до замены | Ссылка |",
-            "|---|---:|---:|---|",
+            "| Дискуссия | Найдено в | Фрагмент текста |",
+            "|---|---|---|",
         ])
         for item in changed:
+            count = count_matches(item["body"], search_text, text_mode)
             lines.append(
-                "| {kind} | {comment_id} | {count} | [Открыть]({url}) |".format(
-                    kind=markdown_cell(item["kind"]),
-                    comment_id=item["database_id"] if item["database_id"] is not None else "—",
-                    count=count_matches(item["body"], search_text, text_mode),
-                    url=item["url"],
+                "| {discussion} | {found_in} | {excerpt} |".format(
+                    discussion=discussion_cell(discussion["number"], item),
+                    found_in=found_in_cell(item, count),
+                    excerpt=markdown_cell(excerpt_for(item["body"], search_text, text_mode)),
                 )
             )
         lines.append("")
@@ -407,6 +411,16 @@ def process_all(token, search_text, replacement_text, apply, text_mode):
 def markdown_cell(value):
     return str(value or "").replace("|", r"\|").replace("\r", " ").replace("\n", " ").strip()
 
+def discussion_cell(number, item):
+    value = str(number)
+    if item["database_id"] is not None:
+        value += f"-{item['database_id']}"
+    return f"[{value}]({item['url']})"
+
+
+def found_in_cell(item, count):
+    return f"{markdown_cell(item['kind'])} / {count}"
+
 
 def excerpt(body):
     position = body.find(TARGET_PHRASE)
@@ -448,22 +462,27 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         "",
         "Заголовок дискуссии не проверялся и не изменялся. Другие варианты написания EastLab не затрагивались.",
         "",
-        "| Тип объекта | ID комментария | Совпадений | Фрагмент | Ссылка |",
-        "|---|---:|---:|---|---|",
+        "| Дискуссия | Найдено в | Фрагмент текста |",
+        "|---|---|---|",
     ])
     if matched:
         for item in matched:
+            count = count_matches(item["body"], TARGET_PHRASE, text_mode)
             lines.append(
-                "| {kind} | {comment_id} | {count} | {excerpt} | [Открыть]({url}) |".format(
-                    kind=markdown_cell(item["kind"]),
-                    comment_id=item["database_id"] if item["database_id"] is not None else "—",
-                    count=count_matches(item["body"], TARGET_PHRASE, text_mode),
+                "| {discussion} | {found_in} | {excerpt} |".format(
+                    discussion=discussion_cell(number, item),
+                    found_in=found_in_cell(item, count),
                     excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE, text_mode)),
-                    url=item["url"],
                 )
             )
     else:
-        lines.append("| Совпадений не найдено | — | 0 | — | — |")
+        lines.append(
+            "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено / 0 | — |".format(
+                number=number,
+                owner=OWNER,
+                repository=REPOSITORY,
+            )
+        )
 
     os.makedirs("discussion-output", exist_ok=True)
     with open(REPORT_FILE, "w", encoding="utf-8") as report:

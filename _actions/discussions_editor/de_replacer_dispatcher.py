@@ -37,7 +37,7 @@ def build_argument_parser():
     parser.add_argument("--group", choices=("replacer",), required=True)
     parser.add_argument("--mode", choices=("preview", "replace"), required=True)
     parser.add_argument("--search-text", required=True)
-    parser.add_argument("--replacement-text", required=True)
+    parser.add_argument("--replacement-text")
     parser.add_argument(
         "--text-mode",
         choices=("string", "multiline"),

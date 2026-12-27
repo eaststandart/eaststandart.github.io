@@ -6,11 +6,11 @@
 # @author  EastLab
 # @version 1.0.0
 # ==============================================================================
-name: GitHub Discussion Editor
+name: EastLab Discussions Editor Receiver
 
 on:
   repository_dispatch:
-    types: [discussions-editor-request]
+    types: [editor-notify]
   workflow_dispatch:
     inputs:
       mode:
@@ -53,6 +53,10 @@ on:
 permissions:
   contents: write
   discussions: write
+
+concurrency:
+  group: discussions-editor-receiver
+  cancel-in-progress: false
 
 jobs:
   discussion-editor:
@@ -172,25 +176,25 @@ jobs:
       - name: Install dependencies
         run: python -m pip install requests
 
-      - name: Run Discussions Editor pipeline
-        id: editor-pipeline
+      - name: Run Discussions Editor Dispatcher
+        id: editor-dispatcher
         env:
           REQUEST_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python _actions/discussions_editor/discussion_editor_pipeline.py
+        run: python _actions/discussions_editor/discussions_editor_dispatcher.py
 
       - name: Upload request result
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.editor-pipeline.outputs.artifact_name }}
-          path: ${{ steps.editor-pipeline.outputs.artifact_path }}
+          name: ${{ steps.editor-dispatcher.outputs.artifact_name }}
+          path: ${{ steps.editor-dispatcher.outputs.artifact_path }}
           if-no-files-found: error
           retention-days: 7
 
       - name: Close processed request gate
         env:
           MY_ADMIN_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-          REQUEST_FILE: ${{ steps.editor-pipeline.outputs.request_file }}
-          REQUEST_SHA: ${{ steps.editor-pipeline.outputs.request_sha }}
-          RESULT_PATH: ${{ steps.editor-pipeline.outputs.result_path }}
+          REQUEST_FILE: ${{ steps.editor-dispatcher.outputs.request_file }}
+          REQUEST_SHA: ${{ steps.editor-dispatcher.outputs.request_sha }}
+          RESULT_PATH: ${{ steps.editor-dispatcher.outputs.result_path }}
         run: python _actions/discussions_editor/de_gate_closer.py

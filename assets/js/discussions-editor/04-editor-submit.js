@@ -56,8 +56,11 @@ async function submitEditorRequest() {
     showNotify("Укажите номер обсуждения", "error");
     return;
   }
-  if (!["utility", "replacer"].includes(selectedEditorGroup)) {
-    showNotify("Группа Editor пока не подключена к обработчикам. Запрос не отправлен.", "error");
+  const supportedRequest =
+    ["utility", "replacer"].includes(selectedEditorGroup) ||
+    (selectedEditorGroup === "editor" && selectedEditorMode === "format");
+  if (!supportedRequest) {
+    showNotify("Выбранный режим пока не подключён к обработчикам. Запрос не отправлен.", "error");
     return;
   }
   if (selectedEditorMode === "build-map" && parameters.comment_id) {
@@ -77,7 +80,8 @@ async function submitEditorRequest() {
       const request = { timestamp, teacher, group: selectedEditorGroup, mode: selectedEditorMode, parameters };
       const requestIdentifiers = selectedEditorMode === "read-comment"
         ? parameters.discussion_number + "-" + parameters.comment_id + "-"
-        : selectedEditorGroup === "replacer"
+        : selectedEditorGroup === "replacer" ||
+          (selectedEditorGroup === "editor" && selectedEditorMode === "format" && parameters.scope === "custom")
           ? [
               parameters.discussion_number,
               parameters.comment_id

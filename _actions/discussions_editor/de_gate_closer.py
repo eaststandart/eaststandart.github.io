@@ -28,7 +28,7 @@ REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 RESULT_PATHS = {"_data/discussion-map.md"}
 RESULT_COMMENT_PATTERN = re.compile(
-    r"^_data/discussion-comment-\\d+-\\d+_\\d+\\.md$"
+    r"^_data/discussion-comment-\d+-\d+_\d+\.md$"
 )
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
@@ -228,7 +228,7 @@ if __name__ == "__main__":
     try:
         main()
     except (GateCloserError, OSError, ValueError, KeyError):
-        logging.getLogger("discussions_editor").exception(
+        logger.exception(
             "Закрытие шлюза запроса завершилось с ошибкой."
         )
         raise SystemExit(1)

@@ -179,7 +179,7 @@ def close_gate(
         if request_match.group(2) == "format":
             staging_dir = EDITOR_DIR / "prepublish"
             prepared_files = sorted(staging_dir.glob("discussion-*.md"))
-            manifest_path = EDITOR_DIR / "prepublish-manifest.json"
+            manifest_path = EDITOR_DIR / f"prepublish-manifest-{request_teacher}.json"
             if not manifest_path.is_file():
                 raise GateCloserError("Не найден манифест SHA подготовленных файлов.")
             try:

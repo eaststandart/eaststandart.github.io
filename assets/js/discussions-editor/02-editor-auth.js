@@ -62,6 +62,7 @@ function submitToken() {
 // ФУНКЦИЯ: showEditor
 // НАЗНАЧЕНИЕ: Открывает рабочую область редактора и запускает проверку доступа.
 function showEditor() {
+  setEditorFormLock(true);
   showNotify("Загрузка редактора...", "info");
 
   document.getElementById("auth-section").classList.add("hidden");
@@ -106,6 +107,7 @@ function checkTeacherAuthorization() {
     if (!allowedTeachers.includes(userLogin)) {
       showNotify("Доступ заблокирован!", "error");
       localStorage.removeItem("github_discussions_editor_token");
+      setEditorFormLock(false);
       return;
     }
 
@@ -115,10 +117,15 @@ function checkTeacherAuthorization() {
       initDiscussionsEditor();
     }
 
-    showNotify("👨‍🎓 Преподаватель: " + userLogin, "info");
+    showNotify("Преподаватель: " + userLogin, "info");
+    setEditorFormLock(false);
+    if (typeof initDiscussionsEditor === "function") {
+      initDiscussionsEditor();
+    }
   })
   .catch(err => {
     console.error(err);
     showNotify("Ошибка идентификации!", "error");
+    setEditorFormLock(false);
   });
 }

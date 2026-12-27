@@ -5,11 +5,11 @@
 @about   Модуль закрытия шлюза запросов Редактора дискуссий.
 @purpose После успешной обработки и загрузки Artifact атомарно сохраняет результат и удаляет обработанный JSON-запрос из _output через GitHub Git Database API.
 @author  EastLab
-@version 1.0.0
+@version 1.1.0
 """
 
 import base64
-import hashlib
+import logging
 import os
 import re
 import sys
@@ -25,11 +25,13 @@ BRANCH = "main"
 EDITOR_DIR = Path("_editor")
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
-RESULT_PATHS = {
-    "_data/discussion-map.md",
-    "_data/discussion-comment.md",
-}
+SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
+RESULT_PATHS = {"_data/discussion-map.md"}
+RESULT_COMMENT_PATTERN = re.compile(
+    r"^_data/discussion-comment-\d+-\d+_\d+\.md$"
+)
 REQUEST_TIMEOUT = 30
+logger = logging.getLogger(__name__)
 
 
 class GateCloserError(Exception):
@@ -58,14 +60,9 @@ def _request(session, method, url, **kwargs):
     return response
 
 
-def _git_blob_sha(content):
-    """Вычисляет Git SHA-1 blob для проверки исходного запроса."""
-    header = b"blob " + str(len(content)).encode("ascii") + bytes([0])
-    return hashlib.sha1(header + content).hexdigest()
-
-
 def close_gate(
     request_file,
+    request_sha,
     result_path,
     processing_confirmed=False,
 ):
@@ -79,28 +76,28 @@ def close_gate(
         or not REQUEST_NAME_PATTERN.fullmatch(request_file)
     ):
         raise GateCloserError("Имя файла запроса имеет недопустимый формат.")
-    if result_path not in RESULT_PATHS:
+    if not isinstance(request_sha, str) or not SHA_PATTERN.fullmatch(request_sha):
+        raise GateCloserError("SHA обработанного запроса имеет недопустимый формат.")
+    if (
+        result_path not in RESULT_PATHS
+        and not RESULT_COMMENT_PATTERN.fullmatch(result_path)
+    ):
         raise GateCloserError("Недопустимый путь результата для сохранения.")
 
-    local_request = EDITOR_DIR / "_output" / request_file
     local_result = EDITOR_DIR / result_path
-    if not local_request.is_file():
-        raise GateCloserError(
-            f"Запрос {request_file} отсутствует в локальной копии _output."
-        )
     if not local_result.is_file():
         raise GateCloserError(
-            f"Результат {result_path} отсутствует в локальной копии Редактора."
+            f"Результат {result_path} отсутствует в рабочем каталоге."
         )
 
-    token = os.environ.get("MY_FINE_TOKEN", "").strip()
+    token = os.environ.get("MY_ADMIN_TOKEN", "").strip()
     if not token:
-        raise GateCloserError("Токен MY_FINE_TOKEN не найден. Очистка отменена.")
+        raise GateCloserError("Токен MY_ADMIN_TOKEN не найден. Очистка отменена.")
 
-    request_content = local_request.read_bytes()
+    logger.info("Подготовка закрытия запроса %s.", request_file)
+    logger.info("Результат для сохранения: %s.", result_path)
     result_content = local_result.read_bytes()
-    expected_request_sha = _git_blob_sha(request_content)
-
+    logger.info("Локальный результат получен: %d байт.", len(result_content))
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
@@ -117,6 +114,7 @@ def close_gate(
             f"{API_BASE}/git/ref/heads/{BRANCH}",
         )
         parent_sha = ref_response.json()["object"]["sha"]
+        logger.info("Текущий commit ветки %s: %s.", BRANCH, parent_sha)
 
         commit_response = _request(
             session,
@@ -131,12 +129,14 @@ def close_gate(
         )
         request_response = _request(session, "GET", request_url)
         actual_request_sha = request_response.json().get("sha")
-        if actual_request_sha != expected_request_sha:
+        if actual_request_sha != request_sha:
             raise GateCloserError(
-                "SHA запроса в удалённом _output не совпадает с обработанным "
-                "файлом. Возможно, запрос изменился; очистка отменена."
+                "SHA запроса в удалённом _output не совпадает с SHA, "
+                "полученным при обработке. Возможно, запрос изменился; "
+                "очистка отменена."
             )
 
+        logger.info("SHA запроса подтверждён: %s.", request_file)
         blob_response = _request(
             session,
             "POST",
@@ -147,6 +147,7 @@ def close_gate(
             },
         )
         result_blob_sha = blob_response.json().get("sha")
+        logger.info("Blob результата создан: %s.", result_blob_sha)
         if not result_blob_sha:
             raise GateCloserError("GitHub не вернул SHA сохранённого результата.")
 
@@ -190,6 +191,7 @@ def close_gate(
         if not new_commit_sha:
             raise GateCloserError("GitHub не вернул SHA завершающего коммита.")
 
+        logger.info("Создан commit завершения запроса: %s.", new_commit_sha)
         _request(
             session,
             "PATCH",
@@ -197,17 +199,26 @@ def close_gate(
             json={"sha": new_commit_sha, "force": False},
         )
 
-    print(
-        f"Запрос {request_file} завершён. "
-        f"Результат сохранён в {result_path}; файл удалён из _output."
+    logger.info(
+        "Запрос %s завершён. Результат сохранён в %s; файл удалён из _output.",
+        request_file,
+        result_path,
     )
 
 
 def main():
+    logging.basicConfig(
+        level=logging.INFO,
+        format="[%(name)s] %(message)s",
+        stream=sys.stdout,
+        force=True,
+    )
     request_file = os.environ.get("REQUEST_FILE", "").strip()
+    request_sha = os.environ.get("REQUEST_SHA", "").strip()
     result_path = os.environ.get("RESULT_PATH", "").strip()
     close_gate(
         request_file,
+        request_sha,
         result_path,
         processing_confirmed=True,
     )
@@ -216,6 +227,8 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (GateCloserError, OSError, ValueError, KeyError) as error:
-        print(f"Discussion Editor gate closer error: {error}", file=sys.stderr)
+    except (GateCloserError, OSError, ValueError, KeyError):
+        logger.exception(
+            "Закрытие шлюза запроса завершилось с ошибкой."
+        )
         raise SystemExit(1)

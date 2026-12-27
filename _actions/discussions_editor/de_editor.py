@@ -121,6 +121,58 @@ def parse_targets(config):
     return targets
 
 
+def editor_create_change_file(item, updated):
+    """Создаёт подготовленный файл с метаданными для Editor."""
+    number = item["number"]
+    comment_id = item["id"]
+    created_at = item.get("created_at", "")
+    date = created_at[:10] if isinstance(created_at, str) else ""
+    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date):
+        raise EditorError(
+            f"Для комментария {number}/{comment_id} GitHub не вернул корректную дату публикации."
+        )
+    resource = item["url"] or (
+        f"https://github.com/{OWNER}/{SOURCE_REPOSITORY}/discussions/"
+        f"{number}#discussioncomment-{comment_id}"
+    )
+    lines = [
+        "---",
+        f"discussion_number: {number}",
+        f"discussion_comment: {comment_id}",
+        f'resource: "{resource}"',
+        f"date: {date}",
+        "publish_as_bot: false",
+        "published: false",
+        "---",
+        "",
+        "### Текущее отображение",
+        "",
+        formatter.markdown_code_block(item["body"]),
+        "",
+        "### После форматирования",
+        "",
+        formatter.markdown_code_block(updated),
+        "",
+    ]
+    directory = formatter.CHANGE_DIR / "_prepublish"
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"discussion-{number}-{comment_id}.md"
+    if path.exists():
+        existing = path.read_text(encoding="utf-8")
+        refreshed = formatter.update_current_display(existing, item["body"])
+        if refreshed == existing:
+            print(f"Unchanged: {path}")
+            return "unchanged"
+        path.write_text(refreshed, encoding="utf-8")
+        print(f"Updated current display (preserved formatted section): {path}")
+        return "updated"
+    if updated == item["body"]:
+        return "unchanged"
+    path.write_text("\\n".join(lines), encoding="utf-8")
+    print(f"Created: {path}")
+    return "created"
+
+
 def run_format(teacher, token, parameters):
     if not token:
         raise EditorError("GITHUB_TOKEN не настроен.")
@@ -155,6 +207,7 @@ def run_format(teacher, token, parameters):
 
     directory, originals, original_shas = load_preparation_files()
     formatter.CHANGE_DIR = WORK_DIR
+    formatter.create_change_file = editor_create_change_file
     args = argparse.Namespace(
         target_comment=targets or [],
         discussion=discussion,

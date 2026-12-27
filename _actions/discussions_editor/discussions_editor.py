@@ -179,6 +179,7 @@ def run_dispatcher():
         result,
         RESULT_DIR,
         request_data["request"]["timestamp"],
+        request_data["teacher"],
     )
 
     output_path = os.environ.get("GITHUB_OUTPUT")

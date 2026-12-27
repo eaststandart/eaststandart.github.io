@@ -224,14 +224,18 @@ def matching_rows(
         if end < len(text):
             excerpt += "…"
 
+        discussion_value = str(discussion["number"])
+        if comment_id is not None:
+            discussion_value += f"-{comment_id}"
+        discussion_link = "[{value}]({url})".format(
+            value=markdown_cell(discussion_value),
+            url=url or discussion.get("url", ""),
+        )
         rows.append(
-            "| {number} | {kind} | {comment_id} | {matched} | {excerpt} | [Открыть]({url}) |".format(
-                number=discussion["number"],
+            "| {discussion} | {kind} | {excerpt} |".format(
+                discussion=discussion_link,
                 kind=markdown_cell(object_type),
-                comment_id=comment_id if comment_id is not None else "—",
-                matched=markdown_cell(match.group(0)),
                 excerpt=markdown_cell(excerpt),
-                url=url or discussion.get("url", ""),
             )
         )
     return rows
@@ -392,14 +396,14 @@ def build_occurrence_map(
         "",
         "Для заголовка дискуссии и основного сообщения ID комментария не применяется.",
         "",
-        "| Дискуссия № | Где найдено | ID комментария | Совпадение | Фрагмент текста | Ссылка |",
-        "|---:|---|---:|---|---|---|",
+        "| Дискуссия | Найдено в | Фрагмент текста |",
+        "|---|---|---|",
     ]
     content = "\n".join(
         header
         + (
             rows
-            or ["| — | Совпадений не найдено | — | — | — | — |"]
+            or ["| — | Совпадений не найдено | — |"]
         )
     ) + "\n"
 

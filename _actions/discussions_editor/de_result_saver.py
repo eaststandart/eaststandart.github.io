@@ -8,6 +8,7 @@
 @version 1.2.0
 """
 
+import json
 import logging
 import os
 import re
@@ -59,10 +60,13 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
         raise ResultSaveError("Содержимое результата должно быть Markdown-текстом.")
 
     prepared_files = result.get("prepared_files", {})
+    prepared_file_shas = result.get("prepared_file_shas", {})
     if mode == "format":
         if not isinstance(prepared_files, dict):
             raise ResultSaveError("prepared_files должен быть словарём имён и Markdown-содержимого.")
-    elif prepared_files:
+        if not isinstance(prepared_file_shas, dict) or set(prepared_file_shas) != set(prepared_files):
+            raise ResultSaveError("prepared_file_shas должен содержать SHA для каждого подготовленного файла.")
+    elif prepared_files or prepared_file_shas:
         raise ResultSaveError("Подготовленные файлы допускаются только для режима format.")
 
     timestamp = _positive_integer(request_timestamp, "timestamp JSON-запроса")
@@ -125,7 +129,15 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
                 raise ResultSaveError(f"Недопустимое имя подготовленного файла: {filename}.")
             if not isinstance(file_content, str):
                 raise ResultSaveError(f"Содержимое {filename} должно быть текстом.")
+            expected_sha = prepared_file_shas[filename]
+            if expected_sha is not None and not re.fullmatch(r"[0-9a-f]{40}", str(expected_sha)):
+                raise ResultSaveError(f"Некорректный исходный SHA для {filename}.")
             (staging_dir / filename).write_text(file_content, encoding="utf-8")
+        manifest_path = Path(editor_dir) / "prepublish-manifest.json"
+        manifest_path.write_text(
+            json.dumps(prepared_file_shas, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
         logger.info("Подготовлено файлов для атомарного сохранения: %d.", len(prepared_files))
 
     logger.info(

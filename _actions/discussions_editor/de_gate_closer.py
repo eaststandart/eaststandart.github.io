@@ -154,26 +154,61 @@ def close_gate(
         if not result_blob_sha:
             raise GateCloserError("GitHub не вернул SHA сохранённого результата.")
 
+        tree_entries = [
+            {
+                "path": f"_output/{request_file}",
+                "mode": "100644",
+                "type": "blob",
+                "sha": None,
+            },
+            {
+                "path": result_path,
+                "mode": "100644",
+                "type": "blob",
+                "sha": result_blob_sha,
+            },
+        ]
+
+        request_match = REQUEST_NAME_PATTERN.fullmatch(request_file)
+        if request_match.group(2) == "format":
+            staging_dir = EDITOR_DIR / "prepublish"
+            prepared_files = sorted(staging_dir.glob("discussion-*.md"))
+            for prepared_file in prepared_files:
+                if not re.fullmatch(r"discussion-\\d+-\\d+\\.md", prepared_file.name):
+                    raise GateCloserError(
+                        f"Недопустимое имя подготовленного файла: {prepared_file.name}."
+                    )
+                prepared_blob = _request(
+                    session,
+                    "POST",
+                    f"{API_BASE}/git/blobs",
+                    json={
+                        "content": base64.b64encode(prepared_file.read_bytes()).decode("ascii"),
+                        "encoding": "base64",
+                    },
+                ).json().get("sha")
+                if not prepared_blob:
+                    raise GateCloserError(
+                        f"GitHub не вернул SHA файла {prepared_file.name}."
+                    )
+                tree_entries.append({
+                    "path": f"_discussions/editor/prepublish/{prepared_file.name}",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": prepared_blob,
+                })
+            logger.info(
+                "Подготовленные файлы для записи в исходный репозиторий: %d.",
+                len(prepared_files),
+            )
+
         tree_response = _request(
             session,
             "POST",
             f"{API_BASE}/git/trees",
             json={
                 "base_tree": base_tree_sha,
-                "tree": [
-                    {
-                        "path": f"_output/{request_file}",
-                        "mode": "100644",
-                        "type": "blob",
-                        "sha": None,
-                    },
-                    {
-                        "path": result_path,
-                        "mode": "100644",
-                        "type": "blob",
-                        "sha": result_blob_sha,
-                    },
-                ],
+                "tree": tree_entries,
             },
         )
         new_tree_sha = tree_response.json().get("sha")

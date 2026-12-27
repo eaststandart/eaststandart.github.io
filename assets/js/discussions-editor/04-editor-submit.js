@@ -71,7 +71,10 @@ async function submitEditorRequest() {
     let response = null;
     for (let attempt = 0; attempt < 5; attempt++) {
       const request = { timestamp, teacher, group: selectedEditorGroup, mode: selectedEditorMode, parameters };
-      const filename = "request-" + timestamp + ".json";
+      const requestIdentifiers = selectedEditorMode === "read-comment"
+        ? parameters.discussion_number + "-" + parameters.comment_id + "-"
+        : "";
+      const filename = "request-" + requestIdentifiers + timestamp + ".json";
       response = await fetch(requestUrl + "/" + filename, {
         method: "PUT",
         headers: {
@@ -80,7 +83,7 @@ async function submitEditorRequest() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          message: "Queue Discussions Editor request " + filename,
+          message: "Discussions Editor " + filename,
           content: encodeEditorRequest(JSON.stringify(request, null, 2)),
           branch: "main"
         })

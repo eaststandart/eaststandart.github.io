@@ -30,6 +30,9 @@ function encodeEditorRequest(content) {
 }
 
 async function submitEditorRequest() {
+  if (selectedEditorGroup === "editor" && selectedEditorMode === "publish") {
+    return submitEditorPublishManifest();
+  }
   const button = document.getElementById("submit-btn");
   if (!button || button.disabled || window.editorOperationLocked) return;
   if (!accessToken) {
@@ -132,5 +135,123 @@ async function submitEditorRequest() {
     } else {
       setEditorFormLock(false);
     }
+  }
+}
+
+
+function replaceEditorFrontmatterValue(frontMatter, key, value) {
+  const pattern = new RegExp("^" + key + ":.*$", "m");
+  const line = key + ": " + value;
+  return pattern.test(frontMatter)
+    ? frontMatter.replace(pattern, line)
+    : frontMatter + "\n" + line;
+}
+
+async function submitEditorPublishManifest() {
+  const button = document.getElementById("submit-btn");
+  const manifest = selectedEditorPublishManifest;
+  if (!button || button.disabled || !manifest || !manifest.sha) return;
+  if (!accessToken) {
+    showNotify("Нет активного токена GitHub. Повторите авторизацию.", "error");
+    return;
+  }
+
+  const date = document.getElementById("editor-field-date")?.value.trim() || "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    showNotify("Укажите дату в формате YYYY-MM-DD.", "error");
+    return;
+  }
+
+  const deleteRequested =
+    document.getElementById("editor-field-delete-manifest")?.checked === true;
+  const publishRequested =
+    document.getElementById("editor-field-published")?.checked === true;
+  const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
+  let publishAsBot =
+    document.getElementById("editor-field-publish_as_bot")?.checked === true;
+  if (!["eaststandart", "EastLab"].includes(teacher)) publishAsBot = true;
+
+  const url = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+    manifest.path.split("/").map(encodeURIComponent).join("/");
+  setEditorFormLock(true);
+  button.disabled = true;
+
+  try {
+    if (deleteRequested) {
+      button.textContent = "Удаление дискуссии...";
+      const response = await fetch(url, {
+        method: "DELETE",
+        headers: {
+          Authorization: "Bearer " + accessToken,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: "Delete prepared discussion " + manifest.path.split("/").pop(),
+          sha: manifest.sha,
+          branch: "main"
+        })
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
+      }
+      showNotify("Подготовленная дискуссия удалена.", "success");
+      selectedEditorPublishManifest = null;
+      await loadEditorPublishManifests();
+      document.getElementById("editor-field-date").value = "";
+      document.getElementById("editor-field-discussion_number").value = "";
+      document.getElementById("editor-field-comment_id").value = "";
+      document.getElementById("editor-field-published").checked = false;
+      document.getElementById("editor-field-publish_as_bot").checked = false;
+      document.getElementById("editor-field-delete-manifest").checked = false;
+      button.disabled = true;
+      return;
+    }
+
+    button.textContent = publishRequested ? "Сохранение публикации..." : "Сохранение параметров...";
+    const markdown = manifest.content;
+    const frontMatterMatch = markdown.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
+    if (!frontMatterMatch) throw new Error("В выбранном файле не найден frontmatter.");
+
+    let frontMatter = frontMatterMatch[1];
+    frontMatter = replaceEditorFrontmatterValue(frontMatter, "date", date);
+    frontMatter = replaceEditorFrontmatterValue(frontMatter, "published", String(publishRequested));
+    frontMatter = replaceEditorFrontmatterValue(frontMatter, "publish_as_bot", String(publishAsBot));
+    const updatedMarkdown = markdown.replace(frontMatterMatch[1], frontMatter);
+
+    const response = await fetch(url, {
+      method: "PUT",
+      headers: {
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: "Update prepared discussion " + manifest.path.split("/").pop(),
+        content: encodeEditorRequest(updatedMarkdown),
+        sha: manifest.sha,
+        branch: "main"
+      })
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
+    }
+    const saved = await response.json();
+    selectedEditorPublishManifest.sha = saved.content?.sha || manifest.sha;
+    selectedEditorPublishManifest.content = updatedMarkdown;
+    showNotify(
+      publishRequested
+        ? "Публикация добавлена в очередь. Обработчик проверит дату."
+        : "Параметры подготовленной дискуссии сохранены.",
+      "success"
+    );
+  } catch (error) {
+    showNotify(error.message || "Не удалось обновить подготовленную дискуссию.", "error");
+  } finally {
+    button.textContent = "Отправить запрос";
+    setEditorFormLock(false);
+    updateEditorPublishButton();
   }
 }

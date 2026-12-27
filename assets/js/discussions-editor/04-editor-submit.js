@@ -40,10 +40,6 @@ async function submitEditorRequest() {
     showNotify("Выберите группу и режим работы.", "error");
     return;
   }
-  if (selectedEditorGroup !== "utility") {
-    showNotify("Группы Replacer и Editor пока не подключены к обработчикам. Запрос не отправлен.", "error");
-    return;
-  }
   const formContainer = document.getElementById("request-form-container");
   const invalidField = formContainer.querySelector(":invalid");
   if (invalidField) {
@@ -56,6 +52,14 @@ async function submitEditorRequest() {
     return;
   }
   const parameters = collectEditorRequestParameters();
+  if (parameters.comment_id && (!parameters.discussion_number || !/^\\d+$/.test(parameters.discussion_number))) {
+    showNotify("Укажите номер обсуждения", "error");
+    return;
+  }
+  if (selectedEditorGroup !== "utility") {
+    showNotify("Группы Replacer и Editor пока не подключены к обработчикам. Запрос не отправлен.", "error");
+    return;
+  }
   if (selectedEditorMode === "build-map" && parameters.comment_id) {
     showNotify("Режим build-map пока не принимает ID комментария. Очистите поле «коммит».", "error");
     return;

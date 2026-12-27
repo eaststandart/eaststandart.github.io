@@ -26,7 +26,7 @@ EDITOR_DIR = Path("_editor")
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(
     r"^request-(replacer|utility|editor)-(preview|replace|build-map|read-comment|format|publish)-"
-    r"(?:(\d+)-(\d+)-)?(\d+)\.json$"
+    r"(?:(\d+)-)?(?:(\d+)-)?(\d+)\.json$"
 )
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 RESULT_PATHS = {"_data/discussion-map.md"}

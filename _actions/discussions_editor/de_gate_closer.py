@@ -5,11 +5,10 @@
 @about   Модуль закрытия шлюза запросов Редактора дискуссий.
 @purpose После успешной обработки и загрузки Artifact атомарно сохраняет результат и удаляет обработанный JSON-запрос из _output через GitHub Git Database API.
 @author  EastLab
-@version 1.0.0
+@version 1.1.0
 """
 
 import base64
-import hashlib
 import os
 import re
 import sys
@@ -25,6 +24,7 @@ BRANCH = "main"
 EDITOR_DIR = Path("_editor")
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
+SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 RESULT_PATHS = {
     "_data/discussion-map.md",
     "_data/discussion-comment.md",
@@ -58,14 +58,9 @@ def _request(session, method, url, **kwargs):
     return response
 
 
-def _git_blob_sha(content):
-    """Вычисляет Git SHA-1 blob для проверки исходного запроса."""
-    header = b"blob " + str(len(content)).encode("ascii") + bytes([0])
-    return hashlib.sha1(header + content).hexdigest()
-
-
 def close_gate(
     request_file,
+    request_sha,
     result_path,
     processing_confirmed=False,
 ):
@@ -79,28 +74,22 @@ def close_gate(
         or not REQUEST_NAME_PATTERN.fullmatch(request_file)
     ):
         raise GateCloserError("Имя файла запроса имеет недопустимый формат.")
+    if not isinstance(request_sha, str) or not SHA_PATTERN.fullmatch(request_sha):
+        raise GateCloserError("SHA обработанного запроса имеет недопустимый формат.")
     if result_path not in RESULT_PATHS:
         raise GateCloserError("Недопустимый путь результата для сохранения.")
 
-    local_request = EDITOR_DIR / "_output" / request_file
     local_result = EDITOR_DIR / result_path
-    if not local_request.is_file():
-        raise GateCloserError(
-            f"Запрос {request_file} отсутствует в локальной копии _output."
-        )
     if not local_result.is_file():
         raise GateCloserError(
-            f"Результат {result_path} отсутствует в локальной копии Редактора."
+            f"Результат {result_path} отсутствует в рабочем каталоге."
         )
 
     token = os.environ.get("MY_ADMIN_TOKEN", "").strip()
     if not token:
         raise GateCloserError("Токен MY_ADMIN_TOKEN не найден. Очистка отменена.")
 
-    request_content = local_request.read_bytes()
     result_content = local_result.read_bytes()
-    expected_request_sha = _git_blob_sha(request_content)
-
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
@@ -131,10 +120,11 @@ def close_gate(
         )
         request_response = _request(session, "GET", request_url)
         actual_request_sha = request_response.json().get("sha")
-        if actual_request_sha != expected_request_sha:
+        if actual_request_sha != request_sha:
             raise GateCloserError(
-                "SHA запроса в удалённом _output не совпадает с обработанным "
-                "файлом. Возможно, запрос изменился; очистка отменена."
+                "SHA запроса в удалённом _output не совпадает с SHA, "
+                "полученным при обработке. Возможно, запрос изменился; "
+                "очистка отменена."
             )
 
         blob_response = _request(
@@ -205,9 +195,11 @@ def close_gate(
 
 def main():
     request_file = os.environ.get("REQUEST_FILE", "").strip()
+    request_sha = os.environ.get("REQUEST_SHA", "").strip()
     result_path = os.environ.get("RESULT_PATH", "").strip()
     close_gate(
         request_file,
+        request_sha,
         result_path,
         processing_confirmed=True,
     )

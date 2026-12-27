@@ -135,7 +135,7 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp, teacher
             if expected_sha is not None and not re.fullmatch(r"[0-9a-f]{40}", str(expected_sha)):
                 raise ResultSaveError(f"Некорректный исходный SHA для {filename}.")
             (staging_dir / filename).write_text(file_content, encoding="utf-8")
-        manifest_path = Path(editor_dir) / "prepublish-manifest.json"
+        manifest_path = Path(editor_dir) / f"prepublish-manifest-{teacher}.json"
         manifest_path.write_text(
             json.dumps(prepared_file_shas, ensure_ascii=False, indent=2),
             encoding="utf-8",

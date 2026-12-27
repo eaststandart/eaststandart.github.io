@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """
 @module  de_result_saver.py
-@about   Модуль сохранения результатов Utility.
-@purpose Проверяет результат управляющего модуля Редактора, сохраняет его в _data и подготавливает GitHub Actions Artifact.
+@about   Модуль сохранения результатов подсистем Редактора.
+@purpose Проверяет результат управляющего модуля, сохраняет его в _data и подготавливает GitHub Actions Artifact.
 @author  EastLab
-@version 1.1.0
+@version 1.2.0
 """
 
 import logging
@@ -15,8 +15,10 @@ from pathlib import Path
 
 
 RESULT_FILES = {
-    "build-map": ("discussion-map.md", "_data/discussion-map.md"),
-    "read-comment": ("discussion-comment.md", None),
+    "build-map": ("utility", "discussion-map.md"),
+    "read-comment": ("utility", "discussion-comment.md"),
+    "preview": ("replacer", "replacer-report.md"),
+    "replace": ("replacer", "replacer-report.md"),
 }
 
 logger = logging.getLogger(__name__)
@@ -24,6 +26,15 @@ logger = logging.getLogger(__name__)
 
 class ResultSaveError(Exception):
     """Ошибка проверки или сохранения результата."""
+
+
+def _positive_integer(value, name):
+    if isinstance(value, bool) or not re.fullmatch(r"\d+", str(value)):
+        raise ResultSaveError(f"Для результата нужен корректный {name}.")
+    number = int(value)
+    if number < 1:
+        raise ResultSaveError(f"Для результата нужен положительный {name}.")
+    return number
 
 
 def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
@@ -36,7 +47,7 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
     if not isinstance(result, dict) or result.get("mode") != mode:
         raise ResultSaveError("Управляющий модуль вернул неожиданный результат.")
 
-    expected_filename, destination_relative = RESULT_FILES[mode]
+    group, expected_filename = RESULT_FILES[mode]
     if result.get("filename") != expected_filename:
         raise ResultSaveError(
             f"Для режима {mode} получено неожиданное имя файла результата."
@@ -46,35 +57,43 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
     if not isinstance(content, str):
         raise ResultSaveError("Содержимое результата должно быть Markdown-текстом.")
 
+    timestamp = _positive_integer(request_timestamp, "timestamp JSON-запроса")
+    identifiers = []
+
+    discussion_number = parameters.get("discussion_number")
+    comment_id = parameters.get("comment_id")
+
     if mode == "read-comment":
-        discussion_number = parameters.get("discussion_number")
-        comment_id = parameters.get("comment_id")
         if discussion_number is None or comment_id is None:
             raise ResultSaveError(
                 "Для результата read-comment нужны discussion_number и comment_id."
             )
-        if (
-            not re.fullmatch(r"\d+", str(discussion_number))
-            or not re.fullmatch(r"\d+", str(comment_id))
-        ):
+        identifiers = [
+            str(_positive_integer(discussion_number, "discussion_number")),
+            str(_positive_integer(comment_id, "comment_id")),
+        ]
+    elif group == "replacer":
+        if comment_id is not None and discussion_number is None:
             raise ResultSaveError(
-                "Для результата read-comment нужны числовые discussion_number и comment_id."
+                "Для результата Replacer нельзя указывать comment_id без discussion_number."
             )
-        if (
-            isinstance(request_timestamp, bool)
-            or not isinstance(request_timestamp, int)
-            or request_timestamp < 1
-        ):
-            raise ResultSaveError(
-                "Для результата read-comment нужен корректный timestamp JSON-запроса."
+        if discussion_number is not None:
+            identifiers.append(
+                str(_positive_integer(discussion_number, "discussion_number"))
             )
-        artifact_name = (
-            f"discussion-comment-{discussion_number}-{comment_id}-{request_timestamp}"
+        if comment_id is not None:
+            identifiers.append(
+                str(_positive_integer(comment_id, "comment_id"))
+            )
+    elif mode == "build-map" and discussion_number is not None:
+        identifiers.append(
+            str(_positive_integer(discussion_number, "discussion_number"))
         )
-        destination_relative = f"_data/{artifact_name}.md"
-    else:
-        artifact_name = "discussion-occurrence-map"
 
+    artifact_name = "-".join(
+        [group, mode, *identifiers, str(timestamp)]
+    )
+    destination_relative = f"_data/{artifact_name}.md"
     destination = Path(editor_dir) / destination_relative
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(content, encoding="utf-8")

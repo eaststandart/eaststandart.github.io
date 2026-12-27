@@ -78,7 +78,7 @@ def configure_logging():
     )
 
 
-def run_editor_subsystem(group, mode, parameters, teacher):
+def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
     """Передаёт запрос специализированной подсистеме Редактора."""
     if group == "utility" and mode in UTILITY_PARAMETERS:
         dispatcher_script = "de_utility_dispatcher.py"
@@ -112,6 +112,8 @@ def run_editor_subsystem(group, mode, parameters, teacher):
     ]
     if group == "editor":
         command.extend(["--teacher", teacher])
+        if mode == "format":
+            command.extend(["--timestamp", str(request_timestamp)])
     for key, option in allowed.items():
         value = parameters.get(key)
         if value is not None:
@@ -170,6 +172,7 @@ def run_dispatcher():
         request_data["mode"],
         request_data["parameters"],
         request_data["teacher"],
+        request_data["request"]["timestamp"],
     )
 
     logger.info("Этап 3/3: проверка и сохранение результата.")

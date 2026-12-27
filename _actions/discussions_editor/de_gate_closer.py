@@ -93,9 +93,9 @@ def close_gate(
             f"Результат {result_path} отсутствует в локальной копии Редактора."
         )
 
-    token = os.environ.get("MY_FINE_TOKEN", "").strip()
+    token = os.environ.get("MY_ADMIN_TOKEN", "").strip()
     if not token:
-        raise GateCloserError("Токен MY_FINE_TOKEN не найден. Очистка отменена.")
+        raise GateCloserError("Токен MY_ADMIN_TOKEN не найден. Очистка отменена.")
 
     request_content = local_request.read_bytes()
     result_content = local_result.read_bytes()

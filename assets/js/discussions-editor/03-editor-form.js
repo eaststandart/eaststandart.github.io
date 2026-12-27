@@ -449,7 +449,7 @@ async function loadEditorPublishManifests() {
 }
 
 function decodeEditorManifestContent(encoded) {
-  const binary = atob(String(encoded || "").replace(/\\s/g, ""));
+  const binary = atob(String(encoded || "").replace(/\s/g, ""));
   const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
@@ -480,7 +480,7 @@ async function loadEditorPublishManifest(path) {
 
     const file = await response.json();
     const markdown = decodeEditorManifestContent(file.content);
-    const frontMatterMatch = markdown.match(/^---\\s*\\n([\\s\\S]*?)\\n---/);
+    const frontMatterMatch = markdown.match(/^---\s*\n([\s\S]*?)\n---/);
     if (!frontMatterMatch) {
       throw new Error("В выбранном файле не найден frontmatter.");
     }

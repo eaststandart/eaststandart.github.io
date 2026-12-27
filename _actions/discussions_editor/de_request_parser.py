@@ -24,7 +24,7 @@ BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(
     r"^request-(replacer|utility|editor)-(preview|replace|build-map|read-comment|format|publish)-"
-    r"(?:(\d+)-(\d+)-)?(\d+)\.json$"
+    r"(?:(\d+)-)?(?:(\d+)-)?(\d+)\.json$"
 )
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
@@ -162,35 +162,33 @@ def collect_request():
         raise RequestDataError(
             "Группа и режим в имени файла не совпадают с параметрами JSON-запроса."
         )
-    has_filename_discussion = filename_discussion is not None
-    has_filename_comment = filename_comment is not None
+    filename_identifiers = [
+        value
+        for value in (filename_discussion, filename_comment)
+        if value is not None
+    ]
     if mode == "read-comment":
-        if not has_filename_discussion or not has_filename_comment:
+        expected_identifiers = [
+            str(parameters.get("discussion_number", "")),
+            str(parameters.get("comment_id", "")),
+        ]
+        if not all(expected_identifiers):
             raise RequestDataError(
-                "Имя файла read-comment должно содержать номер Discussion и ID комментария."
+                "Для read-comment обязательны номер Discussion и ID комментария."
             )
-    elif group != "replacer" and (has_filename_discussion or has_filename_comment):
-        raise RequestDataError(
-            "Идентификаторы Discussion и комментария в имени файла допустимы только для read-comment и Replacer."
-        )
+    elif group == "replacer":
+        expected_identifiers = [
+            str(parameters[key])
+            for key in ("discussion_number", "comment_id")
+            if parameters.get(key) not in (None, "")
+        ]
+    else:
+        expected_identifiers = []
 
-    if has_filename_discussion and str(parameters.get("discussion_number")) != filename_discussion:
+    if filename_identifiers != expected_identifiers:
         raise RequestDataError(
-            "Номер Discussion в имени файла не совпадает с параметрами JSON-запроса."
+            "Идентификаторы в имени файла не совпадают с заполненными параметрами JSON-запроса."
         )
-    if has_filename_comment and str(parameters.get("comment_id")) != filename_comment:
-        raise RequestDataError(
-            "ID комментария в имени файла не совпадает с параметрами JSON-запроса."
-        )
-    if group == "replacer":
-        if bool(parameters.get("discussion_number")) != has_filename_discussion:
-            raise RequestDataError(
-                "Наличие номера Discussion в имени файла не совпадает с параметрами JSON-запроса."
-            )
-        if bool(parameters.get("comment_id")) != has_filename_comment:
-            raise RequestDataError(
-                "Наличие ID комментария в имени файла не совпадает с параметрами JSON-запроса."
-            )
 
     logger.info(
         "Параметры запроса проверены: teacher=%s, группа=%s, режим=%s, timestamp=%s.",

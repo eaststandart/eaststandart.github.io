@@ -8,16 +8,16 @@
 
 const editorModeDefinitions = {
   replacer: [
-    { value: "preview", label: "Preview" },
-    { value: "replace", label: "Replace" }
+    { value: "preview", label: "preview" },
+    { value: "replace", label: "replace" }
   ],
   utility: [
-    { value: "build-map", label: "Build map" },
-    { value: "read-comment", label: "Read comment" }
+    { value: "build-map", label: "build-map" },
+    { value: "read-comment", label: "read-comment" }
   ],
   editor: [
-    { value: "format", label: "Format" },
-    { value: "publish", label: "Publish" }
+    { value: "format", label: "format" },
+    { value: "publish", label: "publish" }
   ]
 };
 

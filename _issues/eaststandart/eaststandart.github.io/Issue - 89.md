@@ -1,10 +1,10 @@
 ---
-title: "[Сайт] Добавить чат сайта с двусторонней связью через Telegram"
+title: "Добавить чат сайта с двусторонней связью через Telegram"
 number: 89
 state: "open"
 type: "issue"
 created: "14.11.2026, 00:48:36"
-updated: "27.11.2026, 19:37:16"
+updated: "03.12.2026, 12:15:12"
 url: "https://github.com/eaststandart/eaststandart.github.io/issues/89"
 opened_by: "eaststandart"
 assignees: []
@@ -15,7 +15,7 @@ parent_issue: 98
 parent_issue_url: "https://api.github.com/repos/eaststandart/eaststandart.github.io/issues/98"
 ---
 
-# [Сайт] Добавить чат сайта с двусторонней связью через Telegram
+# Добавить чат сайта с двусторонней связью через Telegram
 ## Цель
 
 Реализовать на сайте Лаборатории простой канал личного общения с посетителями, родителями, детьми и участниками проектов.

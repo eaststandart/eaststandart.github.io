@@ -1,10 +1,10 @@
 ---
-title: "[Сайт] Добавить инструмент чтения и редактирования комментариев GitHub Discussions"
+title: "Добавить инструмент чтения и редактирования комментариев GitHub Discussions"
 number: 95
 state: "open"
 type: "issue"
 created: "25.11.2026, 23:27:06"
-updated: "27.11.2026, 19:37:10"
+updated: "03.12.2026, 12:15:21"
 url: "https://github.com/eaststandart/eaststandart.github.io/issues/95"
 opened_by: "eaststandart"
 assignees: []
@@ -15,7 +15,7 @@ parent_issue: 98
 parent_issue_url: "https://api.github.com/repos/eaststandart/eaststandart.github.io/issues/98"
 ---
 
-# [Сайт] Добавить инструмент чтения и редактирования комментариев GitHub Discussions
+# Добавить инструмент чтения и редактирования комментариев GitHub Discussions
 ## Задача
 Реализовать отдельный инструмент для получения и редактирования Markdown-комментариев GitHub Discussions через GitHub GraphQL API.
 

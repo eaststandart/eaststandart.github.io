@@ -78,6 +78,7 @@ def load_preparation_files():
         shutil.rmtree(directory)
     directory.mkdir(parents=True, exist_ok=True)
     originals = {}
+    original_shas = {}
     for entry in entries:
         if not isinstance(entry, dict) or entry.get("type") != "file":
             continue
@@ -91,7 +92,8 @@ def load_preparation_files():
         content = file_response.text
         (directory / name).write_text(content, encoding="utf-8")
         originals[name] = content
-    return directory, originals
+        original_shas[name] = entry.get("sha")
+    return directory, originals, original_shas
 
 
 def parse_targets(config):
@@ -151,7 +153,7 @@ def run_format(teacher, token, parameters):
                 raise EditorError("ID комментария должен быть положительным числом.")
             selected_comment = int(comment_id)
 
-    directory, originals = load_preparation_files()
+    directory, originals, original_shas = load_preparation_files()
     formatter.CHANGE_DIR = WORK_DIR
     args = argparse.Namespace(
         target_comment=targets or [],
@@ -166,10 +168,12 @@ def run_format(teacher, token, parameters):
         raise EditorError(str(error)) from error
 
     changed_files = {}
+    changed_file_shas = {}
     for path in sorted(directory.glob("discussion-*.md")):
         content = path.read_text(encoding="utf-8")
         if originals.get(path.name) != content:
             changed_files[path.name] = content
+            changed_file_shas[path.name] = original_shas.get(path.name)
 
     log_text = log_stream.getvalue().strip()
     fence = chr(96) * 3
@@ -195,4 +199,5 @@ def run_format(teacher, token, parameters):
         "filename": "editor-format-report.md",
         "content": "\n".join(report_lines),
         "prepared_files": changed_files,
+        "prepared_file_shas": changed_file_shas,
     }

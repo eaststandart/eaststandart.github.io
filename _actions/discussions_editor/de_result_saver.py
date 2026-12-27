@@ -39,7 +39,7 @@ def _positive_integer(value, name):
     return number
 
 
-def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
+def save_result(mode, parameters, result, editor_dir, request_timestamp, teacher):
     """Сохраняет подтверждённый результат и передаёт параметры Artifact workflow."""
     logger.info("Проверка результата режима %s.", mode)
     if mode not in RESULT_FILES:
@@ -70,6 +70,8 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
         raise ResultSaveError("Подготовленные файлы допускаются только для режима format.")
 
     timestamp = _positive_integer(request_timestamp, "timestamp JSON-запроса")
+    if not isinstance(teacher, str) or not re.fullmatch(r"[A-Za-z0-9-]+", teacher):
+        raise ResultSaveError("Для результата нужен корректный teacher.")
     identifiers = []
 
     discussion_number = parameters.get("discussion_number")
@@ -111,7 +113,7 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
                 identifiers.append(str(_positive_integer(comment_id, "comment_id")))
 
     artifact_name = "-".join(
-        [group, mode, *identifiers, str(timestamp)]
+        [group, mode, *identifiers, str(timestamp), teacher]
     )
     destination_relative = f"_discussions/{group}/{artifact_name}.md"
     destination = Path(editor_dir) / destination_relative
@@ -125,7 +127,7 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
                 old_file.unlink()
         staging_dir.mkdir(parents=True, exist_ok=True)
         for filename, file_content in prepared_files.items():
-            if not re.fullmatch(r"discussion-\d+-\d+\.md", filename):
+            if not re.fullmatch(rf"discussion-\d+-\d+-{re.escape(teacher)}\.md", filename):
                 raise ResultSaveError(f"Недопустимое имя подготовленного файла: {filename}.")
             if not isinstance(file_content, str):
                 raise ResultSaveError(f"Содержимое {filename} должно быть текстом.")

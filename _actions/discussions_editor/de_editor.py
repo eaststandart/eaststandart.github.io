@@ -197,7 +197,7 @@ def translate_formatter_log(log_text):
                 line = target + line[len(source):]
                 break
         lines.append(line)
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def run_format(teacher, token, parameters):

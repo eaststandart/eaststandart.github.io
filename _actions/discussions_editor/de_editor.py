@@ -173,6 +173,33 @@ def editor_create_change_file(item, updated):
     return "created"
 
 
+
+def translate_formatter_log(log_text):
+    """Переводит служебный журнал исходного форматтера для отчёта Editor."""
+    translations = (
+        ("Created: ", "Создан файл: "),
+        ("Updated current display (preserved formatted section): ",
+         "Обновлено исходное отображение (раздел после форматирования сохранён): "),
+        ("Unchanged: ", "Без изменений: "),
+        ("Comments checked: ", "Проверено комментариев: "),
+        ("Images found for formatting: ", "Изображений для форматирования: "),
+        ("Video links found for formatting: ", "Ссылок на видео для форматирования: "),
+        ("Comments with proposed changes: ", "Комментариев с предлагаемыми изменениями: "),
+        ("New preparation files created: ", "Создано новых подготовленных файлов: "),
+        ("Existing preparation files refreshed: ", "Обновлено существующих подготовленных файлов: "),
+        ("Comments updated: 0 (preparation-only mode)",
+         "Комментариев в GitHub обновлено: 0 (режим только подготовки)"),
+    )
+    lines = []
+    for line in log_text.splitlines():
+        for source, target in translations:
+            if line.startswith(source):
+                line = target + line[len(source):]
+                break
+        lines.append(line)
+    return "\\n".join(lines)
+
+
 def run_format(teacher, token, parameters):
     if not token:
         raise EditorError("GITHUB_TOKEN не настроен.")
@@ -228,7 +255,7 @@ def run_format(teacher, token, parameters):
             changed_files[path.name] = content
             changed_file_shas[path.name] = original_shas.get(path.name)
 
-    log_text = log_stream.getvalue().strip()
+    log_text = translate_formatter_log(log_stream.getvalue().strip())
     fence = chr(96) * 3
     report_lines = [
         "# Форматирование комментариев",

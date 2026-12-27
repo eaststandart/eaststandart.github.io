@@ -127,7 +127,7 @@ def editor_create_change_file(item, updated):
     comment_id = item["id"]
     created_at = item.get("created_at", "")
     date = created_at[:10] if isinstance(created_at, str) else ""
-    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
         raise EditorError(
             f"Для комментария {number}/{comment_id} GitHub не вернул корректную дату публикации."
         )
@@ -168,7 +168,7 @@ def editor_create_change_file(item, updated):
         return "updated"
     if updated == item["body"]:
         return "unchanged"
-    path.write_text("\\n".join(lines), encoding="utf-8")
+    path.write_text("\n".join(lines), encoding="utf-8")
     print(f"Created: {path}")
     return "created"
 

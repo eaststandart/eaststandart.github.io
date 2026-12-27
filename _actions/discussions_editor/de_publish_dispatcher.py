@@ -108,7 +108,7 @@ def extract_section_body(document, heading):
 
 
 def replace_frontmatter_value(document, key, value):
-    pattern = re.compile(rf"(?m)^{re.escape(key)}\\s*:.*$")
+    pattern = re.compile(rf"(?m)^{re.escape(key)}\s*:.*$")
     if not pattern.search(document):
         raise PublishError(f"В frontmatter отсутствует поле {key}.")
     return pattern.sub(f"{key}: {value}", document, count=1)

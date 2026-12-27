@@ -75,7 +75,7 @@ function selectEditorMode(mode) {
   if (activeModeButton) activeModeButton.classList.add("active");
 
   renderEditorModeFields(mode);
-  document.getElementById("submit-btn").disabled = false;
+  document.getElementById("submit-btn").disabled = mode === "publish";
 }
 
 function createEditorField(label, name, type, options) {
@@ -182,6 +182,22 @@ function createEditorDiscussionReferenceField(options) {
   commentField.required = Boolean(options.required);
   line.appendChild(commentField);
 
+  if (options.readOnly) {
+    discussionField.disabled = true;
+    commentField.disabled = true;
+  }
+
+  if (options.dateField) {
+    const dateField = document.createElement("input");
+    dateField.type = "text";
+    dateField.id = "editor-field-date";
+    dateField.name = "date";
+    dateField.className = "input-date";
+    dateField.maxLength = 10;
+    dateField.placeholder = "YYYY-MM-DD";
+    line.appendChild(dateField);
+  }
+
   if (options.includeTextMode) {
     line.appendChild(createEditorInlineSelectField({
       name: "text_mode",
@@ -248,8 +264,14 @@ function renderEditorModeFields(mode) {
   };
 
   if (mode === "publish") {
-    document.getElementById("request-form-container").innerHTML =
-      "<p>Публикация подготовленных изменений из файлов предварительной подготовки.</p>";
+    appendEditorFields([
+      { type: "discussion-reference", options: { dateField: true, readOnly: true } }
+    ]);
+    appendEditorPublishManifestField();
+    appendEditorPublishFlags();
+    setEditorPublishDefaultDate();
+    loadEditorPublishManifests();
+    document.getElementById("submit-btn").disabled = true;
     return;
   }
   appendEditorFields(forms[mode] || []);
@@ -295,5 +317,183 @@ function updateFormatScopeFields() {
   if (useTargets) {
     discussionField.value = "";
     commentField.value = "";
+  }
+}
+
+
+function appendEditorPublishManifestField() {
+  const wrapper = document.createElement("div");
+  wrapper.className = "editor-field";
+
+  const label = document.createElement("label");
+  label.htmlFor = "editor-field-manifest";
+  label.textContent = "Подготовленная дискуссия";
+  wrapper.appendChild(label);
+
+  const select = document.createElement("select");
+  select.id = "editor-field-manifest";
+  select.name = "manifest";
+  select.classList.add("is-placeholder");
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Загрузка подготовленных манифестов...";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.appendChild(placeholder);
+
+  select.addEventListener("change", () => {
+    select.classList.remove("is-placeholder");
+    loadEditorPublishManifest(select.value);
+  });
+
+  document.getElementById("request-form-container").appendChild(wrapper);
+  wrapper.appendChild(select);
+}
+
+function appendEditorPublishFlags() {
+  const block = document.createElement("div");
+  block.className = "block publish-block";
+
+  const publishLabel = document.createElement("label");
+  publishLabel.className = "publish-option";
+
+  const publishFlag = document.createElement("input");
+  publishFlag.type = "checkbox";
+  publishFlag.id = "editor-field-published";
+  publishFlag.name = "published";
+  publishLabel.appendChild(publishFlag);
+
+  const publishText = document.createElement("span");
+  publishText.textContent = "Опубликовать";
+  publishLabel.appendChild(publishText);
+
+  const botLabel = document.createElement("span");
+  botLabel.className = "publish-bot-option";
+
+  const botFlag = document.createElement("input");
+  botFlag.type = "checkbox";
+  botFlag.id = "editor-field-publish_as_bot";
+  botFlag.name = "publish_as_bot";
+  botLabel.appendChild(botFlag);
+
+  const botText = document.createElement("span");
+  botText.textContent = "От робота";
+  botLabel.appendChild(botText);
+
+  publishLabel.appendChild(botLabel);
+  block.appendChild(publishLabel);
+  document.getElementById("request-form-container").appendChild(block);
+}
+
+function setEditorPublishDefaultDate() {
+  const dateField = document.getElementById("editor-field-date");
+  if (!dateField) return;
+
+  const today = new Date();
+  const offset = today.getTimezoneOffset();
+  dateField.value = new Date(today.getTime() - offset * 60000)
+    .toISOString()
+    .split("T")[0];
+}
+
+async function loadEditorPublishManifests() {
+  const select = document.getElementById("editor-field-manifest");
+  if (!select) return;
+
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_discussions/editor/prepublish?ref=main",
+      {
+        headers: {
+          Authorization: "Bearer " + accessToken,
+          Accept: "application/vnd.github+json"
+        }
+      }
+    );
+    if (!response.ok) {
+      throw new Error("Не удалось загрузить список подготовленных манифестов (HTTP " + response.status + ").");
+    }
+
+    const files = await response.json();
+    const manifests = files.filter(file =>
+      file.type === "file" && file.name.toLowerCase().endsWith(".md")
+    );
+
+    select.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = manifests.length
+      ? "Выберите подготовленный манифест →"
+      : "Подготовленные манифесты не найдены";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    select.appendChild(placeholder);
+
+    manifests.forEach(file => {
+      const option = document.createElement("option");
+      option.value = file.path;
+      option.textContent = file.name;
+      select.appendChild(option);
+    });
+
+    select.disabled = manifests.length === 0;
+    if (manifests.length) {
+      select.classList.add("is-placeholder");
+    }
+  } catch (error) {
+    select.innerHTML = '<option value="" selected disabled>Ошибка загрузки манифестов</option>';
+    select.disabled = true;
+    showNotify(error.message || "Не удалось загрузить подготовленные манифесты.", "error");
+  }
+}
+
+function decodeEditorManifestContent(encoded) {
+  const binary = atob(String(encoded || "").replace(/\\s/g, ""));
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function readEditorManifestValue(frontMatter, key) {
+  const match = frontMatter.match(new RegExp("^" + key + ":\\s*(.*?)\\s*$", "m"));
+  if (!match) return "";
+  return match[1].replace(/^["'](.*)["']$/, "$1");
+}
+
+async function loadEditorPublishManifest(path) {
+  if (!path) return;
+
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        path.split("/").map(encodeURIComponent).join("/") + "?ref=main",
+      {
+        headers: {
+          Authorization: "Bearer " + accessToken,
+          Accept: "application/vnd.github+json"
+        }
+      }
+    );
+    if (!response.ok) {
+      throw new Error("Не удалось загрузить манифест (HTTP " + response.status + ").");
+    }
+
+    const file = await response.json();
+    const markdown = decodeEditorManifestContent(file.content);
+    const frontMatterMatch = markdown.match(/^---\\s*\\n([\\s\\S]*?)\\n---/);
+    if (!frontMatterMatch) {
+      throw new Error("В выбранном файле не найден frontmatter.");
+    }
+
+    const frontMatter = frontMatterMatch[1];
+    const dateField = document.getElementById("editor-field-date");
+    const discussionField = document.getElementById("editor-field-discussion_number");
+    const commentField = document.getElementById("editor-field-comment_id");
+
+    if (dateField) dateField.value = readEditorManifestValue(frontMatter, "date");
+    if (discussionField) discussionField.value = readEditorManifestValue(frontMatter, "discussion_number");
+    if (commentField) commentField.value = readEditorManifestValue(frontMatter, "discussion_comment");
+  } catch (error) {
+    showNotify(error.message || "Не удалось прочитать подготовленный манифест.", "error");
   }
 }

@@ -1,10 +1,10 @@
 ---
-title: "[Документация] Схема связей и логика работы репозитория"
+title: "Схема связей и логика работы репозитория"
 number: 88
 state: "open"
 type: "issue"
 created: "14.11.2026, 00:30:47"
-updated: "27.11.2026, 19:37:38"
+updated: "03.12.2026, 12:14:45"
 url: "https://github.com/eaststandart/eaststandart.github.io/issues/88"
 opened_by: "eaststandart"
 assignees: []
@@ -15,7 +15,7 @@ parent_issue: 99
 parent_issue_url: "https://api.github.com/repos/eaststandart/eaststandart.github.io/issues/99"
 ---
 
-# [Документация] Схема связей и логика работы репозитория
+# Схема связей и логика работы репозитория
 ## Задача
 
 После полного завершения работ над Конструктором комментариев провести обзор технической организации репозитория и дополнить документацию.

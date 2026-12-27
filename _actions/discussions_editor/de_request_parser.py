@@ -22,7 +22,7 @@ OWNER = "eaststandart"
 REPOSITORY = "eastlab-discussions-editor"
 BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
-REQUEST_NAME_PATTERN = re.compile(r"^request-(?:(\d+)-(\d+)-)?(\d+)\.json$")
+REQUEST_NAME_PATTERN = re.compile(r"^request-(?:(\d+)-(\d+)-|build-map-)?(\d+)\.json$")
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
 MODE_GROUPS = {
@@ -153,6 +153,16 @@ def collect_request():
         raise RequestDataError("parameters должен быть JSON-объектом.")
     filename_discussion = timestamp_match.group(1)
     filename_comment = timestamp_match.group(2)
+    filename_is_build_map = request_file.startswith("request-build-map-")
+    if mode == "build-map":
+        if not filename_is_build_map:
+            raise RequestDataError(
+                "Имя файла build-map должно иметь формат request-build-map-{timestamp}.json."
+            )
+    elif filename_is_build_map:
+        raise RequestDataError(
+            "Формат request-build-map-{timestamp}.json допустим только для режима build-map."
+        )
     if mode == "read-comment":
         if filename_discussion is None or filename_comment is None:
             raise RequestDataError(

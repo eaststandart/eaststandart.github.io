@@ -164,14 +164,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check out Discussions Editor repository
-        uses: actions/checkout@v4
-        with:
-          repository: eaststandart/eastlab-discussions-editor
-          token: ${{ secrets.MY_ADMIN_TOKEN }}
-          path: _editor
-          fetch-depth: 0
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -184,7 +176,7 @@ jobs:
         id: editor-pipeline
         env:
           REQUEST_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python _actions/discussions_editor/discussion_editor_pipeline.py
 
       - name: Upload request result
@@ -199,5 +191,6 @@ jobs:
         env:
           MY_ADMIN_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
           REQUEST_FILE: ${{ steps.editor-pipeline.outputs.request_file }}
+          REQUEST_SHA: ${{ steps.editor-pipeline.outputs.request_sha }}
           RESULT_PATH: ${{ steps.editor-pipeline.outputs.result_path }}
         run: python _actions/discussions_editor/de_gate_closer.py

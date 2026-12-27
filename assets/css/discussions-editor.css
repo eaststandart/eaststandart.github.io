@@ -303,6 +303,11 @@
     flex: 0 0 100%;
     margin-top: 0;
 }
+.discussions-editor .publish-block #submit-btn {
+    width: 100%;
+    flex: 0 0 100%;
+    margin-top: 0;
+}
 .discussions-editor .btn-delete-container {
     display: none;
 }

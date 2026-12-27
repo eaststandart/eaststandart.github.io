@@ -24,11 +24,11 @@ REPOSITORY = "eastlab-discussions-editor"
 BRANCH = "main"
 EDITOR_DIR = Path("_editor")
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
-REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
+REQUEST_NAME_PATTERN = re.compile(r"^request-(?:(\d+)-(\d+)-)?(\d+)\.json$")
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 RESULT_PATHS = {"_data/discussion-map.md"}
 RESULT_COMMENT_PATTERN = re.compile(
-    r"^_data/discussion-comment-\d+-\d+_\d+\.md$"
+    r"^_data/discussion-comment-\d+-\d+-\d+\.md$"
 )
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
@@ -182,7 +182,7 @@ def close_gate(
             "POST",
             f"{API_BASE}/git/commits",
             json={
-                "message": f"Complete Discussions Editor request {request_file}",
+                "message": f"Complete Discussions Editor {request_file}",
                 "tree": new_tree_sha,
                 "parents": [parent_sha],
             },

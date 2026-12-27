@@ -56,3 +56,72 @@ function setEditorOperationLock(isLocked) {
   const logoutButton = document.querySelector("#notification .btn-logout-svg");
   if (logoutButton) logoutButton.disabled = window.editorOperationLocked;
 }
+
+// Единая блокировка рабочей области редактора по образцу Конструктора комментариев.
+window.editorFormLocked = false;
+function setEditorFormLock(isLocked) {
+  const section = document.getElementById("editor-section");
+  if (!section) return;
+
+  window.editorFormLocked = Boolean(isLocked);
+  section.classList.toggle("is-locked", window.editorFormLocked);
+
+  section.querySelectorAll("input, select, textarea, button").forEach(control => {
+    if (control.closest("#notification")) return;
+
+    if (window.editorFormLocked) {
+      if (!control.hasAttribute("data-lock-disabled")) {
+        control.dataset.lockDisabled = control.disabled ? "1" : "0";
+      }
+      control.disabled = true;
+    } else if (control.hasAttribute("data-lock-disabled")) {
+      control.disabled = control.dataset.lockDisabled === "1";
+      delete control.dataset.lockDisabled;
+    }
+  });
+
+  setEditorOperationLock(window.editorFormLocked);
+}
+
+// Сбрасывает выбор и параметры после успешно отправленного запроса.
+function resetEditorForm() {
+  selectedEditorGroup = "";
+  selectedEditorMode = "";
+
+  document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const modeBlock = document.getElementById("editor-mode-block");
+  const parametersBlock = document.getElementById("editor-parameters-block");
+  if (modeBlock) modeBlock.classList.add("hidden");
+  if (parametersBlock) parametersBlock.classList.add("hidden");
+
+  const modeSelect = document.getElementById("editor-mode");
+  if (modeSelect) {
+    modeSelect.innerHTML = '<option value="" disabled selected>Выберите режим</option>';
+    modeSelect.classList.add("is-placeholder");
+    modeSelect.disabled = true;
+  }
+
+  const requestContainer = document.getElementById("request-form-container");
+  if (requestContainer) requestContainer.innerHTML = "";
+
+  const submitButton = document.getElementById("submit-btn");
+  if (submitButton) submitButton.disabled = true;
+}
+
+// Завершает успешную отправку: показывает уведомление, сбрасывает форму и возвращает статус преподавателя.
+async function finishEditorFormOperation() {
+  const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+  await wait(2000);
+  resetEditorForm();
+  await wait(2000);
+
+  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  if (teacher) showNotify("Преподаватель: " + teacher, "info");
+
+  setEditorFormLock(false);
+  if (typeof initDiscussionsEditor === "function") initDiscussionsEditor();
+}

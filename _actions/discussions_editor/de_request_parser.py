@@ -22,7 +22,10 @@ OWNER = "eaststandart"
 REPOSITORY = "eastlab-discussions-editor"
 BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
-REQUEST_NAME_PATTERN = re.compile(r"^request-(?:(\d+)-(\d+)-|build-map-)?(\d+)\.json$")
+REQUEST_NAME_PATTERN = re.compile(
+    r"^request-(replacer|utility|editor)-(preview|replace|build-map|read-comment|format|publish)-"
+    r"(?:(\d+)-(\d+)-)?(\d+)\.json$"
+)
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
 MODE_GROUPS = {
@@ -125,11 +128,15 @@ def collect_request():
     logger.info("Содержимое client_payload совпадает с файлом %s.", request_file)
 
     timestamp_match = REQUEST_NAME_PATTERN.fullmatch(request_file)
+    filename_group = timestamp_match.group(1)
+    filename_mode = timestamp_match.group(2)
+    filename_discussion = timestamp_match.group(3)
+    filename_comment = timestamp_match.group(4)
     timestamp = request.get("timestamp")
     if (
         isinstance(timestamp, bool)
         or not isinstance(timestamp, int)
-        or timestamp != int(timestamp_match.group(3))
+        or timestamp != int(timestamp_match.group(5))
     ):
         raise RequestDataError(
             "Timestamp запроса не совпадает с именем файла."
@@ -151,17 +158,9 @@ def collect_request():
     parameters = request.get("parameters", {})
     if not isinstance(parameters, dict):
         raise RequestDataError("parameters должен быть JSON-объектом.")
-    filename_discussion = timestamp_match.group(1)
-    filename_comment = timestamp_match.group(2)
-    filename_is_build_map = request_file.startswith("request-build-map-")
-    if mode == "build-map":
-        if not filename_is_build_map:
-            raise RequestDataError(
-                "Имя файла build-map должно иметь формат request-build-map-{timestamp}.json."
-            )
-    elif filename_is_build_map:
+    if filename_group != group or filename_mode != mode:
         raise RequestDataError(
-            "Формат request-build-map-{timestamp}.json допустим только для режима build-map."
+            "Группа и режим в имени файла не совпадают с параметрами JSON-запроса."
         )
     if mode == "read-comment":
         if filename_discussion is None or filename_comment is None:

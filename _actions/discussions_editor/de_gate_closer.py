@@ -9,6 +9,7 @@
 """
 
 import base64
+import logging
 import os
 import re
 import sys
@@ -25,11 +26,12 @@ EDITOR_DIR = Path("_editor")
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
-RESULT_PATHS = {
-    "_data/discussion-map.md",
-    "_data/discussion-comment.md",
-}
+RESULT_PATHS = {"_data/discussion-map.md"}
+RESULT_COMMENT_PATTERN = re.compile(
+    r"^_data/discussion-comment-\\d+-\\d+_\\d+\\.md$"
+)
 REQUEST_TIMEOUT = 30
+logger = logging.getLogger(__name__)
 
 
 class GateCloserError(Exception):
@@ -76,7 +78,10 @@ def close_gate(
         raise GateCloserError("Имя файла запроса имеет недопустимый формат.")
     if not isinstance(request_sha, str) or not SHA_PATTERN.fullmatch(request_sha):
         raise GateCloserError("SHA обработанного запроса имеет недопустимый формат.")
-    if result_path not in RESULT_PATHS:
+    if (
+        result_path not in RESULT_PATHS
+        and not RESULT_COMMENT_PATTERN.fullmatch(result_path)
+    ):
         raise GateCloserError("Недопустимый путь результата для сохранения.")
 
     local_result = EDITOR_DIR / result_path
@@ -89,7 +94,10 @@ def close_gate(
     if not token:
         raise GateCloserError("Токен MY_ADMIN_TOKEN не найден. Очистка отменена.")
 
+    logger.info("Подготовка закрытия запроса %s.", request_file)
+    logger.info("Результат для сохранения: %s.", result_path)
     result_content = local_result.read_bytes()
+    logger.info("Локальный результат получен: %d байт.", len(result_content))
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
@@ -106,6 +114,7 @@ def close_gate(
             f"{API_BASE}/git/ref/heads/{BRANCH}",
         )
         parent_sha = ref_response.json()["object"]["sha"]
+        logger.info("Текущий commit ветки %s: %s.", BRANCH, parent_sha)
 
         commit_response = _request(
             session,
@@ -127,6 +136,7 @@ def close_gate(
                 "очистка отменена."
             )
 
+        logger.info("SHA запроса подтверждён: %s.", request_file)
         blob_response = _request(
             session,
             "POST",
@@ -137,6 +147,7 @@ def close_gate(
             },
         )
         result_blob_sha = blob_response.json().get("sha")
+        logger.info("Blob результата создан: %s.", result_blob_sha)
         if not result_blob_sha:
             raise GateCloserError("GitHub не вернул SHA сохранённого результата.")
 
@@ -180,6 +191,7 @@ def close_gate(
         if not new_commit_sha:
             raise GateCloserError("GitHub не вернул SHA завершающего коммита.")
 
+        logger.info("Создан commit завершения запроса: %s.", new_commit_sha)
         _request(
             session,
             "PATCH",
@@ -187,13 +199,20 @@ def close_gate(
             json={"sha": new_commit_sha, "force": False},
         )
 
-    print(
-        f"Запрос {request_file} завершён. "
-        f"Результат сохранён в {result_path}; файл удалён из _output."
+    logger.info(
+        "Запрос %s завершён. Результат сохранён в %s; файл удалён из _output.",
+        request_file,
+        result_path,
     )
 
 
 def main():
+    logging.basicConfig(
+        level=logging.INFO,
+        format="[%(name)s] %(message)s",
+        stream=sys.stdout,
+        force=True,
+    )
     request_file = os.environ.get("REQUEST_FILE", "").strip()
     request_sha = os.environ.get("REQUEST_SHA", "").strip()
     result_path = os.environ.get("RESULT_PATH", "").strip()
@@ -208,6 +227,8 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (GateCloserError, OSError, ValueError, KeyError) as error:
-        print(f"Discussion Editor gate closer error: {error}", file=sys.stderr)
+    except (GateCloserError, OSError, ValueError, KeyError):
+        logging.getLogger("discussions_editor").exception(
+            "Закрытие шлюза запроса завершилось с ошибкой."
+        )
         raise SystemExit(1)

@@ -3,19 +3,26 @@
 """
 @module  de_request_parser.py
 @about   Модуль получения и проверки запроса Редактора дискуссий.
-@purpose Проверяет сигнал repository_dispatch и соответствующий JSON-файл в _output репозитория Редактора.
+@purpose Получает JSON-запрос из _output репозитория Редактора через GitHub REST API и сверяет его с сигналом repository_dispatch.
 @author  EastLab
-@version 1.0.0
+@version 1.1.0
 """
 
+import base64
 import json
 import os
 import re
-from pathlib import Path
+from urllib.parse import quote
+
+import requests
 
 
-EDITOR_DIR = Path("_editor")
+OWNER = "eaststandart"
+REPOSITORY = "eastlab-discussions-editor"
+BRANCH = "main"
+API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
+REQUEST_TIMEOUT = 30
 MODE_GROUPS = {
     "preview": "replacer",
     "replace": "replacer",
@@ -28,6 +35,52 @@ MODE_GROUPS = {
 
 class RequestDataError(Exception):
     """Ошибка получения или проверки JSON-запроса."""
+
+
+def _fetch_request_file(token, request_file):
+    """Получает один JSON-файл из _output через GitHub Contents API."""
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "EastLab-Discussions-Editor",
+    }
+    url = (
+        f"{API_BASE}/contents/_output/{quote(request_file, safe='')}"
+        f"?ref={BRANCH}"
+    )
+    try:
+        response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
+    except requests.RequestException as error:
+        raise RequestDataError(
+            f"Не удалось получить запрос из GitHub API: {error}"
+        ) from error
+
+    if response.status_code != 200:
+        raise RequestDataError(
+            f"GitHub API не смог получить {request_file}: "
+            f"HTTP {response.status_code}: {response.text[:500]}"
+        )
+
+    try:
+        payload = response.json()
+        encoded_content = payload.get("content")
+        request_sha = payload.get("sha")
+        if not isinstance(encoded_content, str) or not isinstance(request_sha, str):
+            raise ValueError("Отсутствует content или sha.")
+        raw_content = base64.b64decode(encoded_content)
+        stored_request = json.loads(raw_content.decode("utf-8"))
+    except (ValueError, UnicodeError, json.JSONDecodeError) as error:
+        raise RequestDataError(
+            f"Не удалось разобрать файл запроса {request_file}: {error}"
+        ) from error
+
+    if not isinstance(stored_request, dict):
+        raise RequestDataError(
+            f"Файл запроса {request_file} должен содержать JSON-объект."
+        )
+
+    return stored_request, request_sha
 
 
 def collect_request():
@@ -54,19 +107,11 @@ def collect_request():
     if not isinstance(request, dict):
         raise RequestDataError("client_payload.request должен быть объектом.")
 
-    source_path = EDITOR_DIR / "_output" / request_file
-    if not source_path.is_file():
-        raise RequestDataError(
-            f"Запрос {request_file} не найден в _output репозитория Редактора."
-        )
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not token:
+        raise RequestDataError("GITHUB_TOKEN не найден. Получение запроса отменено.")
 
-    try:
-        stored_request = json.loads(source_path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        raise RequestDataError(
-            f"Не удалось прочитать запрос {request_file}: {error}"
-        ) from error
-
+    stored_request, request_sha = _fetch_request_file(token, request_file)
     if stored_request != request:
         raise RequestDataError(
             "JSON из client_payload не совпадает с файлом запроса в _output."
@@ -102,6 +147,7 @@ def collect_request():
 
     return {
         "request_file": request_file,
+        "request_sha": request_sha,
         "request": request,
         "group": group,
         "mode": mode,

@@ -168,7 +168,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: eaststandart/eastlab-discussions-editor
-          token: ${{ secrets.MY_FINE_TOKEN }}
+          token: ${{ secrets.MY_ADMIN_TOKEN }}
           path: _editor
           fetch-depth: 0
 
@@ -197,7 +197,7 @@ jobs:
 
       - name: Close processed request gate
         env:
-          MY_FINE_TOKEN: ${{ secrets.MY_FINE_TOKEN }}
+          MY_ADMIN_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
           REQUEST_FILE: ${{ steps.editor-pipeline.outputs.request_file }}
           RESULT_PATH: ${{ steps.editor-pipeline.outputs.result_path }}
         run: python _actions/discussions_editor/de_gate_closer.py

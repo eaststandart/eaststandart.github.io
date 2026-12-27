@@ -73,10 +73,9 @@ async function submitEditorRequest() {
       const request = { timestamp, teacher, group: selectedEditorGroup, mode: selectedEditorMode, parameters };
       const requestIdentifiers = selectedEditorMode === "read-comment"
         ? parameters.discussion_number + "-" + parameters.comment_id + "-"
-        : selectedEditorMode === "build-map"
-          ? "build-map-"
-          : "";
-      const filename = "request-" + requestIdentifiers + timestamp + ".json";
+        : "";
+      const filename = "request-" + selectedEditorGroup + "-" +
+        selectedEditorMode + "-" + requestIdentifiers + timestamp + ".json";
       response = await fetch(requestUrl + "/" + filename, {
         method: "PUT",
         headers: {

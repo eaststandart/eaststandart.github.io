@@ -57,7 +57,7 @@ async function submitEditorRequest() {
   }
   const parameters = collectEditorRequestParameters();
   if (selectedEditorMode === "build-map" && parameters.comment_id) {
-    showNotify("Режим Build map пока не принимает ID комментария. Очистите поле «коммит».", "error");
+    showNotify("Режим build-map пока не принимает ID комментария. Очистите поле «коммит».", "error");
     return;
   }
   const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
@@ -73,7 +73,9 @@ async function submitEditorRequest() {
       const request = { timestamp, teacher, group: selectedEditorGroup, mode: selectedEditorMode, parameters };
       const requestIdentifiers = selectedEditorMode === "read-comment"
         ? parameters.discussion_number + "-" + parameters.comment_id + "-"
-        : "";
+        : selectedEditorMode === "build-map"
+          ? "build-map-"
+          : "";
       const filename = "request-" + requestIdentifiers + timestamp + ".json";
       response = await fetch(requestUrl + "/" + filename, {
         method: "PUT",

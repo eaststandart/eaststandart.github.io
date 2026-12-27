@@ -159,7 +159,11 @@ async function submitEditorPublishManifest() {
   const deleteRequested =
     document.getElementById("editor-field-delete-manifest")?.checked === true;
   const date = document.getElementById("editor-field-date")?.value.trim() || "";
-  if (!deleteRequested && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+  const parsedDate = new Date(date + "T00:00:00Z");
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    !Number.isNaN(parsedDate.getTime()) &&
+    parsedDate.toISOString().slice(0, 10) === date;
+  if (!deleteRequested && !validDate) {
     showNotify("Укажите дату в формате YYYY-MM-DD.", "error");
     return;
   }

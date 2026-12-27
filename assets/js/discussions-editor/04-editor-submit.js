@@ -202,6 +202,7 @@ async function submitEditorPublishManifest() {
       }
       showNotify("Подготовленная дискуссия удалена.", "success");
       selectedEditorPublishManifest = null;
+      editorPublishBaselinePublished = false;
       await loadEditorPublishManifests();
       document.getElementById("editor-field-date").value = "";
       document.getElementById("editor-field-discussion_number").value = "";
@@ -245,6 +246,7 @@ async function submitEditorPublishManifest() {
     const saved = await response.json();
     selectedEditorPublishManifest.sha = saved.content?.sha || manifest.sha;
     selectedEditorPublishManifest.content = updatedMarkdown;
+    editorPublishBaselinePublished = publishRequested;
     showNotify(
       publishRequested
         ? "Публикация добавлена в очередь. Обработчик проверит дату."

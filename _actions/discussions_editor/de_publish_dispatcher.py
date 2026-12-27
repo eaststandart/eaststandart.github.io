@@ -234,7 +234,43 @@ def publish_manifest(filename):
         raise PublishError("MY_ADMIN_TOKEN не настроен: невозможно безопасно архивировать манифест.")
 
     source_url = f"{SOURCE_API}/contents/_output/{quote(filename, safe='')}?ref={BRANCH}"
-    source_response = api_request("GET", source_url, admin_token)
+    try:
+        source_response = requests.get(
+            source_url,
+            headers={
+                "Authorization": f"Bearer {admin_token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "EastLab-Discussions-Editor",
+            },
+            timeout=TIMEOUT,
+        )
+    except requests.RequestException as error:
+        raise PublishError(f"Не удалось получить манифест из _output: {error}") from error
+
+    if source_response.status_code == 404:
+        archive_url = (
+            f"{SOURCE_API}/contents/_discussions/editor/published/"
+            f"{quote(filename, safe='')}?ref={BRANCH}"
+        )
+        archived = requests.get(
+            archive_url,
+            headers={
+                "Authorization": f"Bearer {admin_token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "EastLab-Discussions-Editor",
+            },
+            timeout=TIMEOUT,
+        )
+        if archived.status_code == 200:
+            print(f"[de_publish_dispatcher] Манифест {filename} уже находится в published; повторный запуск завершён без изменений.")
+            return f"_discussions/editor/published/{filename}"
+        raise PublishError(
+            f"Манифест {filename} отсутствует в _output и не найден в published."
+        )
+    if source_response.status_code != 200:
+        raise PublishError(
+            f"Не удалось получить манифест из _output: HTTP {source_response.status_code}."
+        )
     payload = source_response.json()
     output_sha = payload.get("sha")
     try:

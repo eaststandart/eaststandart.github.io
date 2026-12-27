@@ -10,6 +10,7 @@
 
 import base64
 import json
+import logging
 import os
 import re
 from urllib.parse import quote
@@ -23,6 +24,7 @@ BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
 REQUEST_TIMEOUT = 30
+logger = logging.getLogger(__name__)
 MODE_GROUPS = {
     "preview": "replacer",
     "replace": "replacer",
@@ -49,6 +51,7 @@ def _fetch_request_file(token, request_file):
         f"{API_BASE}/contents/_output/{quote(request_file, safe='')}"
         f"?ref={BRANCH}"
     )
+    logger.info("Получение файла запроса из %s/%s: %s.", OWNER, REPOSITORY, request_file)
     try:
         response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
     except requests.RequestException as error:
@@ -80,6 +83,7 @@ def _fetch_request_file(token, request_file):
             f"Файл запроса {request_file} должен содержать JSON-объект."
         )
 
+    logger.info("Файл запроса получен: %s; SHA=%s.", request_file, request_sha)
     return stored_request, request_sha
 
 
@@ -97,6 +101,7 @@ def collect_request():
         raise RequestDataError("client_payload должен быть JSON-объектом.")
 
     request_file = payload.get("request_file")
+    logger.info("Сигнал repository_dispatch получен. Проверяю файл запроса.")
     if (
         not isinstance(request_file, str)
         or not REQUEST_NAME_PATTERN.fullmatch(request_file)
@@ -116,6 +121,8 @@ def collect_request():
         raise RequestDataError(
             "JSON из client_payload не совпадает с файлом запроса в _output."
         )
+
+    logger.info("Содержимое client_payload совпадает с файлом %s.", request_file)
 
     timestamp_match = REQUEST_NAME_PATTERN.fullmatch(request_file)
     timestamp = request.get("timestamp")
@@ -144,6 +151,14 @@ def collect_request():
     parameters = request.get("parameters", {})
     if not isinstance(parameters, dict):
         raise RequestDataError("parameters должен быть JSON-объектом.")
+
+    logger.info(
+        "Параметры запроса проверены: teacher=%s, группа=%s, режим=%s, timestamp=%s.",
+        teacher,
+        group,
+        mode,
+        timestamp,
+    )
 
     return {
         "request_file": request_file,

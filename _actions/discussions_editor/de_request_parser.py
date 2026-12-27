@@ -22,7 +22,7 @@ OWNER = "eaststandart"
 REPOSITORY = "eastlab-discussions-editor"
 BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
-REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
+REQUEST_NAME_PATTERN = re.compile(r"^request-(?:(\d+)-(\d+)-)?(\d+)\.json$")
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
 MODE_GROUPS = {
@@ -129,7 +129,7 @@ def collect_request():
     if (
         isinstance(timestamp, bool)
         or not isinstance(timestamp, int)
-        or timestamp != int(timestamp_match.group(1))
+        or timestamp != int(timestamp_match.group(3))
     ):
         raise RequestDataError(
             "Timestamp запроса не совпадает с именем файла."
@@ -151,6 +151,24 @@ def collect_request():
     parameters = request.get("parameters", {})
     if not isinstance(parameters, dict):
         raise RequestDataError("parameters должен быть JSON-объектом.")
+    filename_discussion = timestamp_match.group(1)
+    filename_comment = timestamp_match.group(2)
+    if mode == "read-comment":
+        if filename_discussion is None or filename_comment is None:
+            raise RequestDataError(
+                "Имя файла read-comment должно содержать номер Discussion и ID комментария."
+            )
+        if (
+            str(parameters.get("discussion_number")) != filename_discussion
+            or str(parameters.get("comment_id")) != filename_comment
+        ):
+            raise RequestDataError(
+                "Идентификаторы в имени файла не совпадают с параметрами JSON-запроса."
+            )
+    elif filename_discussion is not None or filename_comment is not None:
+        raise RequestDataError(
+            "Идентификаторы Discussion и комментария в имени файла допустимы только для read-comment."
+        )
 
     logger.info(
         "Параметры запроса проверены: teacher=%s, группа=%s, режим=%s, timestamp=%s.",

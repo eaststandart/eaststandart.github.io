@@ -27,13 +27,13 @@ EDITOR_DIR = Path("_editor")
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(
     r"^request-(replacer|utility|editor)-(preview|replace|build-map|read-comment|format|publish)-"
-    r"(?:(\d+)-)?(?:(\d+)-)?(\d+)\.json$"
+    r"(?:(\d+)-)?(?:(\d+)-)?(\d+)-([A-Za-z0-9-]+)\.json$"
 )
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 RESULT_PATH_PATTERN = re.compile(
     r"^_discussions/(?:utility/utility-build-map(?:-\d+)?|utility/utility-read-comment-\d+-\d+|"
     r"replacer/replacer-(?:preview|replace)(?:-\d+){0,2}|"
-    r"editor/editor-format(?:-\d+){0,2})-\d+\.md$"
+    r"editor/editor-format(?:-\d+){0,2})-\d+-[A-Za-z0-9-]+\.md$"
 )
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
@@ -81,6 +81,10 @@ def close_gate(
         or not REQUEST_NAME_PATTERN.fullmatch(request_file)
     ):
         raise GateCloserError("Имя файла запроса имеет недопустимый формат.")
+    request_match = REQUEST_NAME_PATTERN.fullmatch(request_file)
+    request_teacher = request_match.group(6)
+    if not isinstance(result_path, str) or not RESULT_PATH_PATTERN.fullmatch(result_path) or not result_path.endswith(f"-{request_teacher}.md"):
+        raise GateCloserError("Путь результата не содержит teacher из имени запроса.")
     if not isinstance(request_sha, str) or not SHA_PATTERN.fullmatch(request_sha):
         raise GateCloserError("SHA обработанного запроса имеет недопустимый формат.")
     if (
@@ -171,7 +175,6 @@ def close_gate(
             },
         ]
 
-        request_match = REQUEST_NAME_PATTERN.fullmatch(request_file)
         if request_match.group(2) == "format":
             staging_dir = EDITOR_DIR / "prepublish"
             prepared_files = sorted(staging_dir.glob("discussion-*.md"))
@@ -188,7 +191,7 @@ def close_gate(
                 raise GateCloserError("Состав манифеста SHA не совпадает с подготовленными файлами.")
 
             for prepared_file in prepared_files:
-                if not re.fullmatch(r"discussion-\d+-\d+\.md", prepared_file.name):
+                if not re.fullmatch(rf"discussion-\d+-\d+-{re.escape(request_teacher)}\.md", prepared_file.name):
                     raise GateCloserError(
                         f"Недопустимое имя подготовленного файла: {prepared_file.name}."
                     )

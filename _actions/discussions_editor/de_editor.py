@@ -121,6 +121,36 @@ def parse_targets(config):
     return targets
 
 
+def set_frontmatter_timestamp(content, request_timestamp):
+    """Добавляет или обновляет timestamp запроса сразу после date во Front Matter."""
+    if isinstance(request_timestamp, bool) or not isinstance(request_timestamp, int) or request_timestamp < 1:
+        raise EditorError("Timestamp исходного запроса должен быть положительным целым числом.")
+    match = re.match(r"\\A---[ \\t]*\\r?\\n(.*?)\\r?\\n---", content, re.DOTALL)
+    if not match:
+        raise EditorError("В существующем подготовленном файле отсутствует корректный Front Matter.")
+    front_matter = match.group(1)
+    date_match = re.search(r"(?m)^date:[ \\t]*.*$", front_matter)
+    if not date_match:
+        raise EditorError("В существующем подготовленном файле отсутствует поле date.")
+    timestamp_line = f"timestamp: {request_timestamp}"
+    timestamp_match = re.search(r"(?m)^timestamp:[ \\t]*.*$", front_matter)
+    if timestamp_match:
+        front_matter = (
+            front_matter[:timestamp_match.start()]
+            + timestamp_line
+            + front_matter[timestamp_match.end():]
+        )
+        date_match = re.search(r"(?m)^date:[ \\t]*.*$", front_matter)
+    if not timestamp_match:
+        front_matter = (
+            front_matter[:date_match.end()]
+            + "\\n"
+            + timestamp_line
+            + front_matter[date_match.end():]
+        )
+    return content[:match.start(1)] + front_matter + content[match.end(1):]
+
+
 def editor_create_change_file(item, updated, teacher, request_timestamp):
     """Создаёт подготовленный файл с метаданными для Editor."""
     number = item["number"]
@@ -164,6 +194,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
     if path.exists():
         existing = path.read_text(encoding="utf-8")
         refreshed = formatter.update_current_display(existing, item["body"])
+        refreshed = set_frontmatter_timestamp(refreshed, request_timestamp)
         if refreshed == existing:
             print(f"Unchanged: {path}")
             return "unchanged"

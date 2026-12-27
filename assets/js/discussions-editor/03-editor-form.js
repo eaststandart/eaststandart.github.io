@@ -57,6 +57,7 @@ function selectEditorGroup(group) {
   });
   modeSelect.disabled = false;
 
+  restoreEditorSubmitButton();
   document.getElementById("request-form-container").innerHTML = "";
   document.getElementById("submit-btn").disabled = true;
 }
@@ -233,6 +234,7 @@ function appendEditorFields(fields) {
 }
 
 function renderEditorModeFields(mode) {
+  restoreEditorSubmitButton();
   const commonFields = [
     { type: "discussion-reference", options: { includeTextMode: true } },
     { label: "Искомый текст", name: "search_text", type: "textarea" }
@@ -353,7 +355,8 @@ function appendEditorPublishManifestField() {
 
 function appendEditorPublishFlags() {
   const block = document.createElement("div");
-  block.className = "block publish-block";
+  block.id = "editor-publish-block";
+  block.className = "block margin-top-15 publish-block";
 
   const publishLabel = document.createElement("label");
   publishLabel.className = "publish-option";
@@ -383,7 +386,23 @@ function appendEditorPublishFlags() {
 
   publishLabel.appendChild(botLabel);
   block.appendChild(publishLabel);
-  document.getElementById("request-form-container").appendChild(block);
+
+  const parametersBlock = document.getElementById("editor-parameters-block");
+  const submitButton = document.getElementById("submit-btn");
+  parametersBlock.appendChild(block);
+  block.appendChild(submitButton);
+}
+
+function restoreEditorSubmitButton() {
+  const parametersBlock = document.getElementById("editor-parameters-block");
+  const requestForm = document.getElementById("request-form-container");
+  const publishBlock = document.getElementById("editor-publish-block");
+  const submitButton = document.getElementById("submit-btn");
+
+  if (publishBlock) publishBlock.remove();
+  if (parametersBlock && requestForm && submitButton) {
+    parametersBlock.insertBefore(submitButton, requestForm.nextSibling);
+  }
 }
 
 function setEditorPublishDefaultDate() {

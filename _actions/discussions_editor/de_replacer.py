@@ -432,7 +432,6 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Режим: {mode}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         f"- Искомая фраза: {TARGET_PHRASE}",
-        f"- Новая фраза: {REPLACEMENT_PHRASE}",
         f"- Объектов с совпадениями: {len(matched)}",
         f"- Совпадений до операции: {total_matches}",
     ]
@@ -440,6 +439,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         lines.append("- Изменения не выполнялись.")
     else:
         lines.extend([
+            f"- Новая фраза: {REPLACEMENT_PHRASE}",
             f"- Выполнено замен: {replacements}",
             f"- Осталось старых совпадений после повторной проверки: {remaining}",
             f"- Проверка: {'успешна' if remaining == 0 else 'НЕ ПРОЙДЕНА'}",

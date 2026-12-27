@@ -336,7 +336,7 @@ function appendEditorPublishManifestField() {
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Загрузка подготовленных манифестов...";
+  placeholder.textContent = "Загрузка дискуссий...";
   placeholder.disabled = true;
   placeholder.selected = true;
   select.appendChild(placeholder);
@@ -384,7 +384,7 @@ function appendEditorPublishFlags() {
 
   const deleteLabel = document.createElement("span");
   deleteLabel.className = "publish-draft-option";
-  deleteLabel.title = "Удалить подготовленную дискуссию";
+  deleteLabel.title = "Удалить дискуссию";
   const deleteFlag = document.createElement("input");
   deleteFlag.type = "checkbox";
   deleteFlag.id = "editor-field-delete-manifest";
@@ -463,7 +463,7 @@ async function loadEditorPublishManifests() {
       }
     );
     if (!response.ok) {
-      throw new Error("Не удалось загрузить список подготовленных манифестов (HTTP " + response.status + ").");
+      throw new Error("Не удалось загрузить список дискуссий (HTTP " + response.status + ").");
     }
 
     const files = await response.json();
@@ -479,7 +479,7 @@ async function loadEditorPublishManifests() {
     placeholder.value = "";
     placeholder.textContent = manifests.length
       ? "Выберите дискуссию ↓"
-      : "Подготовленные дискуссии не найдены";
+      : "Дискуссии не найдены";
     placeholder.disabled = true;
     placeholder.selected = true;
     select.appendChild(placeholder);
@@ -533,7 +533,7 @@ async function loadEditorPublishManifest(path) {
       }
     );
     if (!response.ok) {
-      throw new Error("Не удалось загрузить манифест (HTTP " + response.status + ").");
+      throw new Error("Не удалось загрузить дискуссию (HTTP " + response.status + ").");
     }
 
     const file = await response.json();
@@ -582,7 +582,7 @@ async function loadEditorPublishManifest(path) {
     if (submitButton) submitButton.disabled = false;
     updateEditorPublishButton();
   } catch (error) {
-    showNotify(error.message || "Не удалось прочитать подготовленный манифест.", "error");
+    showNotify(error.message || "Не удалось прочитать дискуссию.", "error");
   }
 }
 
@@ -595,7 +595,7 @@ function updateEditorPublishButton() {
   const deleting = deleteFlag.checked;
   const publishing = publishFlag.checked;
   button.textContent = deleting
-    ? "Удалить подготовленную дискуссию"
+    ? "Удалить дискуссию"
     : publishing
       ? "Поставить в очередь публикации"
       : "Сохранить параметры";

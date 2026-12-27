@@ -98,12 +98,12 @@ def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
             str(_positive_integer(discussion_number, "discussion_number"))
         )
     elif mode == "format":
-        if comment_id is not None and discussion_number is None:
+        if comment_id not in (None, "") and discussion_number in (None, ""):
             raise ResultSaveError("Для результата format нельзя указывать comment_id без discussion_number.")
         if parameters.get("scope", "targets") == "custom":
-            if discussion_number is not None:
+            if discussion_number not in (None, ""):
                 identifiers.append(str(_positive_integer(discussion_number, "discussion_number")))
-            if comment_id is not None:
+            if comment_id not in (None, ""):
                 identifiers.append(str(_positive_integer(comment_id, "comment_id")))
 
     artifact_name = "-".join(

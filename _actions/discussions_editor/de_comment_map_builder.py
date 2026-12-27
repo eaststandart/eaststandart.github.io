@@ -224,13 +224,15 @@ def matching_rows(
         if end < len(text):
             excerpt += "…"
 
-        discussion_value = str(discussion["number"])
-        if comment_id is not None:
-            discussion_value += f"-{comment_id}"
-        discussion_link = "[{value}]({url})".format(
-            value=markdown_cell(discussion_value),
-            url=url or discussion.get("url", ""),
+        discussion_link = "[{number}]({discussion_url})".format(
+            number=discussion["number"],
+            discussion_url=discussion.get("url", ""),
         )
+        if comment_id is not None:
+            discussion_link += "-[{comment_id}]({comment_url})".format(
+                comment_id=comment_id,
+                comment_url=url or "",
+            )
         rows.append(
             "| {discussion} | {kind} | {excerpt} |".format(
                 discussion=discussion_link,

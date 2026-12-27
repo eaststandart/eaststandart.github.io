@@ -156,6 +156,7 @@ def collect_targets(token, discussion):
         "node_id": discussion["id"],
         "database_id": None,
         "url": discussion.get("url", ""),
+        "discussion_url": discussion.get("url", ""),
         "body": discussion.get("body") or "",
     }]
     for comment in list_comments(token, discussion["number"]):
@@ -164,6 +165,7 @@ def collect_targets(token, discussion):
             "node_id": comment["id"],
             "database_id": comment.get("databaseId"),
             "url": comment.get("url", ""),
+            "discussion_url": discussion.get("url", ""),
             "body": comment.get("body") or "",
         })
         for reply in list_replies(token, comment["id"]):
@@ -172,6 +174,7 @@ def collect_targets(token, discussion):
                 "node_id": reply["id"],
                 "database_id": reply.get("databaseId"),
                 "url": reply.get("url") or comment.get("url", ""),
+                "discussion_url": discussion.get("url", ""),
                 "body": reply.get("body") or "",
             })
     return targets
@@ -269,7 +272,6 @@ def write_all_preview_report(results, search_text, text_mode):
         if matched:
             discussions_with_matches += 1
         lines.extend([
-            f"## [#{discussion['number']}: {markdown_cell(discussion.get('title'))}]({discussion.get('url')})",
             f"- Объектов с совпадениями: {len(matched)}",
             f"- Точных совпадений: {occurrences}",
             "",
@@ -330,7 +332,6 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         if not changed:
             continue
         lines.extend([
-            f"## [#{discussion['number']}: {markdown_cell(discussion.get('title'))}]({discussion.get('url')})",
             "| Дискуссия | Найдено в | Как было | Как стало |",
             "|---|---|---|---|",
         ])
@@ -440,10 +441,10 @@ def markdown_cell(value):
     return str(value or "").replace("|", r"\|").replace("\r", " ").replace("\n", " ").strip()
 
 def discussion_cell(number, item):
-    value = str(number)
+    value = f"[{number}]({item.get('discussion_url', '')})"
     if item["database_id"] is not None:
-        value += f"-{item['database_id']}"
-    return f"[{value}]({item['url']})"
+        value += f"-[{item['database_id']}]({item['url']})"
+    return value
 
 
 def found_in_cell(item, count):

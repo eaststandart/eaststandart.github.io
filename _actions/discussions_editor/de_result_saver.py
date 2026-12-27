@@ -5,26 +5,29 @@
 @about   Модуль сохранения результатов Utility.
 @purpose Проверяет результат управляющего модуля Редактора, сохраняет его в _data и подготавливает GitHub Actions Artifact.
 @author  EastLab
-@version 1.0.0
+@version 1.1.0
 """
 
-import json
+import logging
 import os
 from pathlib import Path
 
 
 RESULT_FILES = {
     "build-map": ("discussion-map.md", "_data/discussion-map.md"),
-    "read-comment": ("discussion-comment.md", "_data/discussion-comment.md"),
+    "read-comment": ("discussion-comment.md", None),
 }
+
+logger = logging.getLogger(__name__)
 
 
 class ResultSaveError(Exception):
     """Ошибка проверки или сохранения результата."""
 
 
-def save_result(mode, parameters, result, editor_dir):
+def save_result(mode, parameters, result, editor_dir, request_timestamp=None):
     """Сохраняет подтверждённый результат и передаёт параметры Artifact workflow."""
+    logger.info("Проверка результата режима %s.", mode)
     if mode not in RESULT_FILES:
         raise ResultSaveError(
             f"Для режима {mode!r} не настроено сохранение результата."
@@ -47,23 +50,39 @@ def save_result(mode, parameters, result, editor_dir):
         comment_id = parameters.get("comment_id")
         if discussion_number is None or comment_id is None:
             raise ResultSaveError(
-                "Для Artifact результата read-comment нужны discussion_number и comment_id."
+                "Для результата read-comment нужны discussion_number и comment_id."
             )
-        artifact_name = f"discussion-comment-{discussion_number}-{comment_id}"
+        if (
+            isinstance(request_timestamp, bool)
+            or not isinstance(request_timestamp, int)
+            or request_timestamp < 1
+        ):
+            raise ResultSaveError(
+                "Для результата read-comment нужен корректный timestamp JSON-запроса."
+            )
+        artifact_name = (
+            f"discussion-comment-{discussion_number}-{comment_id}_{request_timestamp}"
+        )
+        destination_relative = f"_data/{artifact_name}.md"
     else:
         artifact_name = "discussion-occurrence-map"
 
     destination = Path(editor_dir) / destination_relative
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(content, encoding="utf-8")
+    logger.info(
+        "Результат сохранён: %s; размер=%d символов.",
+        destination_relative,
+        len(content),
+    )
 
     output_path = os.environ.get("GITHUB_OUTPUT")
     if output_path:
         with open(output_path, "a", encoding="utf-8") as output:
             output.write(f"artifact_name={artifact_name}\n")
             output.write(f"artifact_path={destination.as_posix()}\n")
+        logger.info("Параметры GitHub Actions Artifact подготовлены: %s.", artifact_name)
 
-    print(f"Результат сохранён: {destination_relative}.")
     return {
         "artifact_name": artifact_name,
         "artifact_path": destination.as_posix(),

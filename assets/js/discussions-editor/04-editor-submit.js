@@ -40,10 +40,6 @@ async function submitEditorRequest() {
     showNotify("Выберите группу и режим работы.", "error");
     return;
   }
-  if (selectedEditorGroup !== "utility") {
-    showNotify("Группы Replacer и Editor пока не подключены к обработчикам. Запрос не отправлен.", "error");
-    return;
-  }
   const formContainer = document.getElementById("request-form-container");
   const invalidField = formContainer.querySelector(":invalid");
   if (invalidField) {
@@ -56,8 +52,16 @@ async function submitEditorRequest() {
     return;
   }
   const parameters = collectEditorRequestParameters();
+  if (parameters.comment_id && (!parameters.discussion_number || !/^\d+$/.test(parameters.discussion_number))) {
+    showNotify("Укажите номер обсуждения", "error");
+    return;
+  }
+  if (selectedEditorGroup !== "utility") {
+    showNotify("Группы Replacer и Editor пока не подключены к обработчикам. Запрос не отправлен.", "error");
+    return;
+  }
   if (selectedEditorMode === "build-map" && parameters.comment_id) {
-    showNotify("Режим Build map пока не принимает ID комментария. Очистите поле «коммит».", "error");
+    showNotify("Режим build-map пока не принимает ID комментария. Очистите поле «коммит».", "error");
     return;
   }
   const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
@@ -71,7 +75,21 @@ async function submitEditorRequest() {
     let response = null;
     for (let attempt = 0; attempt < 5; attempt++) {
       const request = { timestamp, teacher, group: selectedEditorGroup, mode: selectedEditorMode, parameters };
-      const filename = "request-" + timestamp + ".json";
+      const requestIdentifiers = selectedEditorMode === "read-comment"
+        ? parameters.discussion_number + "-" + parameters.comment_id + "-"
+        : selectedEditorGroup === "replacer"
+          ? [
+              parameters.discussion_number,
+              parameters.comment_id
+            ].filter(Boolean).join("-") +
+            (
+              parameters.discussion_number || parameters.comment_id
+                ? "-"
+                : ""
+            )
+          : "";
+      const filename = "request-" + selectedEditorGroup + "-" +
+        selectedEditorMode + "-" + requestIdentifiers + timestamp + ".json";
       response = await fetch(requestUrl + "/" + filename, {
         method: "PUT",
         headers: {
@@ -80,7 +98,7 @@ async function submitEditorRequest() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          message: "Queue Discussions Editor request " + filename,
+          message: "Discussions Editor " + filename,
           content: encodeEditorRequest(JSON.stringify(request, null, 2)),
           branch: "main"
         })

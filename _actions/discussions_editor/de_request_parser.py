@@ -22,7 +22,10 @@ OWNER = "eaststandart"
 REPOSITORY = "eastlab-discussions-editor"
 BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
-REQUEST_NAME_PATTERN = re.compile(r"^request-(\d+)\.json$")
+REQUEST_NAME_PATTERN = re.compile(
+    r"^request-(replacer|utility|editor)-(preview|replace|build-map|read-comment|format|publish)-"
+    r"(?:(\d+)-)?(?:(\d+)-)?(\d+)\.json$"
+)
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
 MODE_GROUPS = {
@@ -125,11 +128,15 @@ def collect_request():
     logger.info("Содержимое client_payload совпадает с файлом %s.", request_file)
 
     timestamp_match = REQUEST_NAME_PATTERN.fullmatch(request_file)
+    filename_group = timestamp_match.group(1)
+    filename_mode = timestamp_match.group(2)
+    filename_discussion = timestamp_match.group(3)
+    filename_comment = timestamp_match.group(4)
     timestamp = request.get("timestamp")
     if (
         isinstance(timestamp, bool)
         or not isinstance(timestamp, int)
-        or timestamp != int(timestamp_match.group(1))
+        or timestamp != int(timestamp_match.group(5))
     ):
         raise RequestDataError(
             "Timestamp запроса не совпадает с именем файла."
@@ -151,6 +158,37 @@ def collect_request():
     parameters = request.get("parameters", {})
     if not isinstance(parameters, dict):
         raise RequestDataError("parameters должен быть JSON-объектом.")
+    if filename_group != group or filename_mode != mode:
+        raise RequestDataError(
+            "Группа и режим в имени файла не совпадают с параметрами JSON-запроса."
+        )
+    filename_identifiers = [
+        value
+        for value in (filename_discussion, filename_comment)
+        if value is not None
+    ]
+    if mode == "read-comment":
+        expected_identifiers = [
+            str(parameters.get("discussion_number", "")),
+            str(parameters.get("comment_id", "")),
+        ]
+        if not all(expected_identifiers):
+            raise RequestDataError(
+                "Для read-comment обязательны номер Discussion и ID комментария."
+            )
+    elif group == "replacer":
+        expected_identifiers = [
+            str(parameters[key])
+            for key in ("discussion_number", "comment_id")
+            if parameters.get(key) not in (None, "")
+        ]
+    else:
+        expected_identifiers = []
+
+    if filename_identifiers != expected_identifiers:
+        raise RequestDataError(
+            "Идентификаторы в имени файла не совпадают с заполненными параметрами JSON-запроса."
+        )
 
     logger.info(
         "Параметры запроса проверены: teacher=%s, группа=%s, режим=%s, timestamp=%s.",

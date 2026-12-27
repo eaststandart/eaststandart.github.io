@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Подсистема форматирования комментариев GitHub Discussions."""
+
+import argparse
+import base64
+import contextlib
+import io
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import requests
+import yaml
+
+FORMATTER_DIR = Path(__file__).resolve().parents[1] / "discussion_formatter"
+sys.path.insert(0, str(FORMATTER_DIR))
+import discussion_formatter as formatter
+
+OWNER = "eaststandart"
+SOURCE_REPOSITORY = "eastlab-discussions-editor"
+BRANCH = "main"
+API_BASE = f"https://api.github.com/repos/{OWNER}/{SOURCE_REPOSITORY}"
+PREPUBLISH_PATH = "_discussions/editor/prepublish"
+CONFIG_PREFIX = "discussions-editor-"
+TIMEOUT = 30
+WORK_DIR = Path("_editor/working")
+
+
+class EditorError(Exception):
+    """Ошибка выполнения режима Editor."""
+
+
+def api_get(url):
+    try:
+        response = requests.get(url, headers={
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "EastLab-Discussions-Editor",
+        }, timeout=TIMEOUT)
+    except requests.RequestException as error:
+        raise EditorError(f"Не удалось получить данные из GitHub: {error}") from error
+    if response.status_code != 200:
+        raise EditorError(
+            f"GitHub API GET {url} вернул HTTP {response.status_code}: "
+            f"{response.text[:500]}"
+        )
+    return response
+
+
+def load_teacher_config(teacher):
+    if not isinstance(teacher, str) or not re.fullmatch(r"[A-Za-z0-9-]+", teacher):
+        raise EditorError("В запросе указан недопустимый логин преподавателя.")
+    path = f"_data/{CONFIG_PREFIX}{teacher}.yml"
+    response = api_get(f"{API_BASE}/contents/{path}?ref={BRANCH}")
+    try:
+        payload = response.json()
+        content = base64.b64decode(payload["content"]).decode("utf-8")
+        document = yaml.safe_load(content) or {}
+    except (ValueError, KeyError, TypeError, UnicodeError, yaml.YAMLError) as error:
+        raise EditorError(f"Не удалось разобрать настройки преподавателя {teacher}: {error}") from error
+    if not isinstance(document, dict) or not isinstance(document.get("config", {}), dict):
+        raise EditorError(f"Файл настроек {path} должен содержать YAML-словарь config.")
+    return document["config"]
+
+
+def load_preparation_files():
+    response = api_get(f"{API_BASE}/contents/{PREPUBLISH_PATH}?ref={BRANCH}")
+    try:
+        entries = response.json()
+    except ValueError as error:
+        raise EditorError("GitHub вернул некорректный список подготовленных файлов.") from error
+    if not isinstance(entries, list):
+        raise EditorError("Каталог подготовленных файлов имеет неожиданный формат.")
+    directory = WORK_DIR / "_prepublish"
+    if directory.exists():
+        shutil.rmtree(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    originals = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("type") != "file":
+            continue
+        name = entry.get("name", "")
+        if not re.fullmatch(r"discussion-\d+-\d+\.md", name):
+            continue
+        download_url = entry.get("download_url")
+        if not isinstance(download_url, str) or not download_url:
+            raise EditorError(f"Для подготовленного файла {name} отсутствует download_url.")
+        file_response = api_get(download_url)
+        content = file_response.text
+        (directory / name).write_text(content, encoding="utf-8")
+        originals[name] = content
+    return directory, originals
+
+
+def parse_targets(config):
+    format_config = config.get("format", {})
+    if not isinstance(format_config, dict):
+        raise EditorError("Секция config.format в YAML должна быть словарём.")
+    raw_targets = format_config.get("targets")
+    if not isinstance(raw_targets, list) or not raw_targets:
+        raise EditorError("В настройках преподавателя отсутствует непустой список format.targets.")
+    targets = []
+    for item in raw_targets:
+        if not isinstance(item, dict):
+            raise EditorError("Каждый элемент format.targets должен быть YAML-словарём.")
+        try:
+            number = int(item["discussion_number"])
+            comment_id = int(item["comment_id"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise EditorError("Каждая цель format.targets должна содержать discussion_number и comment_id.") from error
+        if number < 1 or comment_id < 1:
+            raise EditorError("Идентификаторы format.targets должны быть положительными.")
+        pair = (number, comment_id)
+        if pair in targets:
+            raise EditorError(f"Повторяющаяся цель format.targets: {number}:{comment_id}.")
+        targets.append(pair)
+    return targets
+
+
+def run_format(teacher, token, parameters):
+    if not token:
+        raise EditorError("GITHUB_TOKEN не настроен.")
+    if not isinstance(parameters, dict):
+        raise EditorError("Параметры format должны быть JSON-объектом.")
+    allowed = {"scope", "discussion_number", "comment_id"}
+    unknown = set(parameters) - allowed
+    if unknown:
+        raise EditorError("Для режима format переданы неизвестные параметры: " + ", ".join(sorted(unknown)))
+    scope = parameters.get("scope", "targets")
+    if scope not in ("targets", "custom"):
+        raise EditorError("Параметр scope должен быть targets или custom.")
+    discussion_number = parameters.get("discussion_number")
+    comment_id = parameters.get("comment_id")
+    if comment_id not in (None, "") and discussion_number in (None, ""):
+        raise EditorError("Укажите номер обсуждения.")
+    if scope == "targets" and (discussion_number not in (None, "") or comment_id not in (None, "")):
+        raise EditorError("Для выбора targets очистите поля номера дискуссии и комментария.")
+    config = load_teacher_config(teacher)
+    targets = parse_targets(config) if scope == "targets" else None
+    discussion = None
+    selected_comment = None
+    if scope == "custom":
+        if discussion_number not in (None, ""):
+            if not re.fullmatch(r"\d+", str(discussion_number)) or int(discussion_number) < 1:
+                raise EditorError("Номер дискуссии должен быть положительным числом.")
+            discussion = int(discussion_number)
+        if comment_id not in (None, ""):
+            if not re.fullmatch(r"\d+", str(comment_id)) or int(comment_id) < 1:
+                raise EditorError("ID комментария должен быть положительным числом.")
+            selected_comment = int(comment_id)
+
+    directory, originals = load_preparation_files()
+    formatter.CHANGE_DIR = WORK_DIR
+    args = argparse.Namespace(
+        target_comment=targets or [],
+        discussion=discussion,
+        comment_id=selected_comment,
+    )
+    log_stream = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(log_stream):
+            formatter.create_change_files(token, args)
+    except formatter.FormatError as error:
+        raise EditorError(str(error)) from error
+
+    changed_files = {}
+    for path in sorted(directory.glob("discussion-*.md")):
+        content = path.read_text(encoding="utf-8")
+        if originals.get(path.name) != content:
+            changed_files[path.name] = content
+
+    log_text = log_stream.getvalue().strip()
+    fence = chr(96) * 3
+    report_lines = [
+        "# Форматирование комментариев",
+        "",
+        f"- Преподаватель: {teacher}",
+        f"- Область: {'targets из настроек преподавателя' if scope == 'targets' else 'по указанным параметрам'}",
+        f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
+        f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
+        f"- Новых или обновлённых файлов: {len(changed_files)}",
+        "- Комментарии GitHub не изменялись.",
+        "",
+        "## Отчёт исходного форматтера",
+        "",
+        fence + "text",
+        log_text or "Форматирование не вернуло сообщений.",
+        fence,
+        "",
+    ]
+    return {
+        "mode": "format",
+        "filename": "editor-format-report.md",
+        "content": "\n".join(report_lines),
+        "prepared_files": changed_files,
+    }

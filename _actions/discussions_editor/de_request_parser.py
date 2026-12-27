@@ -169,30 +169,28 @@ def collect_request():
             raise RequestDataError(
                 "Имя файла read-comment должно содержать номер Discussion и ID комментария."
             )
-    elif group == "replacer":
-        if has_filename_discussion != has_filename_comment:
-            raise RequestDataError(
-                "Для запроса Replacer в имени файла должны быть указаны оба идентификатора или ни одного."
-            )
-    elif has_filename_discussion or has_filename_comment:
+    elif group != "replacer" and (has_filename_discussion or has_filename_comment):
         raise RequestDataError(
             "Идентификаторы Discussion и комментария в имени файла допустимы только для read-comment и Replacer."
         )
 
-    if has_filename_discussion and has_filename_comment:
-        if (
-            str(parameters.get("discussion_number")) != filename_discussion
-            or str(parameters.get("comment_id")) != filename_comment
-        ):
-            raise RequestDataError(
-                "Идентификаторы в имени файла не совпадают с параметрами JSON-запроса."
-            )
-    elif group == "replacer" and (
-        parameters.get("discussion_number") or parameters.get("comment_id")
-    ):
+    if has_filename_discussion and str(parameters.get("discussion_number")) != filename_discussion:
         raise RequestDataError(
-            "Для запроса Replacer оба идентификатора должны присутствовать в имени файла."
+            "Номер Discussion в имени файла не совпадает с параметрами JSON-запроса."
         )
+    if has_filename_comment and str(parameters.get("comment_id")) != filename_comment:
+        raise RequestDataError(
+            "ID комментария в имени файла не совпадает с параметрами JSON-запроса."
+        )
+    if group == "replacer":
+        if bool(parameters.get("discussion_number")) != has_filename_discussion:
+            raise RequestDataError(
+                "Наличие номера Discussion в имени файла не совпадает с параметрами JSON-запроса."
+            )
+        if bool(parameters.get("comment_id")) != has_filename_comment:
+            raise RequestDataError(
+                "Наличие ID комментария в имени файла не совпадает с параметрами JSON-запроса."
+            )
 
     logger.info(
         "Параметры запроса проверены: teacher=%s, группа=%s, режим=%s, timestamp=%s.",

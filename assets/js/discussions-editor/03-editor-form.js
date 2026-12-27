@@ -511,6 +511,9 @@ function readEditorManifestValue(frontMatter, key) {
 
 async function loadEditorPublishManifest(path) {
   if (!path) return;
+  selectedEditorPublishManifest = null;
+  const submitButton = document.getElementById("submit-btn");
+  if (submitButton) submitButton.disabled = true;
 
   try {
     const response = await fetch(

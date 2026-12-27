@@ -24,7 +24,7 @@ BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(
     r"^request-(replacer|utility|editor)-(preview|replace|build-map|read-comment|format|publish)-"
-    r"(?:(\d+)-)?(?:(\d+)-)?(\d+)\.json$"
+    r"(?:(\d+)-)?(?:(\d+)-)?(\d+)-([A-Za-z0-9-]+)\.json$"
 )
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
@@ -132,6 +132,7 @@ def collect_request():
     filename_mode = timestamp_match.group(2)
     filename_discussion = timestamp_match.group(3)
     filename_comment = timestamp_match.group(4)
+    filename_teacher = timestamp_match.group(6)
     timestamp = request.get("timestamp")
     if (
         isinstance(timestamp, bool)
@@ -143,7 +144,7 @@ def collect_request():
         )
 
     teacher = request.get("teacher")
-    if not isinstance(teacher, str) or not teacher.strip():
+    if not isinstance(teacher, str) or not re.fullmatch(r"[A-Za-z0-9-]+", teacher):
         raise RequestDataError("В запросе отсутствует корректный teacher.")
 
     group = request.get("group")
@@ -158,7 +159,7 @@ def collect_request():
     parameters = request.get("parameters", {})
     if not isinstance(parameters, dict):
         raise RequestDataError("parameters должен быть JSON-объектом.")
-    if filename_group != group or filename_mode != mode:
+    if filename_group != group or filename_mode != mode or filename_teacher != teacher:
         raise RequestDataError(
             "Группа и режим в имени файла не совпадают с параметрами JSON-запроса."
         )

@@ -65,7 +65,7 @@ def load_teacher_config(teacher):
     return document["config"]
 
 
-def load_preparation_files():
+def load_preparation_files(teacher):
     response = api_get(f"{API_BASE}/contents/{PREPUBLISH_PATH}?ref={BRANCH}")
     try:
         entries = response.json()
@@ -83,7 +83,7 @@ def load_preparation_files():
         if not isinstance(entry, dict) or entry.get("type") != "file":
             continue
         name = entry.get("name", "")
-        if not re.fullmatch(r"discussion-\d+-\d+\.md", name):
+        if not re.fullmatch(rf"discussion-\d+-\d+-{re.escape(teacher)}\.md", name):
             continue
         download_url = entry.get("download_url")
         if not isinstance(download_url, str) or not download_url:
@@ -121,7 +121,7 @@ def parse_targets(config):
     return targets
 
 
-def editor_create_change_file(item, updated):
+def editor_create_change_file(item, updated, teacher):
     """Создаёт подготовленный файл с метаданными для Editor."""
     number = item["number"]
     comment_id = item["id"]
@@ -142,6 +142,7 @@ def editor_create_change_file(item, updated):
         f"discussion_comment: {comment_id}",
         f"date: {date}",
         "published: false",
+        f"teacher: {teacher}",
         f'resource: "{resource}"',
         "---",
         "",
@@ -156,7 +157,7 @@ def editor_create_change_file(item, updated):
     ]
     directory = formatter.CHANGE_DIR / "_prepublish"
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f"discussion-{number}-{comment_id}.md"
+    path = directory / f"discussion-{number}-{comment_id}-{teacher}.md"
     if path.exists():
         existing = path.read_text(encoding="utf-8")
         refreshed = formatter.update_current_display(existing, item["body"])
@@ -232,9 +233,9 @@ def run_format(teacher, token, parameters):
                 raise EditorError("ID комментария должен быть положительным числом.")
             selected_comment = int(comment_id)
 
-    directory, originals, original_shas = load_preparation_files()
+    directory, originals, original_shas = load_preparation_files(teacher)
     formatter.CHANGE_DIR = WORK_DIR
-    formatter.create_change_file = editor_create_change_file
+    formatter.create_change_file = lambda item, updated: editor_create_change_file(item, updated, teacher)
     args = argparse.Namespace(
         target_comment=targets or [],
         discussion=discussion,
@@ -249,7 +250,7 @@ def run_format(teacher, token, parameters):
 
     changed_files = {}
     changed_file_shas = {}
-    for path in sorted(directory.glob("discussion-*.md")):
+    for path in sorted(directory.glob(f"discussion-*-{teacher}.md")):
         content = path.read_text(encoding="utf-8")
         if originals.get(path.name) != content:
             changed_files[path.name] = content

@@ -416,8 +416,11 @@ async function loadEditorPublishManifests() {
     }
 
     const files = await response.json();
+    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    if (!teacher) throw new Error("Не удалось определить преподавателя для загрузки манифестов.");
+    const suffix = "-" + teacher + ".md";
     const manifests = files.filter(file =>
-      file.type === "file" && file.name.toLowerCase().endsWith(".md")
+      file.type === "file" && file.name.endsWith(suffix)
     );
 
     select.innerHTML = "";

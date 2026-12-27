@@ -4,7 +4,7 @@ number: 99
 state: "open"
 type: "issue"
 created: "27.11.2026, 19:12:58"
-updated: "27.11.2026, 19:34:26"
+updated: "24.12.2026, 23:32:36"
 url: "https://github.com/eaststandart/eaststandart.github.io/issues/99"
 opened_by: "eaststandart"
 assignees: []
@@ -28,4 +28,4 @@ sub_issues_closed: 0
 
 
 ## Sub-Issues
-- <span class="github-issues-sub-issue-open">●</span> [#88 [Документация] Схема связей и логика работы репозитория](https://github.com/eaststandart/eaststandart.github.io/issues/88)
+- <span class="github-issues-sub-issue-open">●</span> [#88 Схема связей и логика работы репозитория](https://github.com/eaststandart/eaststandart.github.io/issues/88)

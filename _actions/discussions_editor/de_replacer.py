@@ -245,14 +245,13 @@ def replace_matches(body, search_text, replacement_text, text_mode):
     return pattern.subn(lambda _: replacement_text, body)
 
 
-def write_all_preview_report(results, search_text, replacement_text, text_mode):
+def write_all_preview_report(results, search_text, text_mode):
     lines = [
         "# Предварительный отчёт по точной замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
         "- Область проверки: все открытые и закрытые дискуссии",
         f"- Искомый текст: {markdown_cell(search_text)}",
-        f"- Новый текст: {markdown_cell(replacement_text)}",
         f"- Проверено дискуссий: {len(results)}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
@@ -386,7 +385,7 @@ def process_all(token, search_text, replacement_text, apply, text_mode):
             replacements += count
 
     if not apply:
-        write_all_preview_report(results, search_text, replacement_text, text_mode)
+        write_all_preview_report(results, search_text, text_mode)
         return
 
     remaining = 0
@@ -538,7 +537,7 @@ def run_replacer(
     mode,
     token,
     search_text,
-    replacement_text,
+    replacement_text=None,
     text_mode="string",
     discussion_number=None,
     comment_id=None,
@@ -552,8 +551,12 @@ def run_replacer(
         raise ReplacementError("GITHUB_TOKEN is not configured.")
     if not isinstance(search_text, str) or not search_text:
         raise ReplacementError("search_text must not be empty.")
-    if not isinstance(replacement_text, str):
-        raise ReplacementError("replacement_text must be a string.")
+    if mode == "replace" and (
+        not isinstance(replacement_text, str) or replacement_text == ""
+    ):
+        raise ReplacementError("replacement_text must not be empty.")
+    if replacement_text is None:
+        replacement_text = ""
     if text_mode not in ("string", "multiline"):
         raise ReplacementError("text_mode must be string or multiline.")
 

@@ -192,7 +192,7 @@ function createEditorDiscussionReferenceField(options) {
     dateField.type = "text";
     dateField.id = "editor-field-date";
     dateField.name = "date";
-    dateField.className = "input-date";
+    dateField.className = "input-date header-label-spacer";
     dateField.maxLength = 10;
     dateField.placeholder = "YYYY-MM-DD";
     line.appendChild(dateField);

@@ -39,6 +39,23 @@ UTILITY_PARAMETERS = {
     },
 }
 
+REPLACER_PARAMETERS = {
+    "preview": {
+        "search_text": "--search-text",
+        "replacement_text": "--replacement-text",
+        "text_mode": "--text-mode",
+        "discussion_number": "--discussion-number",
+        "comment_id": "--comment-id",
+    },
+    "replace": {
+        "search_text": "--search-text",
+        "replacement_text": "--replacement-text",
+        "text_mode": "--text-mode",
+        "discussion_number": "--discussion-number",
+        "comment_id": "--comment-id",
+    },
+}
+
 
 class DispatcherError(Exception):
     """Ошибка выполнения запроса Редактора дискуссий."""
@@ -56,13 +73,18 @@ def configure_logging():
 
 def run_editor_subsystem(group, mode, parameters):
     """Передаёт запрос специализированной подсистеме Редактора."""
-    if group != "utility" or mode not in UTILITY_PARAMETERS:
+    if group == "utility" and mode in UTILITY_PARAMETERS:
+        dispatcher_script = "de_utility_dispatcher.py"
+        allowed = UTILITY_PARAMETERS[mode]
+    elif group == "replacer" and mode in REPLACER_PARAMETERS:
+        dispatcher_script = "de_replacer_dispatcher.py"
+        allowed = REPLACER_PARAMETERS[mode]
+    else:
         raise DispatcherError(
             f"Подсистема {group}/{mode} пока не подключена. "
             "Запрос останется в _output."
         )
 
-    allowed = UTILITY_PARAMETERS[mode]
     unknown = set(parameters) - set(allowed)
     if unknown:
         raise DispatcherError(
@@ -72,7 +94,7 @@ def run_editor_subsystem(group, mode, parameters):
 
     command = [
         sys.executable,
-        "de_utility_dispatcher.py",
+        dispatcher_script,
         "--group",
         group,
         "--mode",

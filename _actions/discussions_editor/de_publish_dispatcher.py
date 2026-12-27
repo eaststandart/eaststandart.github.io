@@ -309,13 +309,13 @@ def publish_manifest(filename):
     if publish_as_bot_value not in ("true", "false"):
         raise PublishError("Поле publish_as_bot должно иметь значение true или false.")
     publish_as_bot = publish_as_bot_value == "true"
+    if teacher not in ("eaststandart", "EastLab"):
+        publish_as_bot = True
     if publish_as_bot:
         token = bot_token
         if not token:
             raise PublishError("GITHUB_TOKEN не настроен для публикации от бота.")
     else:
-        if teacher not in ("eaststandart", "EastLab"):
-            raise PublishError("Публикация от администратора разрешена только EastLab и eaststandart.")
         token = admin_token
 
     expected_body = extract_section_body(document, "Текущее отображение")

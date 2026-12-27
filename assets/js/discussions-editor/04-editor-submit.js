@@ -52,7 +52,7 @@ async function submitEditorRequest() {
     return;
   }
   const parameters = collectEditorRequestParameters();
-  if (parameters.comment_id && (!parameters.discussion_number || !/^\\d+$/.test(parameters.discussion_number))) {
+  if (parameters.comment_id && (!parameters.discussion_number || !/^\d+$/.test(parameters.discussion_number))) {
     showNotify("Укажите номер обсуждения", "error");
     return;
   }

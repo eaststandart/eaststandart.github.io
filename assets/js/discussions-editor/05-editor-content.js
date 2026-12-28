@@ -26,7 +26,7 @@ function appendEditorContentBlock() {
     true
   ));
   block.appendChild(createEditorContentField(
-    "После форматирования",
+    "После обработки",
     "editor-content-after-formatting",
     false
   ));

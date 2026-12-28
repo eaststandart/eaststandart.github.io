@@ -233,26 +233,12 @@ async function submitEditorPublishManifest() {
       document.getElementById("editor-content-after-formatting")?.value ?? ""
     );
 
-    const response = await fetch(url, {
-      method: "PUT",
-      headers: {
-        Authorization: "Bearer " + accessToken,
-        Accept: "application/vnd.github+json",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message: "Update prepared discussion " + manifest.path.split("/").pop(),
-        content: encodeEditorRequest(updatedMarkdown),
-        sha: manifest.sha,
-        branch: "main"
-      })
-    });
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
-    }
-    const saved = await response.json();
-    selectedEditorPublishManifest.sha = saved.content?.sha || manifest.sha;
+    const saved = await saveEditorManifestMarkdown(
+      manifest,
+      updatedMarkdown,
+      manifest.sha
+    );
+    selectedEditorPublishManifest.sha = saved.result?.content?.sha || manifest.sha;
     selectedEditorPublishManifest.content = updatedMarkdown;
     editorPublishBaselinePublished = publishRequested;
     showNotify(

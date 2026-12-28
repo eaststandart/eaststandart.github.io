@@ -401,6 +401,32 @@ def markdown_code_block(value):
     return fence + "markdown\n" + text + "\n" + fence
 
 
+def current_display_matches(existing, body):
+    """Сравнивает отображение комментария без учёта завершающих переводов строк."""
+    section_pattern = re.compile(
+        r"(### Текущее отображение[ \t]*\n[ \t]*\n)"
+        r"(.*?)"
+        r"(\n[ \t]*\n### (?:После обработки|После форматирования))",
+        re.S,
+    )
+    match = section_pattern.search(existing)
+    if not match:
+        raise FormatError("Cannot safely read the current-display section.")
+
+    def extract_body(block):
+        normalized = block.replace("\r\n", "\n").replace("\r", "\n")
+        code_match = re.fullmatch(
+            r"(?P<fence>\x60{3,})markdown\n(?P<body>.*)\n(?P=fence)",
+            normalized,
+            re.S,
+        )
+        return code_match.group("body").rstrip("\n") if code_match else None
+
+    current_body = extract_body(match.group(2))
+    expected_body = extract_body(markdown_code_block(body))
+    return current_body is not None and current_body == expected_body
+
+
 def update_current_display(existing, body):
     section_pattern = re.compile(
         r"(### Текущее отображение[ \t]*\n[ \t]*\n)"

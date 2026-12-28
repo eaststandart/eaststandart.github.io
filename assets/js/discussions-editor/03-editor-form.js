@@ -25,6 +25,7 @@ let selectedEditorGroup = "";
 let selectedEditorMode = "";
 let selectedEditorPublishManifest = null;
 let editorPublishBaselinePublished = false;
+let editorPublishBotBeforeDelete = null;
 
 function initDiscussionsEditor() {
   document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
@@ -418,10 +419,17 @@ function appendEditorPublishFlags() {
   });
   botFlag.addEventListener("change", updateEditorPublishButton);
   deleteFlag.addEventListener("change", () => {
+    const botFlag = document.getElementById("editor-field-publish_as_bot");
     if (deleteFlag.checked) {
       publishFlag.checked = false;
+      editorPublishBotBeforeDelete = botFlag?.checked ?? false;
+      if (botFlag) botFlag.checked = false;
     } else {
       publishFlag.checked = editorPublishBaselinePublished;
+      if (botFlag && editorPublishBotBeforeDelete !== null) {
+        botFlag.checked = editorPublishBotBeforeDelete;
+      }
+      editorPublishBotBeforeDelete = null;
     }
     updateEditorPublishButton();
   });
@@ -434,6 +442,7 @@ function appendEditorPublishFlags() {
 }
 
 function restoreEditorSubmitButton() {
+  removeEditorContentBlock();
   const parametersBlock = document.getElementById("editor-parameters-block");
   const requestForm = document.getElementById("request-form-container");
   const publishBlock = document.getElementById("editor-publish-block");
@@ -474,20 +483,13 @@ async function loadEditorPublishManifests() {
   selectedEditorPublishManifest = null;
 
   try {
-    const response = await fetch(
-      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_discussions/editor/prepublish?ref=main",
+    const files = await fetchEditorManifestJson(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_discussions/editor/prepublish?ref=main&_=" + Date.now(),
       {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-          Accept: "application/vnd.github+json"
-        }
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json"
       }
     );
-    if (!response.ok) {
-      throw new Error("Не удалось загрузить список дискуссий (HTTP " + response.status + ").");
-    }
-
-    const files = await response.json();
     const teacher = localStorage.getItem("github_discussions_editor_logged_user");
     if (!teacher) throw new Error("Не удалось определить преподавателя для загрузки манифестов.");
     const suffix = "-" + teacher + ".md";
@@ -530,15 +532,11 @@ function decodeEditorManifestContent(encoded) {
   return new TextDecoder().decode(bytes);
 }
 
-function readEditorManifestValue(frontMatter, key) {
-  const match = frontMatter.match(new RegExp("^" + key + ":\\s*(.*?)\\s*$", "m"));
-  if (!match) return "";
-  return match[1].replace(/^["'](.*)["']$/, "$1");
-}
-
 async function loadEditorPublishManifest(path) {
   if (!path) return;
+  removeEditorContentBlock();
   selectedEditorPublishManifest = null;
+  editorPublishBotBeforeDelete = null;
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
   ["published", "publish_as_bot", "delete-manifest"].forEach(name => {
@@ -547,28 +545,18 @@ async function loadEditorPublishManifest(path) {
   });
 
   try {
-    const response = await fetch(
+    const file = await fetchEditorManifestJson(
       "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
-        path.split("/").map(encodeURIComponent).join("/") + "?ref=main",
+        path.split("/").map(encodeURIComponent).join("/") + "?ref=main&_=" + Date.now(),
       {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-          Accept: "application/vnd.github+json"
-        }
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json"
       }
     );
-    if (!response.ok) {
-      throw new Error("Не удалось загрузить дискуссию (HTTP " + response.status + ").");
-    }
-
-    const file = await response.json();
     const markdown = decodeEditorManifestContent(file.content);
-    const frontMatterMatch = markdown.match(/^---\s*\n([\s\S]*?)\n---/);
-    if (!frontMatterMatch) {
-      throw new Error("В выбранном файле не найден frontmatter.");
-    }
-
-    const frontMatter = frontMatterMatch[1];
+    const parsedMarkdown = parseEditorManifestFrontMatter(markdown);
+    appendEditorContentBlock();
+    loadEditorContentSections(markdown);
     const dateField = document.getElementById("editor-field-date");
     const discussionField = document.getElementById("editor-field-discussion_number");
     const commentField = document.getElementById("editor-field-comment_id");
@@ -581,15 +569,15 @@ async function loadEditorPublishManifest(path) {
       content: markdown
     };
 
-    if (dateField) dateField.value = readEditorManifestValue(frontMatter, "date");
-    if (discussionField) discussionField.value = readEditorManifestValue(frontMatter, "discussion_number");
-    if (commentField) commentField.value = readEditorManifestValue(frontMatter, "discussion_comment");
+    if (dateField) dateField.value = parsedMarkdown.values.date || "";
+    if (discussionField) discussionField.value = parsedMarkdown.values.discussion_number || "";
+    if (commentField) commentField.value = parsedMarkdown.values.discussion_comment || "";
 
     const publishFlag = document.getElementById("editor-field-published");
     const botFlag = document.getElementById("editor-field-publish_as_bot");
     const deleteFlag = document.getElementById("editor-field-delete-manifest");
     editorPublishBaselinePublished =
-      readEditorManifestValue(frontMatter, "published").toLowerCase() === "true";
+      (parsedMarkdown.values.published || "").toLowerCase() === "true";
     if (publishFlag) {
       publishFlag.checked = editorPublishBaselinePublished;
       publishFlag.disabled = false;
@@ -598,7 +586,7 @@ async function loadEditorPublishManifest(path) {
       const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
       const canPublishAsAdmin = ["eaststandart", "EastLab"].includes(teacher);
       botFlag.checked = canPublishAsAdmin
-        ? readEditorManifestValue(frontMatter, "publish_as_bot").toLowerCase() === "true"
+        ? (parsedMarkdown.values.publish_as_bot || "").toLowerCase() === "true"
         : true;
       botFlag.disabled = !canPublishAsAdmin;
     }
@@ -610,6 +598,7 @@ async function loadEditorPublishManifest(path) {
     if (submitButton) submitButton.disabled = false;
     updateEditorPublishButton();
   } catch (error) {
+    removeEditorContentBlock();
     showNotify(error.message || "Не удалось прочитать дискуссию.", "error");
   }
 }

@@ -86,6 +86,8 @@ def parse_frontmatter(document):
 
 def extract_section_body(document, heading):
     heading_match = re.search(rf"(?m)^### {re.escape(heading)}\s*$", document)
+    if not heading_match and heading == "После обработки":
+        heading_match = re.search(r"(?m)^### После форматирования\s*$", document)
     if not heading_match:
         raise PublishError(f"В манифесте отсутствует раздел «{heading}».")
     tail = document[heading_match.end():]
@@ -116,7 +118,7 @@ def replace_frontmatter_value(document, key, value):
 
 def finalize_document(document):
     current = re.search(r"(?m)^### Текущее отображение\s*$", document)
-    formatted = re.search(r"(?m)^### После форматирования\s*$", document)
+    formatted = re.search(r"(?m)^### (?:После обработки|После форматирования)\s*$", document)
     if not current or not formatted or current.start() >= formatted.start():
         raise PublishError("Разделы подготовленного файла отсутствуют или расположены неверно.")
     return document[:current.start()] + "### Текущее отображение\n" + document[formatted.end():]
@@ -319,7 +321,7 @@ def publish_manifest(filename):
         token = admin_token
 
     expected_body = extract_section_body(document, "Текущее отображение")
-    new_body = extract_section_body(document, "После форматирования")
+    new_body = extract_section_body(document, "После обработки")
     current = find_comment(token, int(discussion_number), int(comment_id))
     current_body = (current.get("body") or "").replace("\r\n", "\n").replace("\r", "\n")
     expected_normalized = expected_body.replace("\r\n", "\n").replace("\r", "\n")

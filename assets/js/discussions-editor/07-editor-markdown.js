@@ -52,13 +52,22 @@ function findEditorMarkdownSection(markdown, title) {
   return {
     content: codeBlock[1],
     contentStart,
-    contentEnd: contentStart + codeBlock[1].length
+    contentEnd: contentStart + codeBlock[1].length,
+    blockStart: sectionStart + codeBlock.index,
+    blockEnd: sectionStart + codeBlock.index + codeBlock[0].length
   };
 }
 
 function replaceEditorFormattedContent(markdown, content) {
   const section = findEditorMarkdownSection(markdown, "После обработки");
+  const value = String(content);
+
+  if (!value.trim()) {
+    return markdown.slice(0, section.blockStart) +
+      markdown.slice(section.blockEnd);
+  }
+
   return markdown.slice(0, section.contentStart) +
-    String(content) +
+    value +
     markdown.slice(section.contentEnd);
 }

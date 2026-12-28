@@ -63,8 +63,12 @@ function replaceEditorFormattedContent(markdown, content) {
   const value = String(content);
 
   if (!value.trim()) {
-    return markdown.slice(0, section.blockStart) +
-      markdown.slice(section.blockEnd);
+    const newline = markdown.includes("\r\n") ? "\r\n" : "\n";
+    const before = markdown.slice(0, section.blockStart)
+      .replace(/[ \t]*(?:\r?\n[ \t]*)+$/, "");
+    const after = markdown.slice(section.blockEnd)
+      .replace(/^(?:[ \t]*\r?\n)*[ \t]*/, "");
+    return before + newline + newline + after;
   }
 
   return markdown.slice(0, section.contentStart) +

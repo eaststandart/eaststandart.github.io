@@ -179,6 +179,7 @@ async function submitEditorPublishManifest() {
     manifest.path.split("/").map(encodeURIComponent).join("/");
   setEditorFormLock(true);
   button.disabled = true;
+  let finishOperation = false;
 
   try {
     if (deleteRequested) {
@@ -215,10 +216,15 @@ async function submitEditorPublishManifest() {
       document.getElementById("editor-field-publish_as_bot").disabled = true;
       document.getElementById("editor-field-delete-manifest").disabled = true;
       button.disabled = true;
+      finishOperation = true;
       return;
     }
 
     button.textContent = publishRequested ? "Сохранение публикации..." : "Сохранение параметров...";
+    showNotify(
+      publishRequested ? "Сохранение публикации..." : "Сохранение параметров...",
+      "success"
+    );
     const markdown = manifest.content;
     const frontMatterMatch = markdown.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
     if (!frontMatterMatch) throw new Error("В выбранном файле не найден frontmatter.");
@@ -244,12 +250,23 @@ async function submitEditorPublishManifest() {
     showNotify(
       publishRequested
         ? "Публикация добавлена в очередь. Обработчик проверит дату."
-        : "Параметры подготовленной дискуссии сохранены.",
+        : "Параметры сохранены.",
       "success"
     );
+    finishOperation = true;
   } catch (error) {
     showNotify(error.message || "Не удалось обновить подготовленную дискуссию.", "error");
   } finally {
+    if (finishOperation) {
+      try {
+        await finishEditorFormOperation();
+      } catch (error) {
+        showNotify(error.message || "Не удалось восстановить состояние формы.", "error");
+        setEditorFormLock(false);
+      }
+      return;
+    }
+
     setEditorFormLock(false);
     if (!selectedEditorPublishManifest) {
       ["published", "publish_as_bot", "delete-manifest"].forEach(name => {

@@ -278,6 +278,22 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
             refreshed = "\n".join(lines)
             print(f"Recreated: {path}")
         else:
+            current_display_pattern = re.compile(
+                r"(### Текущее отображение[ \t]*\n[ \t]*\n)"
+                r"(.*?)"
+                r"(\n[ \t]*\n### (?:После обработки|После форматирования))",
+                re.S,
+            )
+            current_display = current_display_pattern.search(existing)
+            if not current_display:
+                raise EditorError(
+                    f"Не удалось найти раздел «Текущее отображение» в файле {path.name}."
+                )
+
+            if current_display.group(2) == formatter.markdown_code_block(item["body"]):
+                print(f"Unchanged: {path}")
+                return "unchanged"
+
             refreshed = formatter.update_current_display(existing, item["body"])
             refreshed = re.sub(
                 r"(?m)^### После форматирования[ \t]*$",

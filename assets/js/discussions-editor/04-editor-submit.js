@@ -203,7 +203,7 @@ async function submitEditorPublishManifest() {
       showNotify("Файл удалён.", "success");
       selectedEditorPublishManifest = null;
       editorPublishBaselinePublished = false;
-      clearEditorContentSections();
+      removeEditorContentBlock();
       await loadEditorPublishManifests();
       document.getElementById("editor-field-date").value = "";
       document.getElementById("editor-field-discussion_number").value = "";

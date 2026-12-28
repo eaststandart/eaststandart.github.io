@@ -484,20 +484,13 @@ async function loadEditorPublishManifests() {
   selectedEditorPublishManifest = null;
 
   try {
-    const response = await fetch(
-      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_discussions/editor/prepublish?ref=main",
+    const files = await fetchEditorManifestJson(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_discussions/editor/prepublish?ref=main&_=" + Date.now(),
       {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-          Accept: "application/vnd.github+json"
-        }
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json"
       }
     );
-    if (!response.ok) {
-      throw new Error("Не удалось загрузить список дискуссий (HTTP " + response.status + ").");
-    }
-
-    const files = await response.json();
     const teacher = localStorage.getItem("github_discussions_editor_logged_user");
     if (!teacher) throw new Error("Не удалось определить преподавателя для загрузки манифестов.");
     const suffix = "-" + teacher + ".md";
@@ -559,21 +552,14 @@ async function loadEditorPublishManifest(path) {
   });
 
   try {
-    const response = await fetch(
+    const file = await fetchEditorManifestJson(
       "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
-        path.split("/").map(encodeURIComponent).join("/") + "?ref=main",
+        path.split("/").map(encodeURIComponent).join("/") + "?ref=main&_=" + Date.now(),
       {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-          Accept: "application/vnd.github+json"
-        }
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json"
       }
     );
-    if (!response.ok) {
-      throw new Error("Не удалось загрузить дискуссию (HTTP " + response.status + ").");
-    }
-
-    const file = await response.json();
     const markdown = decodeEditorManifestContent(file.content);
     const frontMatterMatch = markdown.match(/^---\s*\n([\s\S]*?)\n---/);
     if (!frontMatterMatch) {

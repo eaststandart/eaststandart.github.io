@@ -39,64 +39,58 @@ def api_get(url):
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "EastLab-Discussions-Editor",
     }
-    retryable_statuses = {408, 429, 500, 502, 503, 504}
-    for attempt in range(3):
+    retry_delays = (5, 15, 30)
+    max_attempts = len(retry_delays) + 1
+
+    for attempt in range(max_attempts):
         try:
             response = requests.get(url, headers=headers, timeout=TIMEOUT)
-        except requests.RequestException as error:
-            if attempt == 2:
-                raise EditorError(f"Не удалось получить данные из GitHub: {error}") from error
-            delay = 2 ** (attempt + 1)
+        except (requests.Timeout, requests.ConnectionError) as error:
+            if attempt == max_attempts - 1:
+                raise EditorError(
+                    f"Сетевая ошибка после {max_attempts} попыток: {error}"
+                ) from error
+            delay = retry_delays[attempt]
             print(
-                f"[de_editor] Временная ошибка соединения с GitHub. "
-                f"Повтор запроса через {delay} сек. (попытка {attempt + 2}/3)."
+                f"[de_editor] Временная сетевая ошибка GET {url}: {error}. "
+                f"Повтор {attempt + 2}/{max_attempts} через {delay} сек."
             )
             time.sleep(delay)
             continue
 
-        if response.status_code == 200:
-            return response
+        status = response.status_code
+        retryable = status == 429 or 500 <= status <= 599
 
-        message = response.text[:500]
-        rate_limited = response.status_code == 403 and (
-            response.headers.get("X-RateLimit-Remaining") == "0"
-            or "rate limit exceeded" in response.text.lower()
-            or "secondary rate limit" in response.text.lower()
-        )
-        if response.status_code not in retryable_statuses and not rate_limited:
+        if status == 403 and response.headers.get("X-RateLimit-Remaining") == "0":
+            retryable = True
+
+        if retryable:
+            if attempt == max_attempts - 1:
+                detail = response.text[:500]
+                response.close()
+                raise EditorError(
+                    f"GitHub API вернул HTTP {status} после "
+                    f"{max_attempts} попыток: {detail}"
+                )
+            delay = retry_delays[attempt]
+            print(
+                f"[de_editor] GitHub API вернул HTTP {status} для {url}. "
+                f"Повтор {attempt + 2}/{max_attempts} через {delay} сек."
+            )
+            response.close()
+            time.sleep(delay)
+            continue
+
+        if status < 200 or status >= 300:
+            detail = response.text[:500]
+            response.close()
             raise EditorError(
-                f"GitHub API GET {url} вернул HTTP {response.status_code}: {message}"
+                f"GitHub API GET {url} вернул HTTP {status}: {detail}"
             )
 
-        if attempt == 2:
-            raise EditorError(
-                f"GitHub API GET {url} вернул HTTP {response.status_code} "
-                f"после 3 попыток: {message}"
-            )
+        return response
 
-        delay = 2 ** (attempt + 1)
-        retry_after = response.headers.get("Retry-After")
-        if retry_after:
-            try:
-                delay = max(delay, int(retry_after))
-            except ValueError:
-                pass
-        if rate_limited:
-            reset_at = response.headers.get("X-RateLimit-Reset")
-            if reset_at:
-                try:
-                    delay = max(delay, int(reset_at) - int(time.time()) + 1)
-                except ValueError:
-                    pass
-
-        print(
-            f"[de_editor] Временный ответ GitHub API: HTTP {response.status_code}. "
-            f"Повтор запроса через {delay} сек. (попытка {attempt + 2}/3)."
-        )
-        time.sleep(max(1, delay))
-
-    raise EditorError(f"Не удалось получить данные из GitHub: {url}")
-
+    raise EditorError("Не удалось выполнить запрос к GitHub API.")
 
 def load_teacher_config(teacher):
     if not isinstance(teacher, str) or not re.fullmatch(r"[A-Za-z0-9-]+", teacher):

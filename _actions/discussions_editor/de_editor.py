@@ -121,34 +121,66 @@ def parse_targets(config):
     return targets
 
 
-def set_frontmatter_timestamp(content, request_timestamp):
-    """Добавляет или обновляет timestamp запроса сразу после date во Front Matter."""
+def set_frontmatter_timestamp(content, request_timestamp, teacher):
+    """Обновляет timestamp и teacher во Front Matter существующего файла."""
     if isinstance(request_timestamp, bool) or not isinstance(request_timestamp, int) or request_timestamp < 1:
         raise EditorError("Timestamp исходного запроса должен быть положительным целым числом.")
-    match = re.match(r"\\A---[ \\t]*\\r?\\n(.*?)\\r?\\n---", content, re.DOTALL)
+    if not isinstance(teacher, str) or not re.fullmatch(r"[A-Za-z0-9-]+", teacher):
+        raise EditorError("В запросе указан недопустимый логин преподавателя.")
+
+    match = re.match(
+        r"\A---[ \t]*\r?\n(?P<frontmatter>.*?)(?P<closing>\r?\n---[ \t]*(?:\r?\n|\Z))",
+        content,
+        re.DOTALL,
+    )
     if not match:
         raise EditorError("В существующем подготовленном файле отсутствует корректный Front Matter.")
-    front_matter = match.group(1)
-    date_match = re.search(r"(?m)^date:[ \\t]*.*$", front_matter)
-    if not date_match:
+
+    front_matter = match.group("frontmatter")
+    newline = "\r\n" if "\r\n" in front_matter else "\n"
+    lines = front_matter.splitlines()
+
+    def find_field(key):
+        matches = [
+            (index, re.fullmatch(rf"{re.escape(key)}:[ \t]*(.*)", line))
+            for index, line in enumerate(lines)
+        ]
+        matches = [(index, field) for index, field in matches if field]
+        if len(matches) > 1:
+            raise EditorError(f"В Front Matter поле {key} указано несколько раз.")
+        return matches[0] if matches else (None, None)
+
+    date_index, _ = find_field("date")
+    if date_index is None:
         raise EditorError("В существующем подготовленном файле отсутствует поле date.")
-    timestamp_line = f"timestamp: {request_timestamp}"
-    timestamp_match = re.search(r"(?m)^timestamp:[ \\t]*.*$", front_matter)
-    if timestamp_match:
-        front_matter = (
-            front_matter[:timestamp_match.start()]
-            + timestamp_line
-            + front_matter[timestamp_match.end():]
-        )
-        date_match = re.search(r"(?m)^date:[ \\t]*.*$", front_matter)
-    if not timestamp_match:
-        front_matter = (
-            front_matter[:date_match.end()]
-            + "\\n"
-            + timestamp_line
-            + front_matter[date_match.end():]
-        )
-    return content[:match.start(1)] + front_matter + content[match.end(1):]
+
+    published_index, _ = find_field("published")
+    if published_index is None:
+        raise EditorError("В существующем подготовленном файле отсутствует поле published.")
+
+    timestamp_index, _ = find_field("timestamp")
+    if timestamp_index is not None:
+        lines.pop(timestamp_index)
+
+    teacher_index, teacher_match = find_field("teacher")
+    if teacher_index is not None:
+        current_teacher = teacher_match.group(1).strip().strip('"').strip("'")
+        if current_teacher != teacher:
+            raise EditorError("Поле teacher не совпадает с преподавателем в имени файла.")
+        lines.pop(teacher_index)
+
+    date_index, _ = find_field("date")
+    lines.insert(date_index + 1, f"timestamp: {request_timestamp}")
+
+    published_index, _ = find_field("published")
+    lines.insert(published_index + 1, f"teacher: {teacher}")
+
+    updated_front_matter = newline.join(lines)
+    return (
+        content[:match.start("frontmatter")]
+        + updated_front_matter
+        + content[match.end("frontmatter"):]
+    )
 
 
 def editor_create_change_file(item, updated, teacher, request_timestamp):
@@ -195,7 +227,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
         existing = path.read_text(encoding="utf-8")
         refreshed = formatter.update_current_display(existing, item["body"])
         refreshed = refreshed.replace("### После форматирования", "### После обработки", 1)
-        refreshed = set_frontmatter_timestamp(refreshed, request_timestamp)
+        refreshed = set_frontmatter_timestamp(refreshed, request_timestamp, teacher)
         if refreshed == existing:
             print(f"Unchanged: {path}")
             return "unchanged"

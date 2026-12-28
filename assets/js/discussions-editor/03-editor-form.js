@@ -274,6 +274,7 @@ function renderEditorModeFields(mode) {
     ]);
     appendEditorPublishManifestField();
     appendEditorPublishFlags();
+    appendEditorContentBlock();
     setEditorPublishDefaultDate();
     document.getElementById("editor-field-date")?.addEventListener("input", updateEditorPublishButton);
     document.getElementById("editor-field-date")?.addEventListener("change", updateEditorPublishButton);
@@ -442,6 +443,7 @@ function appendEditorPublishFlags() {
 }
 
 function restoreEditorSubmitButton() {
+  removeEditorContentBlock();
   const parametersBlock = document.getElementById("editor-parameters-block");
   const requestForm = document.getElementById("request-form-container");
   const publishBlock = document.getElementById("editor-publish-block");
@@ -546,6 +548,7 @@ function readEditorManifestValue(frontMatter, key) {
 
 async function loadEditorPublishManifest(path) {
   if (!path) return;
+  clearEditorContentSections();
   selectedEditorPublishManifest = null;
   editorPublishBotBeforeDelete = null;
   const submitButton = document.getElementById("submit-btn");
@@ -577,6 +580,7 @@ async function loadEditorPublishManifest(path) {
       throw new Error("В выбранном файле не найден frontmatter.");
     }
 
+    loadEditorContentSections(markdown);
     const frontMatter = frontMatterMatch[1];
     const dateField = document.getElementById("editor-field-date");
     const discussionField = document.getElementById("editor-field-discussion_number");
@@ -619,6 +623,7 @@ async function loadEditorPublishManifest(path) {
     if (submitButton) submitButton.disabled = false;
     updateEditorPublishButton();
   } catch (error) {
+    clearEditorContentSections();
     showNotify(error.message || "Не удалось прочитать дискуссию.", "error");
   }
 }

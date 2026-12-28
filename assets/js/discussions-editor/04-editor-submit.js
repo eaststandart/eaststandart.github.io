@@ -220,7 +220,6 @@ async function submitEditorPublishManifest() {
       return;
     }
 
-    button.textContent = publishRequested ? "Сохранение публикации..." : "Сохранение параметров...";
     showNotify(
       publishRequested ? "Сохранение публикации..." : "Сохранение параметров...",
       "success"

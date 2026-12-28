@@ -184,22 +184,6 @@ def set_frontmatter_timestamp(content, request_timestamp, teacher):
 
 
 
-def editor_markdown_section_has_content(content):
-    """Проверяет содержимое раздела, не считая пустой fenced code block текстом."""
-    stripped = content.strip()
-    if not stripped:
-        return False
-
-    fenced_block = re.fullmatch(
-        r"(?P<fence>`{3,})[^\r\n]*\r?\n(?P<body>.*?)\r?\n(?P=fence)[ \t]*",
-        stripped,
-        re.DOTALL,
-    )
-    if fenced_block:
-        return bool(fenced_block.group("body").strip())
-    return True
-
-
 def update_editor_preparation_content(existing, body, updated):
     """Обновляет текущее отображение и заполняет отсутствующее или пустое оформление."""
     after_pattern = re.compile(r"(?m)^### (?:После обработки|После форматирования)[ \t]*$")
@@ -218,7 +202,7 @@ def update_editor_preparation_content(existing, body, updated):
         after_heading = re.search(r"(?m)^### После обработки[ \t]*$", refreshed)
         if not after_heading:
             raise EditorError("Не удалось найти раздел «После обработки» в подготовленном файле.")
-        if editor_markdown_section_has_content(refreshed[after_heading.end():]):
+        if refreshed[after_heading.end():].strip():
             return refreshed
 
         newline = "\r\n" if "\r\n" in refreshed else "\n"

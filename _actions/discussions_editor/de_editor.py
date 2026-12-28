@@ -261,6 +261,7 @@ def translate_formatter_log(log_text):
     """Переводит служебный журнал исходного форматтера для отчёта Editor."""
     translations = (
         ("Created: ", "Создан файл: "),
+        ("Recreated: ", "Пересоздан файл: "),
         ("Updated current display (preserved formatted section): ",
          "Обновлено исходное отображение (раздел после обработки сохранён): "),
         ("Unchanged: ", "Без изменений: "),

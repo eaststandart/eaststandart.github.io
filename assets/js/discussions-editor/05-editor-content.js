@@ -60,7 +60,7 @@ function removeEditorContentBlock() {
 
 function loadEditorContentSections(markdown) {
   const current = findEditorMarkdownSection(markdown, "Текущее отображение");
-  const formatted = findEditorMarkdownSection(markdown, "После форматирования");
+  const formatted = findEditorMarkdownSection(markdown, "После обработки");
   const currentField = document.getElementById("editor-content-current");
   const formattedField = document.getElementById("editor-content-after-formatting");
 

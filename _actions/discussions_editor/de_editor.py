@@ -5,6 +5,7 @@
 import argparse
 import base64
 import contextlib
+import hashlib
 import io
 import re
 import shutil
@@ -232,6 +233,38 @@ def update_editor_preparation_content(existing, body, updated):
 
 
 
+def log_editor_format_diagnostics(label, value):
+    """Временно фиксирует расположение повторных пустых строк для одного комментария."""
+    lines = (value or "").splitlines()
+    blank_runs = []
+    index = 0
+    while index < len(lines):
+        if lines[index].strip():
+            index += 1
+            continue
+        start = index
+        while index < len(lines) and not lines[index].strip():
+            index += 1
+        count = index - start
+        if count >= 2:
+            previous = lines[start - 1].strip() if start else ""
+            following = lines[index].strip() if index < len(lines) else ""
+            blank_runs.append(
+                f"{start + 1}-{index} ({count}); "
+                f"before={previous[:100]!r}; after={following[:100]!r}"
+            )
+
+    digest = hashlib.sha256((value or "").encode("utf-8")).hexdigest()[:16]
+    print(
+        f"[FORMAT-DIAGNOSTIC] {label}: "
+        f"chars={len(value or '')}, lines={len(lines)}, sha256={digest}"
+    )
+    for run in blank_runs:
+        print(f"[FORMAT-DIAGNOSTIC] repeated blank lines: {run}")
+    if not blank_runs:
+        print("[FORMAT-DIAGNOSTIC] repeated blank lines: none")
+
+
 def editor_create_change_file(item, updated, teacher, request_timestamp):
     """Создаёт подготовленный файл с метаданными для Editor."""
     number = item["number"]
@@ -274,7 +307,13 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
     path = directory / f"discussion-{number}-{comment_id}-{teacher}.md"
     if path.exists():
         existing = path.read_text(encoding="utf-8")
+        diagnostic_target = number == 19 and comment_id == 17443385
+        if diagnostic_target:
+            log_editor_format_diagnostics("body перед format_body", item["body"])
+            log_editor_format_diagnostics("updated после format_body", updated)
         refreshed = update_editor_preparation_content(existing, item["body"], updated)
+        if diagnostic_target:
+            log_editor_format_diagnostics("файл после update_editor_preparation_content", refreshed)
         refreshed = set_frontmatter_timestamp(refreshed, request_timestamp, teacher)
         if refreshed == existing:
             print(f"Unchanged: {path}")

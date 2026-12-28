@@ -25,6 +25,7 @@ let selectedEditorGroup = "";
 let selectedEditorMode = "";
 let selectedEditorPublishManifest = null;
 let editorPublishBaselinePublished = false;
+let editorPublishBotBeforeDelete = null;
 
 function initDiscussionsEditor() {
   document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
@@ -418,10 +419,17 @@ function appendEditorPublishFlags() {
   });
   botFlag.addEventListener("change", updateEditorPublishButton);
   deleteFlag.addEventListener("change", () => {
+    const botFlag = document.getElementById("editor-field-publish_as_bot");
     if (deleteFlag.checked) {
       publishFlag.checked = false;
+      editorPublishBotBeforeDelete = botFlag?.checked ?? false;
+      if (botFlag) botFlag.checked = false;
     } else {
       publishFlag.checked = editorPublishBaselinePublished;
+      if (botFlag && editorPublishBotBeforeDelete !== null) {
+        botFlag.checked = editorPublishBotBeforeDelete;
+      }
+      editorPublishBotBeforeDelete = null;
     }
     updateEditorPublishButton();
   });
@@ -539,6 +547,7 @@ function readEditorManifestValue(frontMatter, key) {
 async function loadEditorPublishManifest(path) {
   if (!path) return;
   selectedEditorPublishManifest = null;
+  editorPublishBotBeforeDelete = null;
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
   ["published", "publish_as_bot", "delete-manifest"].forEach(name => {

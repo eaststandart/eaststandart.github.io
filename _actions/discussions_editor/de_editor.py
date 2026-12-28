@@ -260,9 +260,9 @@ def log_editor_format_diagnostics(label, value):
         f"chars={len(value or '')}, lines={len(lines)}, sha256={digest}",
     )
     for run in blank_runs:
-        print(f"[FORMAT-DIAGNOSTIC] repeated blank lines: {run}", file=sys.stderr)
+        print(f"[FORMAT-DIAGNOSTIC] repeated blank lines: {run}")
     if not blank_runs:
-        print("[FORMAT-DIAGNOSTIC] repeated blank lines: none", file=sys.stderr)
+        print("[FORMAT-DIAGNOSTIC] repeated blank lines: none")
 
 
 def editor_create_change_file(item, updated, teacher, request_timestamp):

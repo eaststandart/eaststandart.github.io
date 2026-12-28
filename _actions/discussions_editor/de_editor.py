@@ -227,23 +227,22 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
     if path.exists():
         existing = path.read_text(encoding="utf-8")
         after_heading = re.search(
-            r"(?m)^### (?:После обработки|После форматирования)[ \\t]*$",
+            r"(?m)^### (?:После обработки|После форматирования)[ \t]*$",
             existing,
         )
 
         if not after_heading or not existing[after_heading.end():].strip():
             front_matter_pattern = re.compile(
-                r"\\A---\\r?\\n[\\s\\S]*?\\r?\\n---(?:\\r?\\n|$)"
+                r"\A---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)"
             )
             old_front_matter = front_matter_pattern.match(existing)
-            new_front_matter = front_matter_pattern.match("\\n".join(lines))
+            generated_markdown = "\n".join(lines)
+            newline = "\r\n" if "\r\n" in existing else "\n"
+            if newline == "\r\n":
+                generated_markdown = generated_markdown.replace("\n", newline)
+            new_front_matter = front_matter_pattern.match(generated_markdown)
             if not old_front_matter or not new_front_matter:
                 raise EditorError("Не удалось безопасно пересоздать подготовленный файл: некорректный Front Matter.")
-            generated_markdown = "\\n".join(lines)
-            newline = "\\r\\n" if "\\r\\n" in existing else "\\n"
-            if newline == "\\r\\n":
-                generated_markdown = generated_markdown.replace("\\n", newline)
-                new_front_matter = front_matter_pattern.match(generated_markdown)
             refreshed = (
                 old_front_matter.group(0)
                 + generated_markdown[new_front_matter.end():]
@@ -252,7 +251,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
         else:
             refreshed = formatter.update_current_display(existing, item["body"])
             refreshed = re.sub(
-                r"(?m)^### После форматирования[ \\t]*$",
+                r"(?m)^### После форматирования[ \t]*$",
                 "### После обработки",
                 refreshed,
                 count=1,
@@ -270,7 +269,6 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
     path.write_text("\n".join(lines), encoding="utf-8")
     print(f"Created: {path}")
     return "created"
-
 
 
 def translate_formatter_log(log_text):

@@ -278,11 +278,11 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
             refreshed = "\n".join(lines)
             print(f"Recreated: {path}")
         else:
-            refreshed = formatter.update_current_display(existing, item["body"])
-            if refreshed == existing:
+            if formatter.current_display_matches(existing, item["body"]):
                 print(f"Unchanged: {path}")
                 return "unchanged"
 
+            refreshed = formatter.update_current_display(existing, item["body"])
             refreshed = re.sub(
                 r"(?m)^### После форматирования[ \t]*$",
                 "### После обработки",

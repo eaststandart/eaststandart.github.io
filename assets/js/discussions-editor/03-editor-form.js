@@ -274,7 +274,6 @@ function renderEditorModeFields(mode) {
     ]);
     appendEditorPublishManifestField();
     appendEditorPublishFlags();
-    appendEditorContentBlock();
     setEditorPublishDefaultDate();
     document.getElementById("editor-field-date")?.addEventListener("input", updateEditorPublishButton);
     document.getElementById("editor-field-date")?.addEventListener("change", updateEditorPublishButton);
@@ -533,15 +532,9 @@ function decodeEditorManifestContent(encoded) {
   return new TextDecoder().decode(bytes);
 }
 
-function readEditorManifestValue(frontMatter, key) {
-  const match = frontMatter.match(new RegExp("^" + key + ":\\s*(.*?)\\s*$", "m"));
-  if (!match) return "";
-  return match[1].replace(/^["'](.*)["']$/, "$1");
-}
-
 async function loadEditorPublishManifest(path) {
   if (!path) return;
-  clearEditorContentSections();
+  removeEditorContentBlock();
   selectedEditorPublishManifest = null;
   editorPublishBotBeforeDelete = null;
   const submitButton = document.getElementById("submit-btn");
@@ -561,13 +554,10 @@ async function loadEditorPublishManifest(path) {
       }
     );
     const markdown = decodeEditorManifestContent(file.content);
-    const frontMatterMatch = markdown.match(/^---\s*\n([\s\S]*?)\n---/);
-    if (!frontMatterMatch) {
-      throw new Error("В выбранном файле не найден frontmatter.");
-    }
-
+    const parsedMarkdown = parseEditorManifestFrontMatter(markdown);
+    appendEditorContentBlock();
     loadEditorContentSections(markdown);
-    const frontMatter = frontMatterMatch[1];
+    const frontMatter = parsedMarkdown.content;
     const dateField = document.getElementById("editor-field-date");
     const discussionField = document.getElementById("editor-field-discussion_number");
     const commentField = document.getElementById("editor-field-comment_id");
@@ -580,15 +570,15 @@ async function loadEditorPublishManifest(path) {
       content: markdown
     };
 
-    if (dateField) dateField.value = readEditorManifestValue(frontMatter, "date");
-    if (discussionField) discussionField.value = readEditorManifestValue(frontMatter, "discussion_number");
-    if (commentField) commentField.value = readEditorManifestValue(frontMatter, "discussion_comment");
+    if (dateField) dateField.value = parsedMarkdown.values.date || "";
+    if (discussionField) discussionField.value = parsedMarkdown.values.discussion_number || "";
+    if (commentField) commentField.value = parsedMarkdown.values.discussion_comment || "";
 
     const publishFlag = document.getElementById("editor-field-published");
     const botFlag = document.getElementById("editor-field-publish_as_bot");
     const deleteFlag = document.getElementById("editor-field-delete-manifest");
     editorPublishBaselinePublished =
-      readEditorManifestValue(frontMatter, "published").toLowerCase() === "true";
+      (parsedMarkdown.values.published || "").toLowerCase() === "true";
     if (publishFlag) {
       publishFlag.checked = editorPublishBaselinePublished;
       publishFlag.disabled = false;
@@ -597,7 +587,7 @@ async function loadEditorPublishManifest(path) {
       const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
       const canPublishAsAdmin = ["eaststandart", "EastLab"].includes(teacher);
       botFlag.checked = canPublishAsAdmin
-        ? readEditorManifestValue(frontMatter, "publish_as_bot").toLowerCase() === "true"
+        ? (parsedMarkdown.values.publish_as_bot || "").toLowerCase() === "true"
         : true;
       botFlag.disabled = !canPublishAsAdmin;
     }
@@ -609,7 +599,7 @@ async function loadEditorPublishManifest(path) {
     if (submitButton) submitButton.disabled = false;
     updateEditorPublishButton();
   } catch (error) {
-    clearEditorContentSections();
+    removeEditorContentBlock();
     showNotify(error.message || "Не удалось прочитать дискуссию.", "error");
   }
 }

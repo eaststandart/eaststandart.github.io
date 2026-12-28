@@ -9,6 +9,7 @@ import io
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -33,20 +34,68 @@ class EditorError(Exception):
 
 
 def api_get(url):
-    try:
-        response = requests.get(url, headers={
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "EastLab-Discussions-Editor",
-        }, timeout=TIMEOUT)
-    except requests.RequestException as error:
-        raise EditorError(f"Не удалось получить данные из GitHub: {error}") from error
-    if response.status_code != 200:
-        raise EditorError(
-            f"GitHub API GET {url} вернул HTTP {response.status_code}: "
-            f"{response.text[:500]}"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "EastLab-Discussions-Editor",
+    }
+    retryable_statuses = {408, 429, 500, 502, 503, 504}
+    for attempt in range(3):
+        try:
+            response = requests.get(url, headers=headers, timeout=TIMEOUT)
+        except requests.RequestException as error:
+            if attempt == 2:
+                raise EditorError(f"Не удалось получить данные из GitHub: {error}") from error
+            delay = 2 ** (attempt + 1)
+            print(
+                f"[de_editor] Временная ошибка соединения с GitHub. "
+                f"Повтор запроса через {delay} сек. (попытка {attempt + 2}/3)."
+            )
+            time.sleep(delay)
+            continue
+
+        if response.status_code == 200:
+            return response
+
+        message = response.text[:500]
+        rate_limited = response.status_code == 403 and (
+            response.headers.get("X-RateLimit-Remaining") == "0"
+            or "rate limit exceeded" in response.text.lower()
+            or "secondary rate limit" in response.text.lower()
         )
-    return response
+        if response.status_code not in retryable_statuses and not rate_limited:
+            raise EditorError(
+                f"GitHub API GET {url} вернул HTTP {response.status_code}: {message}"
+            )
+
+        if attempt == 2:
+            raise EditorError(
+                f"GitHub API GET {url} вернул HTTP {response.status_code} "
+                f"после 3 попыток: {message}"
+            )
+
+        delay = 2 ** (attempt + 1)
+        retry_after = response.headers.get("Retry-After")
+        if retry_after:
+            try:
+                delay = max(delay, int(retry_after))
+            except ValueError:
+                pass
+        if rate_limited:
+            reset_at = response.headers.get("X-RateLimit-Reset")
+            if reset_at:
+                try:
+                    delay = max(delay, int(reset_at) - int(time.time()) + 1)
+                except ValueError:
+                    pass
+
+        print(
+            f"[de_editor] Временный ответ GitHub API: HTTP {response.status_code}. "
+            f"Повтор запроса через {delay} сек. (попытка {attempt + 2}/3)."
+        )
+        time.sleep(max(1, delay))
+
+    raise EditorError(f"Не удалось получить данные из GitHub: {url}")
 
 
 def load_teacher_config(teacher):

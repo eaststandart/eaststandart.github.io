@@ -279,9 +279,9 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
             print(f"Recreated: {path}")
         else:
             current_display_pattern = re.compile(
-                r"(### Текущее отображение[ \\t]*\\n[ \\t]*\\n)"
+                r"(### Текущее отображение[ \t]*\n[ \t]*\n)"
                 r"(.*?)"
-                r"(\\n[ \\t]*\\n### (?:После обработки|После форматирования))",
+                r"(\n[ \t]*\n### (?:После обработки|После форматирования))",
                 re.S,
             )
             current_display = current_display_pattern.search(existing)

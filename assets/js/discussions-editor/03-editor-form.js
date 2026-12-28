@@ -536,6 +536,10 @@ async function loadEditorPublishManifest(path) {
   selectedEditorPublishManifest = null;
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
+  ["published", "publish_as_bot", "delete-manifest"].forEach(name => {
+    const flag = document.getElementById("editor-field-" + name);
+    if (flag) flag.disabled = true;
+  });
 
   try {
     const response = await fetch(

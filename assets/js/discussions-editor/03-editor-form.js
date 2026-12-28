@@ -557,7 +557,6 @@ async function loadEditorPublishManifest(path) {
     const parsedMarkdown = parseEditorManifestFrontMatter(markdown);
     appendEditorContentBlock();
     loadEditorContentSections(markdown);
-    const frontMatter = parsedMarkdown.content;
     const dateField = document.getElementById("editor-field-date");
     const discussionField = document.getElementById("editor-field-discussion_number");
     const commentField = document.getElementById("editor-field-comment_id");

@@ -329,11 +329,6 @@ function appendEditorPublishManifestField() {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
 
-  const label = document.createElement("label");
-  label.htmlFor = "editor-field-manifest";
-  label.textContent = "Подготовленная дискуссия";
-  wrapper.appendChild(label);
-
   const select = document.createElement("select");
   select.id = "editor-field-manifest";
   select.name = "manifest";
@@ -341,7 +336,7 @@ function appendEditorPublishManifestField() {
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Загрузка подготовленных манифестов...";
+  placeholder.textContent = "Загрузка дискуссий...";
   placeholder.disabled = true;
   placeholder.selected = true;
   select.appendChild(placeholder);
@@ -360,7 +355,7 @@ function appendEditorPublishFlags() {
   block.id = "editor-publish-block";
   block.className = "block margin-top-15 publish-block";
 
-  const publishLabel = document.createElement("label");
+  const publishLabel = document.createElement("div");
   publishLabel.className = "publish-option";
 
   const publishFlag = document.createElement("input");
@@ -370,6 +365,7 @@ function appendEditorPublishFlags() {
   publishLabel.appendChild(publishFlag);
 
   const publishText = document.createElement("span");
+  publishText.id = "editor-publish-label-text";
   publishText.textContent = "Опубликовать";
   publishLabel.appendChild(publishText);
 
@@ -383,12 +379,12 @@ function appendEditorPublishFlags() {
   botLabel.appendChild(botFlag);
 
   const botText = document.createElement("span");
-  botText.textContent = "От робота";
+  botText.textContent = "🤖";
   botLabel.appendChild(botText);
 
   const deleteLabel = document.createElement("span");
   deleteLabel.className = "publish-draft-option";
-  deleteLabel.title = "Удалить подготовленную дискуссию";
+  deleteLabel.title = "Удалить дискуссию";
   const deleteFlag = document.createElement("input");
   deleteFlag.type = "checkbox";
   deleteFlag.id = "editor-field-delete-manifest";
@@ -419,7 +415,8 @@ function appendEditorPublishFlags() {
 
   const parametersBlock = document.getElementById("editor-parameters-block");
   const submitButton = document.getElementById("submit-btn");
-  parametersBlock.appendChild(block);
+  submitButton.className = "btn";
+  parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
   block.appendChild(submitButton);
 }
 
@@ -429,7 +426,17 @@ function restoreEditorSubmitButton() {
   const publishBlock = document.getElementById("editor-publish-block");
   const submitButton = document.getElementById("submit-btn");
 
-  if (publishBlock) publishBlock.remove();
+  if (publishBlock) {
+    if (submitButton && publishBlock.contains(submitButton)) {
+      publishBlock.removeChild(submitButton);
+    }
+    publishBlock.remove();
+  }
+  if (submitButton) {
+    submitButton.className = "btn-big btn-save";
+    submitButton.textContent = "Отправить запрос";
+    submitButton.classList.remove("is-delete-requested", "is-publish-requested");
+  }
   if (parametersBlock && requestForm && submitButton) {
     parametersBlock.insertBefore(submitButton, requestForm.nextSibling);
   }
@@ -462,7 +469,7 @@ async function loadEditorPublishManifests() {
       }
     );
     if (!response.ok) {
-      throw new Error("Не удалось загрузить список подготовленных манифестов (HTTP " + response.status + ").");
+      throw new Error("Не удалось загрузить список дискуссий (HTTP " + response.status + ").");
     }
 
     const files = await response.json();
@@ -477,8 +484,8 @@ async function loadEditorPublishManifests() {
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = manifests.length
-      ? "Выберите подготовленный манифест →"
-      : "Подготовленные манифесты не найдены";
+      ? "Выберите дискуссию ↓"
+      : "Дискуссии не найдены";
     placeholder.disabled = true;
     placeholder.selected = true;
     select.appendChild(placeholder);
@@ -532,7 +539,7 @@ async function loadEditorPublishManifest(path) {
       }
     );
     if (!response.ok) {
-      throw new Error("Не удалось загрузить манифест (HTTP " + response.status + ").");
+      throw new Error("Не удалось загрузить дискуссию (HTTP " + response.status + ").");
     }
 
     const file = await response.json();
@@ -581,7 +588,7 @@ async function loadEditorPublishManifest(path) {
     if (submitButton) submitButton.disabled = false;
     updateEditorPublishButton();
   } catch (error) {
-    showNotify(error.message || "Не удалось прочитать подготовленный манифест.", "error");
+    showNotify(error.message || "Не удалось прочитать дискуссию.", "error");
   }
 }
 
@@ -594,7 +601,7 @@ function updateEditorPublishButton() {
   const deleting = deleteFlag.checked;
   const publishing = publishFlag.checked;
   button.textContent = deleting
-    ? "Удалить подготовленную дискуссию"
+    ? "Удалить дискуссию"
     : publishing
       ? "Поставить в очередь публикации"
       : "Сохранить параметры";

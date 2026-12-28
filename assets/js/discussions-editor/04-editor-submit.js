@@ -200,7 +200,7 @@ async function submitEditorPublishManifest() {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
       }
-      showNotify("Подготовленная дискуссия удалена.", "success");
+      showNotify("Дискуссия удалена.", "success");
       selectedEditorPublishManifest = null;
       editorPublishBaselinePublished = false;
       await loadEditorPublishManifests();

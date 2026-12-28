@@ -183,7 +183,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
         "",
         formatter.markdown_code_block(item["body"]),
         "",
-        "### После форматирования",
+        "### После обработки",
         "",
         formatter.markdown_code_block(updated),
         "",
@@ -194,6 +194,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
     if path.exists():
         existing = path.read_text(encoding="utf-8")
         refreshed = formatter.update_current_display(existing, item["body"])
+        refreshed = refreshed.replace("### После форматирования", "### После обработки", 1)
         refreshed = set_frontmatter_timestamp(refreshed, request_timestamp)
         if refreshed == existing:
             print(f"Unchanged: {path}")
@@ -214,7 +215,7 @@ def translate_formatter_log(log_text):
     translations = (
         ("Created: ", "Создан файл: "),
         ("Updated current display (preserved formatted section): ",
-         "Обновлено исходное отображение (раздел после форматирования сохранён): "),
+         "Обновлено исходное отображение (раздел после обработки сохранён): "),
         ("Unchanged: ", "Без изменений: "),
         ("Comments checked: ", "Проверено комментариев: "),
         ("Images found for formatting: ", "Изображений для форматирования: "),

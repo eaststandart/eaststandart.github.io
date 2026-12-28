@@ -258,7 +258,6 @@ def log_editor_format_diagnostics(label, value):
     print(
         f"[FORMAT-DIAGNOSTIC] {label}: "
         f"chars={len(value or '')}, lines={len(lines)}, sha256={digest}",
-        file=sys.stderr,
     )
     for run in blank_runs:
         print(f"[FORMAT-DIAGNOSTIC] repeated blank lines: {run}", file=sys.stderr)

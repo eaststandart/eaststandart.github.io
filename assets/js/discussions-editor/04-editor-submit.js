@@ -182,7 +182,7 @@ async function submitEditorPublishManifest() {
 
   try {
     if (deleteRequested) {
-      button.textContent = "Удаление дискуссии...";
+      button.textContent = "Удаление файла...";
       const response = await fetch(url, {
         method: "DELETE",
         headers: {
@@ -200,7 +200,7 @@ async function submitEditorPublishManifest() {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
       }
-      showNotify("Дискуссия удалена.", "success");
+      showNotify("Файл удалён.", "success");
       selectedEditorPublishManifest = null;
       editorPublishBaselinePublished = false;
       await loadEditorPublishManifests();
@@ -210,6 +210,9 @@ async function submitEditorPublishManifest() {
       document.getElementById("editor-field-published").checked = false;
       document.getElementById("editor-field-publish_as_bot").checked = false;
       document.getElementById("editor-field-delete-manifest").checked = false;
+      document.getElementById("editor-field-published").disabled = true;
+      document.getElementById("editor-field-publish_as_bot").disabled = true;
+      document.getElementById("editor-field-delete-manifest").disabled = true;
       button.disabled = true;
       return;
     }
@@ -256,14 +259,15 @@ async function submitEditorPublishManifest() {
   } catch (error) {
     showNotify(error.message || "Не удалось обновить подготовленную дискуссию.", "error");
   } finally {
-    button.textContent = "Отправить запрос";
     setEditorFormLock(false);
     if (!selectedEditorPublishManifest) {
-      const deleteFlag = document.getElementById("editor-field-delete-manifest");
-      if (deleteFlag) {
-        deleteFlag.checked = false;
-        deleteFlag.disabled = true;
-      }
+      ["published", "publish_as_bot", "delete-manifest"].forEach(name => {
+        const flag = document.getElementById("editor-field-" + name);
+        if (flag) {
+          flag.checked = false;
+          flag.disabled = true;
+        }
+      });
     }
     const manifestSelect = document.getElementById("editor-field-manifest");
     if (manifestSelect) {

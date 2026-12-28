@@ -78,7 +78,7 @@ function selectEditorMode(mode) {
   if (activeModeButton) activeModeButton.classList.add("active");
 
   renderEditorModeFields(mode);
-  document.getElementById("submit-btn").disabled = mode === "publish";
+  updateEditorSubmitAvailability();
 }
 
 function createEditorField(label, name, type, options) {
@@ -274,6 +274,9 @@ function renderEditorModeFields(mode) {
     appendEditorPublishManifestField();
     appendEditorPublishFlags();
     setEditorPublishDefaultDate();
+    document.getElementById("editor-field-date")?.addEventListener("input", updateEditorPublishButton);
+    document.getElementById("editor-field-date")?.addEventListener("change", updateEditorPublishButton);
+    updateEditorPublishButton();
     loadEditorPublishManifests();
     document.getElementById("submit-btn").disabled = true;
     return;
@@ -305,6 +308,13 @@ function renderEditorModeFields(mode) {
     scopeField.addEventListener("change", updateFormatScopeFields);
     updateFormatScopeFields();
   }
+
+  const requestForm = document.getElementById("request-form-container");
+  requestForm.querySelectorAll("input, select, textarea").forEach(field => {
+    field.addEventListener("input", updateEditorSubmitAvailability);
+    field.addEventListener("change", updateEditorSubmitAvailability);
+  });
+  updateEditorSubmitAvailability();
 }
 
 function updateFormatScopeFields() {
@@ -322,6 +332,7 @@ function updateFormatScopeFields() {
     discussionField.value = "";
     commentField.value = "";
   }
+  updateEditorSubmitAvailability();
 }
 
 
@@ -362,6 +373,7 @@ function appendEditorPublishFlags() {
   publishFlag.type = "checkbox";
   publishFlag.id = "editor-field-published";
   publishFlag.name = "published";
+  publishFlag.disabled = true;
   publishLabel.appendChild(publishFlag);
 
   const publishText = document.createElement("span");
@@ -376,6 +388,7 @@ function appendEditorPublishFlags() {
   botFlag.type = "checkbox";
   botFlag.id = "editor-field-publish_as_bot";
   botFlag.name = "publish_as_bot";
+  botFlag.disabled = true;
   botLabel.appendChild(botFlag);
 
   const botText = document.createElement("span");
@@ -384,7 +397,7 @@ function appendEditorPublishFlags() {
 
   const deleteLabel = document.createElement("span");
   deleteLabel.className = "publish-draft-option";
-  deleteLabel.title = "Удалить дискуссию";
+  deleteLabel.title = "Удалить файл";
   const deleteFlag = document.createElement("input");
   deleteFlag.type = "checkbox";
   deleteFlag.id = "editor-field-delete-manifest";
@@ -434,7 +447,9 @@ function restoreEditorSubmitButton() {
   }
   if (submitButton) {
     submitButton.className = "btn-big btn-save";
-    submitButton.textContent = "Отправить запрос";
+    submitButton.textContent = selectedEditorMode === "publish"
+      ? "Сохранить параметры"
+      : "Отправить запрос";
     submitButton.classList.remove("is-delete-requested", "is-publish-requested");
   }
   if (parametersBlock && requestForm && submitButton) {
@@ -526,6 +541,10 @@ async function loadEditorPublishManifest(path) {
   selectedEditorPublishManifest = null;
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
+  ["published", "publish_as_bot", "delete-manifest"].forEach(name => {
+    const flag = document.getElementById("editor-field-" + name);
+    if (flag) flag.disabled = true;
+  });
 
   try {
     const response = await fetch(
@@ -571,7 +590,10 @@ async function loadEditorPublishManifest(path) {
     const deleteFlag = document.getElementById("editor-field-delete-manifest");
     editorPublishBaselinePublished =
       readEditorManifestValue(frontMatter, "published").toLowerCase() === "true";
-    if (publishFlag) publishFlag.checked = editorPublishBaselinePublished;
+    if (publishFlag) {
+      publishFlag.checked = editorPublishBaselinePublished;
+      publishFlag.disabled = false;
+    }
     if (botFlag) {
       const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
       const canPublishAsAdmin = ["eaststandart", "EastLab"].includes(teacher);
@@ -593,6 +615,22 @@ async function loadEditorPublishManifest(path) {
 }
 
 
+
+function updateEditorSubmitAvailability() {
+  const button = document.getElementById("submit-btn");
+  const form = document.getElementById("request-form-container");
+  if (!button || !form || selectedEditorMode === "publish") return;
+
+  const invalidField = form.querySelector(":invalid");
+  const discussionField = form.querySelector('[name="discussion_number"]');
+  const commentField = form.querySelector('[name="comment_id"]');
+  const invalidReference = commentField && commentField.value.trim() &&
+    (!discussionField || !/^\d+$/.test(discussionField.value.trim()));
+
+  button.disabled = !selectedEditorGroup || !selectedEditorMode ||
+    Boolean(invalidField) || Boolean(invalidReference);
+}
+
 function updateEditorPublishButton() {
   const button = document.getElementById("submit-btn");
   const publishFlag = document.getElementById("editor-field-published");
@@ -601,11 +639,16 @@ function updateEditorPublishButton() {
   const deleting = deleteFlag.checked;
   const publishing = publishFlag.checked;
   button.textContent = deleting
-    ? "Удалить дискуссию"
+    ? "Удалить файл"
     : publishing
-      ? "Поставить в очередь публикации"
+      ? "Опубликовать комментарий"
       : "Сохранить параметры";
   button.classList.toggle("is-delete-requested", deleting);
   button.classList.toggle("is-publish-requested", publishing && !deleting);
-  button.disabled = !selectedEditorPublishManifest;
+  const dateField = document.getElementById("editor-field-date");
+  const date = dateField?.value.trim() || "";
+  const parsedDate = new Date(date + "T00:00:00Z");
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
+  button.disabled = !selectedEditorPublishManifest || (!deleting && !validDate);
 }

@@ -274,6 +274,9 @@ function renderEditorModeFields(mode) {
     appendEditorPublishManifestField();
     appendEditorPublishFlags();
     setEditorPublishDefaultDate();
+    document.getElementById("editor-field-date")?.addEventListener("input", updateEditorPublishButton);
+    document.getElementById("editor-field-date")?.addEventListener("change", updateEditorPublishButton);
+    updateEditorPublishButton();
     loadEditorPublishManifests();
     document.getElementById("submit-btn").disabled = true;
     return;
@@ -576,11 +579,7 @@ async function loadEditorPublishManifest(path) {
       content: markdown
     };
 
-    if (dateField) {
-      dateField.value = readEditorManifestValue(frontMatter, "date");
-      dateField.addEventListener("input", updateEditorPublishButton);
-      dateField.addEventListener("change", updateEditorPublishButton);
-    }
+    if (dateField) dateField.value = readEditorManifestValue(frontMatter, "date");
     if (discussionField) discussionField.value = readEditorManifestValue(frontMatter, "discussion_number");
     if (commentField) commentField.value = readEditorManifestValue(frontMatter, "discussion_comment");
 
@@ -624,7 +623,7 @@ function updateEditorSubmitAvailability() {
   const discussionField = form.querySelector('[name="discussion_number"]');
   const commentField = form.querySelector('[name="comment_id"]');
   const invalidReference = commentField && commentField.value.trim() &&
-    (!discussionField || !/^\\d+$/.test(discussionField.value.trim()));
+    (!discussionField || !/^\d+$/.test(discussionField.value.trim()));
 
   button.disabled = !selectedEditorGroup || !selectedEditorMode ||
     Boolean(invalidField) || Boolean(invalidReference);
@@ -647,7 +646,7 @@ function updateEditorPublishButton() {
   const dateField = document.getElementById("editor-field-date");
   const date = dateField?.value.trim() || "";
   const parsedDate = new Date(date + "T00:00:00Z");
-  const validDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) &&
     !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
   button.disabled = !selectedEditorPublishManifest || (!deleting && !validDate);
 }

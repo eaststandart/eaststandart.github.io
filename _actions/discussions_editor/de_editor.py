@@ -184,69 +184,6 @@ def set_frontmatter_timestamp(content, request_timestamp, teacher):
 
 
 
-def editor_markdown_section_has_content(section):
-    """Проверяет содержимое раздела, не считая пустой fenced-блок текстом."""
-    stripped = section.strip()
-    if not stripped:
-        return False
-
-    match = re.fullmatch(
-        r"(?P<fence>[\x60]{3,})markdown[ \t]*\r?\n"
-        r"(?P<content>[\s\S]*?)\r?\n[ \t]*(?P=fence)[ \t]*",
-        stripped,
-    )
-    if match:
-        return bool(match.group("content").strip())
-
-    return True
-
-
-def update_editor_preparation_content(existing, body, updated):
-    """Обновляет текущее отображение и заполняет отсутствующее или пустое оформление."""
-    after_pattern = re.compile(r"(?m)^### (?:После обработки|После форматирования)[ \t]*$")
-    after_matches = list(after_pattern.finditer(existing))
-    if len(after_matches) > 1:
-        raise EditorError("В подготовленном файле найдено несколько разделов «После обработки».")
-
-    if after_matches:
-        refreshed = formatter.update_current_display(existing, body)
-        refreshed = re.sub(
-            r"(?m)^### После форматирования[ \t]*$",
-            "### После обработки",
-            refreshed,
-            count=1,
-        )
-        after_heading = re.search(r"(?m)^### После обработки[ \t]*$", refreshed)
-        if not after_heading:
-            raise EditorError("Не удалось найти раздел «После обработки» в подготовленном файле.")
-        if editor_markdown_section_has_content(refreshed[after_heading.end():]):
-            return refreshed
-
-        newline = "\r\n" if "\r\n" in refreshed else "\n"
-        formatted_block = formatter.markdown_code_block(updated).replace("\n", newline)
-        return refreshed[:after_heading.end()] + newline * 2 + formatted_block + newline
-
-    current_pattern = re.compile(
-        r"(### Текущее отображение[ \t]*\r?\n[ \t]*\r?\n)(.*)\Z",
-        re.S,
-    )
-    current_match = current_pattern.search(existing)
-    if not current_match:
-        raise EditorError("Не удалось безопасно обновить раздел «Текущее отображение».")
-
-    newline = "\r\n" if "\r\n" in existing else "\n"
-    current_block = formatter.markdown_code_block(body).replace("\n", newline)
-    formatted_block = formatter.markdown_code_block(updated).replace("\n", newline)
-    return (
-        existing[:current_match.start(2)]
-        + current_block
-        + newline * 2
-        + "### После обработки"
-        + newline * 2
-        + formatted_block
-        + newline
-    )
-
 def editor_create_change_file(item, updated, teacher, request_timestamp):
     """Создаёт подготовленный файл с метаданными для Editor."""
     number = item["number"]
@@ -289,13 +226,39 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
     path = directory / f"discussion-{number}-{comment_id}-{teacher}.md"
     if path.exists():
         existing = path.read_text(encoding="utf-8")
-        refreshed = update_editor_preparation_content(existing, item["body"], updated)
+        after_heading = re.search(
+            r"(?m)^### (?:После обработки|После форматирования)[ \\t]*$",
+            existing,
+        )
+
+        if not after_heading or not existing[after_heading.end():].strip():
+            front_matter_pattern = re.compile(
+                r"\\A---\\r?\\n[\\s\\S]*?\\r?\\n---(?:\\r?\\n|$)"
+            )
+            old_front_matter = front_matter_pattern.match(existing)
+            new_front_matter = front_matter_pattern.match("\\n".join(lines))
+            if not old_front_matter or not new_front_matter:
+                raise EditorError("Не удалось безопасно пересоздать подготовленный файл: некорректный Front Matter.")
+            refreshed = (
+                old_front_matter.group(0)
+                + "\\n".join(lines)[new_front_matter.end():]
+            )
+            print(f"Recreated empty formatted section: {path}")
+        else:
+            refreshed = formatter.update_current_display(existing, item["body"])
+            refreshed = re.sub(
+                r"(?m)^### После форматирования[ \\t]*$",
+                "### После обработки",
+                refreshed,
+                count=1,
+            )
+            print(f"Updated current display (preserved formatted section): {path}")
+
         refreshed = set_frontmatter_timestamp(refreshed, request_timestamp, teacher)
         if refreshed == existing:
             print(f"Unchanged: {path}")
             return "unchanged"
         path.write_text(refreshed, encoding="utf-8")
-        print(f"Updated current display (preserved formatted section): {path}")
         return "updated"
     if updated == item["body"]:
         return "unchanged"

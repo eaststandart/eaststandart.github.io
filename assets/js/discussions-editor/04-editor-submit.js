@@ -203,6 +203,7 @@ async function submitEditorPublishManifest() {
       showNotify("Файл удалён.", "success");
       selectedEditorPublishManifest = null;
       editorPublishBaselinePublished = false;
+      clearEditorContentSections();
       await loadEditorPublishManifests();
       document.getElementById("editor-field-date").value = "";
       document.getElementById("editor-field-discussion_number").value = "";
@@ -226,7 +227,11 @@ async function submitEditorPublishManifest() {
     frontMatter = replaceEditorFrontmatterValue(frontMatter, "date", date);
     frontMatter = replaceEditorFrontmatterValue(frontMatter, "published", String(publishRequested));
     frontMatter = replaceEditorFrontmatterValue(frontMatter, "publish_as_bot", String(publishAsBot));
-    const updatedMarkdown = markdown.replace(frontMatterMatch[1], frontMatter);
+    let updatedMarkdown = markdown.replace(frontMatterMatch[1], frontMatter);
+    updatedMarkdown = replaceEditorFormattedContent(
+      updatedMarkdown,
+      document.getElementById("editor-content-after-formatting")?.value ?? ""
+    );
 
     const response = await fetch(url, {
       method: "PUT",

@@ -1,7 +1,7 @@
 /**
  * @module  06-editor-manifest-api.js
- * @about   Модуль загрузки и сохранения подготовленных манифестов Editor.
- * @purpose Общие операции GitHub Contents API, обработка временных ошибок и конфликтов SHA.
+ * @about   Модуль загрузки и сохранения выбранного Markdown-файла Editor.
+ * @purpose Работа с GitHub Contents API, проверка SHA и повторные попытки при временных ошибках.
  * @author  EastLab
  * @version 1.0.0
  */
@@ -60,8 +60,18 @@ async function fetchEditorManifestJson(url, headers) {
 }
 
 // ФУНКЦИЯ: saveEditorManifestOnce
-// НАЗНАЧЕНИЕ: Выполняет одну попытку обновления Markdown-файла и разрешает конфликт SHA.
-async function saveEditorManifestOnce(url, headers, fileName, markdown, knownSha = null) {
+// НАЗНАЧЕНИЕ: Обновляет выбранный Markdown-файл и разрешает конфликт SHA по схеме Конструктора.
+async function saveEditorManifestOnce(manifest, markdown, knownSha) {
+  const encodedPath = manifest.path.split("/").map(encodeURIComponent).join("/");
+  const url =
+    "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+    encodedPath;
+  const headers = {
+    Authorization: "Bearer " + accessToken,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+
   async function getCurrentFile() {
     const response = await fetch(url + "?ref=main&_=" + Date.now(), {
       method: "GET",
@@ -82,7 +92,7 @@ async function saveEditorManifestOnce(url, headers, fileName, markdown, knownSha
 
   async function putFile(sha) {
     const payload = {
-      message: "Update prepared discussion " + fileName,
+      message: "Update prepared discussion " + manifest.path.split("/").pop(),
       content: encodeEditorRequest(markdown),
       branch: "main"
     };
@@ -97,16 +107,15 @@ async function saveEditorManifestOnce(url, headers, fileName, markdown, knownSha
   }
 
   const existingFile = knownSha ? { sha: knownSha } : await getCurrentFile();
-  let sha = existingFile?.sha || null;
 
   if (
     existingFile?.content &&
     decodeEditorManifestContent(existingFile.content) === markdown
   ) {
-    return { fileName, result: existingFile, alreadySaved: true };
+    return { result: existingFile, alreadySaved: true };
   }
 
-  let response = await putFile(sha);
+  let response = await putFile(existingFile?.sha || null);
 
   if (response.status === 409) {
     const latestFile = await getCurrentFile();
@@ -118,7 +127,7 @@ async function saveEditorManifestOnce(url, headers, fileName, markdown, knownSha
         latestFile.content &&
         decodeEditorManifestContent(latestFile.content) === markdown
       ) {
-        return { fileName, result: latestFile, alreadySaved: true };
+        return { result: latestFile, alreadySaved: true };
       }
 
       response = await putFile(latestFile.sha);
@@ -134,30 +143,16 @@ async function saveEditorManifestOnce(url, headers, fileName, markdown, knownSha
     throw error;
   }
 
-  return { fileName, result: await response.json() };
+  return { result: await response.json() };
 }
 
 // ФУНКЦИЯ: saveEditorManifestMarkdown
 // НАЗНАЧЕНИЕ: Сохраняет выбранный манифест с повторными попытками при временных ошибках.
 async function saveEditorManifestMarkdown(manifest, markdown, knownSha = null) {
-  const fileName = manifest.path.split("/").pop();
-  const encodedPath = manifest.path.split("/").map(encodeURIComponent).join("/");
-  const url =
-    "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
-    encodedPath;
-
-  const headers = {
-    Authorization: "Bearer " + accessToken,
-    Accept: "application/vnd.github+json",
-    "Content-Type": "application/json"
-  };
-
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       return await saveEditorManifestOnce(
-        url,
-        headers,
-        fileName,
+        manifest,
         markdown,
         attempt === 1 ? knownSha : null
       );

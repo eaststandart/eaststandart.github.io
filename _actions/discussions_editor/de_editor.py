@@ -257,12 +257,13 @@ def log_editor_format_diagnostics(label, value):
     digest = hashlib.sha256((value or "").encode("utf-8")).hexdigest()[:16]
     print(
         f"[FORMAT-DIAGNOSTIC] {label}: "
-        f"chars={len(value or '')}, lines={len(lines)}, sha256={digest}"
+        f"chars={len(value or '')}, lines={len(lines)}, sha256={digest}",
+        file=sys.stderr,
     )
     for run in blank_runs:
-        print(f"[FORMAT-DIAGNOSTIC] repeated blank lines: {run}")
+        print(f"[FORMAT-DIAGNOSTIC] repeated blank lines: {run}", file=sys.stderr)
     if not blank_runs:
-        print("[FORMAT-DIAGNOSTIC] repeated blank lines: none")
+        print("[FORMAT-DIAGNOSTIC] repeated blank lines: none", file=sys.stderr)
 
 
 def editor_create_change_file(item, updated, teacher, request_timestamp):

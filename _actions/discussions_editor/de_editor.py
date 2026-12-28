@@ -296,7 +296,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
 
             refreshed = formatter.update_current_display(existing, item["body"])
             refreshed = re.sub(
-                r"(?m)^### После форматирования[ \\t]*$",
+                r"(?m)^### После форматирования[ \t]*$",
                 "### После обработки",
                 refreshed,
                 count=1,

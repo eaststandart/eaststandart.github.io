@@ -1,7 +1,7 @@
 /**
  * @module  05-editor-content.js
- * @about   Модуль редактирования содержимого подготовленной дискуссии.
- * @purpose Загружает и сохраняет разделы «Текущее отображение» и «После форматирования».
+ * @about   Модуль интерфейса редактирования содержимого подготовленной дискуссии.
+ * @purpose Создаёт блок редактирования и управляет отображением двух текстовых полей.
  * @author  EastLab
  * @version 1.0.0
  */
@@ -56,19 +56,6 @@ function createEditorContentField(labelText, id, readOnly) {
 
 function removeEditorContentBlock() {
   document.getElementById("editor-content-block")?.remove();
-}
-
-function clearEditorContentSections() {
-  const current = document.getElementById("editor-content-current");
-  const formatted = document.getElementById("editor-content-after-formatting");
-  if (current) {
-    current.value = "";
-    current.disabled = true;
-  }
-  if (formatted) {
-    formatted.value = "";
-    formatted.disabled = true;
-  }
 }
 
 function loadEditorContentSections(markdown) {

@@ -243,8 +243,8 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
                 count=1,
             )
             print(f"Updated current display (preserved formatted section): {path}")
+            refreshed = set_frontmatter_timestamp(refreshed, request_timestamp, teacher)
 
-        refreshed = set_frontmatter_timestamp(refreshed, request_timestamp, teacher)
         if refreshed == existing:
             print(f"Unchanged: {path}")
             return "unchanged"

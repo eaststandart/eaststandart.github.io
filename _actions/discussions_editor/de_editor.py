@@ -191,7 +191,7 @@ def editor_markdown_section_has_content(content):
         return False
 
     fenced_block = re.fullmatch(
-        r"(?P<fence>`{3,})[^\\r\\n]*\\r?\\n(?P<body>.*?)\\r?\\n(?P=fence)[ \\t]*",
+        r"(?P<fence>`{3,})[^\r\n]*\r?\n(?P<body>.*?)\r?\n(?P=fence)[ \t]*",
         stripped,
         re.DOTALL,
     )

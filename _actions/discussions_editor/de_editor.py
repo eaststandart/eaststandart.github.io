@@ -239,9 +239,14 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
             new_front_matter = front_matter_pattern.match("\\n".join(lines))
             if not old_front_matter or not new_front_matter:
                 raise EditorError("Не удалось безопасно пересоздать подготовленный файл: некорректный Front Matter.")
+            generated_markdown = "\\n".join(lines)
+            newline = "\\r\\n" if "\\r\\n" in existing else "\\n"
+            if newline == "\\r\\n":
+                generated_markdown = generated_markdown.replace("\\n", newline)
+                new_front_matter = front_matter_pattern.match(generated_markdown)
             refreshed = (
                 old_front_matter.group(0)
-                + "\\n".join(lines)[new_front_matter.end():]
+                + generated_markdown[new_front_matter.end():]
             )
             print(f"Recreated empty formatted section: {path}")
         else:

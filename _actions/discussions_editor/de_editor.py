@@ -310,7 +310,7 @@ def translate_formatter_log(log_text):
         ("Created: ", "Создан файл: "),
         ("Recreated: ", "Пересоздан файл: "),
         ("Updated current display (preserved formatted section): ",
-         "Обновлено исходное отображение (раздел после обработки сохранён): "),
+         "Обновлено: "),
         ("Unchanged: ", "Без изменений: "),
         ("Comments checked: ", "Проверено комментариев: "),
         ("Images found for formatting: ", "Изображений для форматирования: "),

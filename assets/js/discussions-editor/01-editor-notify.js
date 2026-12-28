@@ -87,6 +87,7 @@ function setEditorFormLock(isLocked) {
 function resetEditorForm() {
   selectedEditorGroup = "";
   selectedEditorMode = "";
+  restoreEditorSubmitButton();
 
   document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
     button.classList.remove("active");

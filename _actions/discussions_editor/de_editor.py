@@ -232,22 +232,8 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
         )
 
         if not after_heading or not existing[after_heading.end():].strip():
-            front_matter_pattern = re.compile(
-                r"\A---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)"
-            )
-            old_front_matter = front_matter_pattern.match(existing)
-            generated_markdown = "\n".join(lines)
-            newline = "\r\n" if "\r\n" in existing else "\n"
-            if newline == "\r\n":
-                generated_markdown = generated_markdown.replace("\n", newline)
-            new_front_matter = front_matter_pattern.match(generated_markdown)
-            if not old_front_matter or not new_front_matter:
-                raise EditorError("Не удалось безопасно пересоздать подготовленный файл: некорректный Front Matter.")
-            refreshed = (
-                old_front_matter.group(0)
-                + generated_markdown[new_front_matter.end():]
-            )
-            print(f"Recreated empty formatted section: {path}")
+            refreshed = "\n".join(lines)
+            print(f"Recreated: {path}")
         else:
             refreshed = formatter.update_current_display(existing, item["body"])
             refreshed = re.sub(

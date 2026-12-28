@@ -538,3 +538,13 @@
     width: auto;
     margin: 0;
 }
+
+/* Текстовые области режима Editor / publish */
+.discussions-editor .editor-content-field textarea {
+    min-height: 180px;
+    resize: vertical;
+    line-height: 1.5;
+}
+.discussions-editor .editor-content-field textarea[readonly] {
+    background: #f8f9fa;
+}

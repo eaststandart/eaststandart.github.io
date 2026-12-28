@@ -261,11 +261,13 @@ async function submitEditorPublishManifest() {
   } finally {
     setEditorFormLock(false);
     if (!selectedEditorPublishManifest) {
-      const deleteFlag = document.getElementById("editor-field-delete-manifest");
-      if (deleteFlag) {
-        deleteFlag.checked = false;
-        deleteFlag.disabled = true;
-      }
+      ["published", "publish_as_bot", "delete-manifest"].forEach(name => {
+        const flag = document.getElementById("editor-field-" + name);
+        if (flag) {
+          flag.checked = false;
+          flag.disabled = true;
+        }
+      });
     }
     const manifestSelect = document.getElementById("editor-field-manifest");
     if (manifestSelect) {

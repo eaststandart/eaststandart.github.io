@@ -471,6 +471,7 @@
 }
 
 .discussions-editor .editor-field { margin-bottom: 10px; }
+.discussions-editor #editor-reference-container .editor-field { margin-bottom: 0; }
 .discussions-editor .editor-field label { margin-top: 10px; }
 .discussions-editor .editor-field input,
 .discussions-editor .editor-field select,

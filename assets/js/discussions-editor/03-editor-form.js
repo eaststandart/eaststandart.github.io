@@ -223,6 +223,7 @@ function configureEditorDiscussionReferenceField(options) {
     valueField.appendChild(option);
   });
   valueField.disabled = !selector;
+  valueField.hidden = Boolean(options.dateField);
   valueField.classList.add("is-placeholder");
 
   discussionField.required = Boolean(options.required);
@@ -237,10 +238,10 @@ function configureEditorDiscussionReferenceField(options) {
     dateField.type = "text";
     dateField.id = "editor-field-date";
     dateField.name = "date";
-    dateField.className = "input-date header-label-spacer";
+    dateField.className = "input-date";
     dateField.maxLength = 10;
     dateField.placeholder = "YYYY-MM-DD";
-    valueField.parentNode.appendChild(dateField);
+    valueField.parentNode.insertBefore(dateField, valueField);
   }
 }
 function appendEditorFields(fields) {

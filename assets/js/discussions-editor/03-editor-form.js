@@ -477,6 +477,7 @@ function restoreEditorSubmitButton() {
       ? "Сохранить параметры"
       : "Отправить запрос";
     submitButton.classList.remove("is-delete-requested", "is-publish-requested");
+    submitButton.hidden = false;
   }
   if (parametersBlock && submitButton) {
     parametersBlock.parentNode.insertBefore(submitButton, parametersBlock.nextSibling);

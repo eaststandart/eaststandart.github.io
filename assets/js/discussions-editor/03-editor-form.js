@@ -8,16 +8,16 @@
 
 const editorModeDefinitions = {
   utility: [
-    { value: "build-map", label: "[utility] build-map" },
-    { value: "read-comment", label: "[utility] read-comment" }
+    { value: "build-map", label: "построить карту" },
+    { value: "read-comment", label: "загрузить комментарий" }
   ],
   replacer: [
-    { value: "preview", label: "[replacer] preview" },
-    { value: "replace", label: "[replacer] replace" }
+    { value: "preview", label: "просмотр замены" },
+    { value: "replace", label: "замена текста" }
   ],
   editor: [
-    { value: "format", label: "[editor] format" },
-    { value: "publish", label: "[editor] publish" }
+    { value: "format", label: "предобработка комментариев" },
+    { value: "publish", label: "публикация комментария" }
   ]
 };
 

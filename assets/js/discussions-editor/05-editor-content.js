@@ -65,7 +65,7 @@ function loadEditorContentSections(markdown) {
   const formattedField = document.getElementById("editor-content-after-formatting");
 
   if (!currentField || !formattedField) {
-    throw new Error("Не удалось открыть поля редактирования содержимого.");
+    throw new Error("Ошибка открытия поля");
   }
 
   currentField.value = current.content;

@@ -690,7 +690,7 @@ function updateEditorPublishButton() {
   const deleting = deleteFlag.checked;
   const publishing = publishFlag.checked;
   button.textContent = deleting
-    ? "Удалить файл"
+    ? "✖️ Удалить черновик"
     : publishing
       ? "💾 Сохранить комментарий"
       : "💾 Сохранить черновик";

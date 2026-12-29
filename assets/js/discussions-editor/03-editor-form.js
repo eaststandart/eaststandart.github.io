@@ -546,7 +546,7 @@ async function loadEditorPublishManifests() {
   } catch (error) {
     select.innerHTML = '<option value="" selected disabled>Ошибка загрузки манифестов</option>';
     select.disabled = true;
-    showNotify(error.message || "Не удалось загрузить подготовленные манифесты.", "error");
+    showNotify(error.message || "Файлы не загружены", "error");
   }
 }
 
@@ -623,7 +623,7 @@ async function loadEditorPublishManifest(path) {
     updateEditorPublishButton();
   } catch (error) {
     removeEditorContentBlock();
-    showNotify(error.message || "Не удалось прочитать дискуссию.", "error");
+    showNotify(error.message || "Дискуссия не прочитана", "error");
   }
 }
 

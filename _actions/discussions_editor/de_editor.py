@@ -402,11 +402,6 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
 def translate_formatter_log(log_text):
     """Переводит служебный журнал исходного форматтера для отчёта Editor."""
     translations = (
-        ("Created: ", "Создан файл: "),
-        ("Recreated: ", "Обновлено: "),
-        ("Updated current display (preserved formatted section): ",
-         "Обновлено: "),
-        ("Unchanged: ", "Без изменений: "),
         ("Comments checked: ", "Проверено комментариев: "),
         ("Images found for formatting: ", "Изображений для форматирования: "),
         ("Video links found for formatting: ", "Ссылок на видео для форматирования: "),
@@ -519,7 +514,6 @@ def run_format(teacher, token, parameters, request_timestamp):
             f"{index}. " + chr(96) + result["path"] + chr(96),
             f"   Текущее отображение: {result['current_display']}",
             f"   После обработки: {result['after_processing']}",
-            "",
         ])
     if log_text:
         report_lines.extend([

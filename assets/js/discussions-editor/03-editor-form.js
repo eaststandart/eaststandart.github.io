@@ -502,7 +502,7 @@ async function loadEditorPublishManifests() {
     placeholder.value = "";
     placeholder.textContent = manifests.length
       ? "Выберите дискуссию ↓"
-      : "Дискуссии не найдены";
+      : "Файлы отсутствуют";
     placeholder.disabled = true;
     placeholder.selected = true;
     select.appendChild(placeholder);

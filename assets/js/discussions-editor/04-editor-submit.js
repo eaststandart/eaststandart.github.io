@@ -15,13 +15,16 @@ if (editorRequestButton) {
 }
 
 function collectEditorRequestParameters() {
-  const container = document.getElementById("request-form-container");
+  const containers = [
+    document.getElementById("editor-reference-container"),
+    document.getElementById("request-form-container")
+  ];
   const parameters = {};
-  container.querySelectorAll("[name]").forEach(field => {
+  containers.forEach(container => container.querySelectorAll("[name]").forEach(field => {
     if (field.disabled) return;
     const value = String(field.value ?? "").trim();
     if (value !== "") parameters[field.name] = value;
-  });
+  }));
   return parameters;
 }
 
@@ -43,8 +46,11 @@ async function submitEditorRequest() {
     showNotify("Выберите группу и режим работы.", "error");
     return;
   }
-  const formContainer = document.getElementById("request-form-container");
-  const invalidField = formContainer.querySelector(":invalid");
+  const formContainers = [
+    document.getElementById("editor-reference-container"),
+    document.getElementById("request-form-container")
+  ];
+  const invalidField = formContainers.map(container => container.querySelector(":invalid")).find(Boolean);
   if (invalidField) {
     invalidField.reportValidity();
     return;

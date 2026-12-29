@@ -367,7 +367,7 @@ function appendEditorPublishManifestField() {
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Загрузка дискуссий...";
+  placeholder.textContent = "Загрузка файлов...";
   placeholder.disabled = true;
   placeholder.selected = true;
   select.appendChild(placeholder);

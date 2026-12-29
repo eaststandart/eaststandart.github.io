@@ -62,6 +62,7 @@ function selectEditorGroup(group) {
 
   restoreEditorSubmitButton();
   document.getElementById("request-form-container").innerHTML = "";
+  document.querySelector("#editor-parameters-block .section-title-clean").textContent = "2. Параметры режима";
   document.getElementById("submit-btn").disabled = true;
 }
 
@@ -238,9 +239,13 @@ function appendEditorFields(fields) {
 
 function renderEditorModeFields(mode) {
   restoreEditorSubmitButton();
+  document.querySelector("#editor-parameters-block .section-title-clean").textContent =
+    ["preview", "replace", "build-map"].includes(mode)
+      ? "2. Ввод текста"
+      : "2. Параметры режима";
   const commonFields = [
     { type: "discussion-reference", options: { includeTextMode: true } },
-    { label: "Искомый текст", name: "search_text", type: "textarea" }
+    { label: "Искомый текст", name: "search_text", type: "textarea", options: { placeholder: "Введите искомый текст..." } }
   ];
 
   const forms = {
@@ -288,17 +293,14 @@ function renderEditorModeFields(mode) {
     const searchTextField = document.getElementById("editor-field-search_text");
     searchTextField.required = true;
     const textModeField = document.getElementById("editor-field-text_mode");
-    const textFields = [
-      document.getElementById("editor-field-search_text"),
-      document.getElementById("editor-field-replacement_text")
-    ].filter(Boolean);
+    const replacementTextField = document.getElementById("editor-field-replacement_text");
     const updateTextPlaceholders = () => {
-      const placeholder = textModeField.value === "string"
+      if (!replacementTextField) return;
+      replacementTextField.placeholder = textModeField.value === "string"
         ? "Введите текст в строку"
         : textModeField.value === "multiline"
           ? "Введите текст абзацем"
           : "";
-      textFields.forEach(field => field.placeholder = placeholder);
     };
     textModeField.addEventListener("change", updateTextPlaceholders);
     updateTextPlaceholders();

@@ -516,7 +516,7 @@ def run_format(teacher, token, parameters, request_timestamp):
     ]
     for index, result in enumerate(file_results, start=1):
         report_lines.extend([
-            f"{index}. \`{result['path']}\`",
+            f"{index}. " + chr(96) + result["path"] + chr(96),
             f"   Текущее отображение: {result['current_display']}",
             f"   После обработки: {result['after_processing']}",
             "",

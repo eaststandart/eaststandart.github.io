@@ -105,7 +105,6 @@ function createEditorInlineSelectField(options) {
   field.id = "editor-field-" + options.name;
   field.name = options.name;
   field.required = Boolean(options.required);
-  field.classList.add("header-label-spacer");
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
@@ -155,7 +154,9 @@ function createEditorDiscussionReferenceField(options) {
   }
 
   const prefix = document.createElement("span");
-  prefix.className = "inline-label";
+  prefix.className = options.includeTextMode || options.selector
+    ? "inline-label header-label-spacer"
+    : "inline-label";
   prefix.textContent = "🗣️:";
   line.appendChild(prefix);
 

@@ -123,7 +123,7 @@ async function submitEditorRequest() {
       response = null;
     }
     if (!response || !response.ok) {
-      throw new Error("Не удалось подобрать свободное имя файла запроса. Повторите отправку.");
+      throw new Error("Файл не создан");
     }
     showNotify("Запрос отправлен", "success");
     requestSent = true;

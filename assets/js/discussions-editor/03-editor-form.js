@@ -140,7 +140,7 @@ function createEditorDiscussionReferenceField(options) {
   if (options.includeTextMode) {
     line.appendChild(createEditorInlineSelectField({
       name: "text_mode",
-      placeholder: "формат",
+      placeholder: "значение",
       required: true,
       choices: [
         { value: "string", label: "string" },
@@ -244,8 +244,7 @@ function renderEditorModeFields(mode) {
       { type: "discussion-reference", options: {
         selector: {
           name: "scope",
-          placeholder: "область",
-          defaultValue: "targets",
+          placeholder: "значение",
           choices: [
             { value: "targets", label: "targets" },
             { value: "custom", label: "custom" }

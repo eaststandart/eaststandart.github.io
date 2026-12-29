@@ -20,15 +20,8 @@
     <!-- СТАТУСНЫЕ СООБЩЕНИЯ РЕДАКТОРА -->
     <div id="notification" class="notify"></div>
 
-    <!-- КНОПКИ ВЫБОРА ГРУПП -->
-    <div id="editor-groups-container" class="days-flex-container">
-      <button id="btn-editor-group-utility" class="btn-big btn-day btn-day-transition editor-group-utility" disabled onclick="selectEditorGroup('utility')">Утилиты</button>
-      <button id="btn-editor-group-replacer" class="btn-big btn-day btn-day-transition editor-group-replacer" disabled onclick="selectEditorGroup('replacer')">Замена</button>
-      <button id="btn-editor-group-editor" class="btn-big btn-day btn-day-transition editor-group-editor" disabled onclick="selectEditorGroup('editor')">Редакция</button>
-    </div>
-
     <!-- 1. ВЫБОР РЕЖИМА РАБОТЫ -->
-    <div id="editor-mode-block" class="block margin-top-15 hidden">
+    <div id="editor-mode-block" class="block margin-top-15">
       <h3 class="section-title-clean">1. Режим работы</h3>
       <select id="editor-mode" class="is-placeholder" disabled onchange="selectEditorMode(this.value)">
         <option value="">Выберите режим</option>

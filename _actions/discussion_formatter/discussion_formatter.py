@@ -470,7 +470,7 @@ def create_change_file(item, updated):
         "",
         markdown_code_block(item["body"]),
         "",
-        "### После форматирования",
+        "### После обработки",
         "",
         markdown_code_block(updated),
         "",

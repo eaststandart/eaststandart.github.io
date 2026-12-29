@@ -54,7 +54,8 @@ def api_get(url):
             delay = retry_delays[attempt]
             print(
                 f"[de_editor] Временная сетевая ошибка GET {url}: {error}. "
-                f"Повтор {attempt + 2}/{max_attempts} через {delay} сек."
+                f"Повтор {attempt + 2}/{max_attempts} через {delay} сек.",
+                file=sys.stderr,
             )
             time.sleep(delay)
             continue
@@ -76,7 +77,8 @@ def api_get(url):
             delay = retry_delays[attempt]
             print(
                 f"[de_editor] GitHub API вернул HTTP {status} для {url}. "
-                f"Повтор {attempt + 2}/{max_attempts} через {delay} сек."
+                f"Повтор {attempt + 2}/{max_attempts} через {delay} сек.",
+                file=sys.stderr,
             )
             response.close()
             time.sleep(delay)
@@ -134,7 +136,8 @@ def load_preparation_files(teacher):
     ]
     print(
         f"[de_editor] Preparation listing: entries={len(entries)}, "
-        f"teacher={teacher}, matching_files={len(matching_entries)}"
+        f"teacher={teacher}, matching_files={len(matching_entries)}",
+        file=sys.stderr,
     )
     for entry in matching_entries:
         if not isinstance(entry, dict) or entry.get("type") != "file":
@@ -170,7 +173,8 @@ def load_preparation_files(teacher):
             f"[de_editor] Downloaded {name}: "
             f"listed_sha={file_sha}, downloaded_blob_sha={downloaded_blob_sha}, "
             f"sha_match={sha_matches}, listed_size={entry.get('size')}, "
-            f"downloaded_bytes={len(raw_content)}"
+            f"downloaded_bytes={len(raw_content)}",
+            file=sys.stderr,
         )
         (directory / name).write_text(content, encoding="utf-8")
         originals[name] = content

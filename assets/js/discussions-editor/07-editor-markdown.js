@@ -28,7 +28,7 @@ function findEditorMarkdownSection(markdown, title) {
   const headingPattern = new RegExp("^### " + title + "[ \\t]*$", "m");
   const heading = headingPattern.exec(markdown);
   if (!heading) {
-    throw new Error("Раздел «" + title + "» не найден"");
+    throw new Error("Раздел «" + title + "» не найден");
   }
 
   const sectionStart = heading.index + heading[0].length;

@@ -570,7 +570,7 @@ async function loadEditorPublishManifest(path) {
   selectedEditorPublishManifest = null;
   editorPublishBotBeforeDelete = null;
   const processStartedAt = Date.now();
-  showNotify("Загрузка комментария...", "info");
+  showNotify("Загрузка комментария...", "success");
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
   ["published", "publish_as_bot", "delete-manifest"].forEach(name => {

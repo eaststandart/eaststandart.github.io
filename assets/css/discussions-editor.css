@@ -408,7 +408,7 @@
     color: white;
 }
 .discussions-editor #editor-submit-block {
-    background-color: #d3f9d8;
+    background-color: transparent;
 }
 .discussions-editor #editor-submit-block .btn-big {
     margin-top: 0;

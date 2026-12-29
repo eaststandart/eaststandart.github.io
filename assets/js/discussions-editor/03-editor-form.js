@@ -286,8 +286,8 @@ function renderEditorModeFields(mode) {
   const referenceForm = document.getElementById("editor-reference-container");
   [requestForm, referenceForm].forEach(container => {
     container.querySelectorAll("input, select, textarea").forEach(field => {
-    field.addEventListener("input", updateEditorSubmitAvailability);
-    field.addEventListener("change", updateEditorSubmitAvailability);
+      field.addEventListener("input", updateEditorSubmitAvailability);
+      field.addEventListener("change", updateEditorSubmitAvailability);
     });
   });
   updateEditorSubmitAvailability();
@@ -587,7 +587,6 @@ function updateEditorSubmitAvailability() {
 
   const referenceForm = document.getElementById("editor-reference-container");
   const invalidField = form.querySelector(":invalid") || referenceForm.querySelector(":invalid");
-  const referenceForm = document.getElementById("editor-reference-container");
   const discussionField = referenceForm.querySelector('[name="discussion_number"]');
   const commentField = referenceForm.querySelector('[name="comment_id"]');
   const invalidReference = commentField && commentField.value.trim() &&

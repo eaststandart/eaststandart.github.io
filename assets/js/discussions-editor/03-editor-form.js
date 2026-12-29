@@ -52,6 +52,9 @@ function selectEditorMode(mode) {
   );
   if (!groupEntry) return;
 
+  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+
   selectedEditorGroup = groupEntry[0];
   selectedEditorMode = mode;
   const modeSelect = document.getElementById("editor-mode");
@@ -634,6 +637,14 @@ async function loadEditorPublishManifest(path) {
     if (submitButton) submitButton.disabled = false;
     updateEditorPublishButton();
     showNotify("Комментарий загружен", "success");
+    setTimeout(() => {
+      const currentMessage = document.querySelector(
+        "#notification .notify-flex-content span"
+      )?.textContent || "";
+      if (currentMessage !== "Комментарий загружен") return;
+      const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+      if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+    }, 2000);
   } catch (error) {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));

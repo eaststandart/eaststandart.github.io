@@ -250,19 +250,19 @@ async function submitEditorPublishManifest() {
     editorPublishBaselinePublished = publishRequested;
     showNotify(
       publishRequested
-        ? "Публикация добавлена в очередь. Обработчик проверит дату."
-        : "Параметры сохранены.",
+        ? "Публикация запущена"
+        : "Параметры сохранены",
       "success"
     );
     finishOperation = true;
   } catch (error) {
-    showNotify(error.message || "Не удалось обновить подготовленную дискуссию.", "error");
+    showNotify(error.message || "Комментарий не обновлён", "error");
   } finally {
     if (finishOperation) {
       try {
         await finishEditorFormOperation();
       } catch (error) {
-        showNotify(error.message || "Не удалось восстановить состояние формы.", "error");
+        showNotify(error.message || "Форма не восстановлена", "error");
         setEditorFormLock(false);
       }
       return;

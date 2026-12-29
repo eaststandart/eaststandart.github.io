@@ -229,7 +229,7 @@ function configureEditorDiscussionReferenceField(options) {
   discussionField.required = Boolean(options.required);
   commentField.required = Boolean(options.required);
   discussionField.disabled = Boolean(options.readOnly);
-  commentField.disabled = Boolean(options.readOnly);
+  commentField.disabled = Boolean(options.readOnly || options.commentReadOnly);
 
   const oldDateField = document.getElementById("editor-field-date");
   if (oldDateField) oldDateField.remove();
@@ -297,7 +297,9 @@ function renderEditorModeFields(mode) {
   const referenceOptions = (forms[mode] || []).find(field => field.type === "discussion-reference")?.options || {};
   configureEditorDiscussionReferenceField(mode === "publish"
     ? { dateField: true, readOnly: true }
-    : referenceOptions);
+    : mode === "build-map"
+      ? { ...referenceOptions, commentReadOnly: true }
+      : referenceOptions);
 
   if (mode === "publish") {
     appendEditorFields([]);

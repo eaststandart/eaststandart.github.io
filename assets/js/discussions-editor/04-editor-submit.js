@@ -57,7 +57,7 @@ async function submitEditorRequest() {
   }
   const teacher = localStorage.getItem("github_discussions_editor_logged_user");
   if (!teacher) {
-    showNotify("Не удалось определить пользователя GitHub. Повторите авторизацию.", "error");
+    showNotify("Преподаватель не определён", "error");
     return;
   }
   const parameters = collectEditorRequestParameters();
@@ -69,14 +69,10 @@ async function submitEditorRequest() {
     ["utility", "replacer"].includes(selectedEditorGroup) ||
     (selectedEditorGroup === "editor" && selectedEditorMode === "format");
   if (!supportedRequest) {
-    showNotify("Выбранный режим пока не подключён к обработчикам. Запрос не отправлен.", "error");
+    showNotify("Режим не поддерживается", "error");
     return;
   }
-  if (selectedEditorMode === "build-map" && parameters.comment_id) {
-    showNotify("Режим build-map пока не принимает ID комментария. Очистите поле «коммит».", "error");
-    return;
-  }
-  const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
+   const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
     editorRequestRepository + "/contents/_input";
   setEditorFormLock(true);
   button.textContent = "Отправка запроса...";
@@ -170,7 +166,7 @@ async function submitEditorPublishManifest() {
     !Number.isNaN(parsedDate.getTime()) &&
     parsedDate.toISOString().slice(0, 10) === date;
   if (!deleteRequested && !validDate) {
-    showNotify("Укажите дату в формате YYYY-MM-DD.", "error");
+    showNotify("Укажите дату ГГГГ-ММ-ДД", "error");
     return;
   }
 
@@ -207,7 +203,7 @@ async function submitEditorPublishManifest() {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
       }
-      showNotify("Файл удалён.", "success");
+      showNotify("Файл удалён", "success");
       selectedEditorPublishManifest = null;
       editorPublishBaselinePublished = false;
       removeEditorContentBlock();

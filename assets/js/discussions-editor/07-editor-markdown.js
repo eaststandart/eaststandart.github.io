@@ -33,7 +33,7 @@ function findEditorMarkdownSection(markdown, title) {
 
   const sectionStart = heading.index + heading[0].length;
   const nextHeading = title === "Текущее отображение"
-    ? /^### (?:После обработки|После форматирования)[ \t]*$/m.exec(markdown.slice(sectionStart))
+    ? /^### После обработки[ \t]*$/m.exec(markdown.slice(sectionStart))
     : null;
   const sectionEnd = nextHeading
     ? sectionStart + nextHeading.index

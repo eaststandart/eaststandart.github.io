@@ -503,12 +503,12 @@ def run_format(teacher, token, parameters, request_timestamp):
     ]
     if file_results:
         report_lines.extend([
-            "| Файл | Текущее отображение | После обработки |",
+            "| Файл в /prepublish/ | Текущее отображение | После обработки |",
             "|---|---|---|",
         ])
         for result in file_results:
             report_lines.append(
-                f"| " + chr(96) + result["path"].replace("_prepublish/", "prepublish/", 1) + chr(96)
+                f"| " + chr(96) + result["path"].rsplit("/", 1)[-1] + chr(96)
                 + f" | {result['current_display']} "
                 + f" | {result['after_processing']} |"
             )

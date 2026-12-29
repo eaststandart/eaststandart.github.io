@@ -25,10 +25,7 @@ function parseEditorManifestFrontMatter(markdown) {
 }
 
 function findEditorMarkdownSection(markdown, title) {
-  const headingSource = title === "После обработки"
-    ? "(?:После обработки|После форматирования)"
-    : title;
-  const headingPattern = new RegExp("^### " + headingSource + "[ \\t]*$", "m");
+  const headingPattern = new RegExp("^### " + title + "[ \\t]*$", "m");
   const heading = headingPattern.exec(markdown);
   if (!heading) {
     throw new Error("В выбранном файле не найден раздел «" + title + "».");

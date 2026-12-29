@@ -245,7 +245,11 @@ function configureEditorDiscussionReferenceField(options) {
 }
 function appendEditorFields(fields) {
   const container = document.getElementById("request-form-container");
+  const referenceContainer = document.getElementById("editor-reference-container");
   container.innerHTML = "";
+  if (!referenceContainer.querySelector(".editor-field")) {
+    referenceContainer.appendChild(createEditorDiscussionReferenceField());
+  }
   fields.forEach(field => {
     if (field.type === "discussion-reference") return;
     container.appendChild(createEditorField(

@@ -213,9 +213,9 @@ def format_images(body):
                 f'src="{src}"',
             ])
             lines.extend([
-                f'<a href="{src}">',
-                "  <img " + " ".join(dimensions) + " />",
-                "</a>",
+                f'  <a href="{src}">',
+                "    <img " + " ".join(dimensions) + " />",
+                "  </a>",
             ])
         lines.append("</div>")
         replacement = "\n".join(lines)

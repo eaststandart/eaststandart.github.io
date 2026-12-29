@@ -56,7 +56,7 @@ function selectEditorMode(mode) {
   selectedEditorMode = mode;
   const modeSelect = document.getElementById("editor-mode");
   modeSelect.classList.remove("is-placeholder");
-  document.getElementById("editor-parameters-block").classList.remove("hidden");
+  document.getElementById("editor-parameters-block").classList.toggle("hidden", ["read-comment", "format"].includes(mode));
 
   restoreEditorSubmitButton();
   renderEditorModeFields(mode);

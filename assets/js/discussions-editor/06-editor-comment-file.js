@@ -137,7 +137,7 @@ async function saveEditorManifestOnce(manifest, markdown, knownSha) {
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
     const error = new Error(
-      errorData.message || "Манифест не сохранён: HTTP " + response.status
+      errorData.message || "Комментарий не сохранён: HTTP " + response.status
     );
     error.status = response.status;
     throw error;

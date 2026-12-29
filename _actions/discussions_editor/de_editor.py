@@ -522,12 +522,7 @@ def run_format(teacher, token, parameters, request_timestamp):
             )
         report_lines.append("")
     if log_text:
-        report_lines.extend([
-            fence + "text",
-            log_text,
-            fence,
-            "",
-        ])
+        report_lines.extend([log_text, ""])
     elif not file_results:
         report_lines.extend(["Файлы для отчёта отсутствуют.", ""])
     if diagnostic_lines:

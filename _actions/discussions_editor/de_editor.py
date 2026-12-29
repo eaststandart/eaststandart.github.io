@@ -506,7 +506,12 @@ def run_format(teacher, token, parameters, request_timestamp):
             "| Файл в /prepublish/ | Текущее отображение | После обработки |",
             "|---|---|---|",
         ])
-        for result in file_results:
+        for result in sorted(
+            file_results,
+            key=lambda result: tuple(
+                map(int, re.search(r"discussion-(\d+)-(\d+)-", result["path"]).groups())
+            ),
+        ):
             report_lines.append(
                 f"| " + chr(96) + result["path"].rsplit("/", 1)[-1] + chr(96)
                 + f" | {result['current_display']} "

@@ -336,7 +336,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
 
         if section_state in ("heading_missing", "heading_empty"):
             refreshed = "\n".join(lines)
-            current_display_status = "обновлено"
+            current_display_status = "пересоздано"
             after_processing_status = "пересоздано"
             print(
                 f"[de_editor] Recreate decision for {path.name}: "

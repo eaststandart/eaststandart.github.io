@@ -478,8 +478,8 @@ function restoreEditorSubmitButton() {
       : "Отправить запрос";
     submitButton.classList.remove("is-delete-requested", "is-publish-requested");
   }
-  if (parametersBlock && requestForm && submitButton) {
-    parametersBlock.insertBefore(submitButton, requestForm.nextSibling);
+  if (parametersBlock && submitButton) {
+    parametersBlock.parentNode.insertBefore(submitButton, parametersBlock.nextSibling);
   }
 }
 

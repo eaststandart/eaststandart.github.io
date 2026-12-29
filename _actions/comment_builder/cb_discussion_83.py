@@ -188,7 +188,7 @@ def _format_video_block(title, description, media_content):
             "  <summary>Смотреть видео-материалы 👀</summary>",
             "  <p></p>",
             "",
-            "  <div>",
+            '  <div>',
             "",
             "  " + "\n\n  ".join(video_lines),
             "",

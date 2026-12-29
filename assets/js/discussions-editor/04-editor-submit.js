@@ -228,7 +228,7 @@ async function submitEditorPublishManifest() {
     );
     const markdown = manifest.content;
     const frontMatterMatch = markdown.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
-    if (!frontMatterMatch) throw new Error("В выбранном файле не найден frontmatter.");
+    if (!frontMatterMatch) throw new Error("Frontmatter отсутствует");
 
     let frontMatter = frontMatterMatch[1];
     frontMatter = replaceEditorFrontmatterValue(frontMatter, "date", date);

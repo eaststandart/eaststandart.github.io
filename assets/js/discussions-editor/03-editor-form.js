@@ -8,16 +8,16 @@
 
 const editorModeDefinitions = {
   utility: [
-    { value: "build-map", label: "[utility] build-map" },
-    { value: "read-comment", label: "[utility] read-comment" }
+    { value: "build-map", label: "построить карту" },
+    { value: "read-comment", label: "загрузить комментарий" }
   ],
   replacer: [
-    { value: "preview", label: "[replacer] preview" },
-    { value: "replace", label: "[replacer] replace" }
+    { value: "preview", label: "просмотр замены" },
+    { value: "replace", label: "замена текста" }
   ],
   editor: [
-    { value: "format", label: "[editor] format" },
-    { value: "publish", label: "[editor] publish" }
+    { value: "format", label: "предобработка комментариев" },
+    { value: "publish", label: "публикация комментария" }
   ]
 };
 
@@ -42,6 +42,8 @@ function initDiscussionsEditor() {
 
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
+  appendEditorFields([{ type: "discussion-reference", options: {} }]);
+  setEditorReferenceFieldsDisabled(true);
 }
 
 function selectEditorMode(mode) {
@@ -129,34 +131,23 @@ function createEditorInlineSelectField(options) {
   return field;
 }
 
-function createEditorDiscussionReferenceField(options) {
-  options = options || {};
+function createEditorDiscussionReferenceField() {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
 
   const line = document.createElement("div");
   line.className = "header-line";
 
-  if (options.includeTextMode) {
-    line.appendChild(createEditorInlineSelectField({
-      name: "text_mode",
-      placeholder: "значение",
-      required: true,
-      choices: [
-        { value: "string", label: "string" },
-        { value: "multiline", label: "multiline" }
-      ]
-    }));
-  }
-
-  if (options.selector) {
-    line.appendChild(createEditorInlineSelectField(options.selector));
-  }
+  const valueField = createEditorInlineSelectField({
+    name: "value",
+    placeholder: "значение",
+    choices: []
+  });
+  valueField.id = "editor-field-value";
+  line.appendChild(valueField);
 
   const prefix = document.createElement("span");
-  prefix.className = options.includeTextMode || options.selector
-    ? "inline-label header-label-spacer"
-    : "inline-label";
+  prefix.className = "inline-label header-label-spacer";
   prefix.textContent = "🗣️:";
   line.appendChild(prefix);
 
@@ -167,7 +158,6 @@ function createEditorDiscussionReferenceField(options) {
   discussionField.className = "input-disc";
   discussionField.maxLength = 3;
   discussionField.placeholder = "№";
-  discussionField.required = Boolean(options.required);
   line.appendChild(discussionField);
 
   const separator = document.createElement("span");
@@ -181,14 +171,67 @@ function createEditorDiscussionReferenceField(options) {
   commentField.name = "comment_id";
   commentField.className = "input-commit";
   commentField.placeholder = "коммит";
-  commentField.required = Boolean(options.required);
   line.appendChild(commentField);
 
-  if (options.readOnly) {
-    discussionField.disabled = true;
-    commentField.disabled = true;
-  }
+  wrapper.appendChild(line);
+  return wrapper;
+}
 
+function setEditorReferenceFieldsDisabled(disabled) {
+  const container = document.getElementById("editor-reference-container");
+  container?.querySelectorAll("input, select").forEach(field => {
+    field.disabled = disabled;
+  });
+}
+
+function configureEditorDiscussionReferenceField(options) {
+  options = options || {};
+  const valueField = document.getElementById("editor-field-value");
+  const discussionField = document.getElementById("editor-field-discussion_number");
+  const commentField = document.getElementById("editor-field-comment_id");
+  if (!valueField || !discussionField || !commentField) return;
+
+  valueField.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "значение";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  valueField.appendChild(placeholder);
+
+  const selector = options.includeTextMode
+    ? {
+        name: "text_mode",
+        choices: [
+          { value: "string", label: "string" },
+          { value: "multiline", label: "multiline" }
+        ]
+      }
+    : options.selector
+      ? {
+          name: options.selector.name,
+          choices: options.selector.choices || []
+        }
+      : null;
+
+  valueField.name = selector?.name || "value";
+  valueField.required = Boolean(selector);
+  (selector?.choices || []).forEach(choice => {
+    const option = document.createElement("option");
+    option.value = choice.value;
+    option.textContent = choice.label;
+    valueField.appendChild(option);
+  });
+  valueField.disabled = !selector;
+  valueField.classList.add("is-placeholder");
+
+  discussionField.required = Boolean(options.required);
+  commentField.required = Boolean(options.required);
+  discussionField.disabled = Boolean(options.readOnly);
+  commentField.disabled = Boolean(options.readOnly);
+
+  const oldDateField = document.getElementById("editor-field-date");
+  if (oldDateField) oldDateField.remove();
   if (options.dateField) {
     const dateField = document.createElement("input");
     dateField.type = "text";
@@ -197,23 +240,18 @@ function createEditorDiscussionReferenceField(options) {
     dateField.className = "input-date header-label-spacer";
     dateField.maxLength = 10;
     dateField.placeholder = "YYYY-MM-DD";
-    line.appendChild(dateField);
+    valueField.parentNode.appendChild(dateField);
   }
-
-  wrapper.appendChild(line);
-  return wrapper;
 }
-
 function appendEditorFields(fields) {
   const container = document.getElementById("request-form-container");
   const referenceContainer = document.getElementById("editor-reference-container");
   container.innerHTML = "";
-  referenceContainer.innerHTML = "";
+  if (!referenceContainer.querySelector(".editor-field")) {
+    referenceContainer.appendChild(createEditorDiscussionReferenceField());
+  }
   fields.forEach(field => {
-    if (field.type === "discussion-reference") {
-      referenceContainer.appendChild(createEditorDiscussionReferenceField(field.options));
-      return;
-    }
+    if (field.type === "discussion-reference") return;
     container.appendChild(createEditorField(
       field.label, field.name, field.type, field.options
     ));
@@ -255,10 +293,13 @@ function renderEditorModeFields(mode) {
     publish: []
   };
 
+  const referenceOptions = (forms[mode] || []).find(field => field.type === "discussion-reference")?.options || {};
+  configureEditorDiscussionReferenceField(mode === "publish"
+    ? { dateField: true, readOnly: true }
+    : referenceOptions);
+
   if (mode === "publish") {
-    appendEditorFields([
-      { type: "discussion-reference", options: { dateField: true, readOnly: true } }
-    ]);
+    appendEditorFields([]);
     appendEditorPublishManifestField();
     appendEditorPublishFlags();
     setEditorPublishDefaultDate();
@@ -277,7 +318,7 @@ function renderEditorModeFields(mode) {
   }
 
   if (mode === "format") {
-    const scopeField = document.getElementById("editor-field-scope");
+    const scopeField = document.getElementById("editor-field-value");
     scopeField.addEventListener("change", updateFormatScopeFields);
     updateFormatScopeFields();
   }
@@ -294,7 +335,7 @@ function renderEditorModeFields(mode) {
 }
 
 function updateFormatScopeFields() {
-  const scope = document.getElementById("editor-field-scope").value;
+  const scope = document.getElementById("editor-field-value").value;
   const discussionField = document.getElementById("editor-field-discussion_number");
   const commentField = document.getElementById("editor-field-comment_id");
 

@@ -15,6 +15,12 @@ let accessToken = localStorage.getItem("github_discussions_editor_token");
 
 // Автоматический вход, если ключ уже сохранен в браузере
 document.addEventListener("DOMContentLoaded", () => {
+  if (typeof initDiscussionsEditor === "function") {
+    initDiscussionsEditor();
+  }
+  const modeSelect = document.getElementById("editor-mode");
+  if (modeSelect) modeSelect.disabled = true;
+
   if (accessToken) {
     showEditor();
   }
@@ -112,10 +118,6 @@ function checkTeacherAuthorization() {
     }
 
     localStorage.setItem("github_discussions_editor_logged_user", userLogin);
-
-    if (typeof initDiscussionsEditor === "function") {
-      initDiscussionsEditor();
-    }
 
     showNotify("👨‍🎓 Преподаватель: " + userLogin, "info");
     setEditorFormLock(false);

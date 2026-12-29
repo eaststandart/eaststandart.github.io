@@ -96,7 +96,7 @@ function resetEditorForm() {
 
   const modeSelect = document.getElementById("editor-mode");
   if (modeSelect) {
-    modeSelect.innerHTML = '<option value="" disabled selected>Выберите режим</option>';
+    modeSelect.selectedIndex = 0;
     modeSelect.classList.add("is-placeholder");
     modeSelect.disabled = true;
     if (window.editorFormLocked && modeSelect.hasAttribute("data-lock-disabled")) {

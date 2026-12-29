@@ -481,7 +481,8 @@
     color: #6c757d;
 }
 .discussions-editor #editor-field-text_mode,
-.discussions-editor #editor-field-scope {
+.discussions-editor #editor-field-scope,
+.discussions-editor #editor-field-value {
     width: 100px !important;
     max-width: 100px !important;
     flex: 0 0 100px;

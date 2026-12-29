@@ -275,14 +275,14 @@ def format_videos(body):
         )
         block = "\n".join([
             "<details>",
-            " <summary>Смотреть видео-материалы 👀</summary>",
-            "<p></p>",
+            "  <summary>Смотреть видео-материалы 👀</summary>",
+            "  <p></p>",
             "",
-            "<div>",
+            "  <div>",
             "",
-            links,
+            "  " + links.replace("\n\n", "\n\n  "),
             "",
-            "</div>",
+            "  </div>",
             "</details>",
         ])
         replacements.append((

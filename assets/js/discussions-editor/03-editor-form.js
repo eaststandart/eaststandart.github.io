@@ -240,7 +240,7 @@ function configureEditorDiscussionReferenceField(options) {
     dateField.className = "input-date header-label-spacer";
     dateField.maxLength = 10;
     dateField.placeholder = "YYYY-MM-DD";
-    valueField.parentNode.insertBefore(dateField, valueField.nextSibling);
+    valueField.parentNode.appendChild(dateField);
   }
 }
 function appendEditorFields(fields) {
@@ -293,7 +293,6 @@ function renderEditorModeFields(mode) {
   configureEditorDiscussionReferenceField(mode === "publish"
     ? { dateField: true, readOnly: true }
     : referenceOptions);
-  setEditorReferenceFieldsDisabled(false);
 
   if (mode === "publish") {
     appendEditorFields([]);

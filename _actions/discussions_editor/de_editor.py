@@ -5,6 +5,7 @@
 import argparse
 import base64
 import contextlib
+import hashlib
 import io
 import re
 import shutil
@@ -122,7 +123,20 @@ def load_preparation_files(teacher):
     directory.mkdir(parents=True, exist_ok=True)
     originals = {}
     original_shas = {}
-    for entry in entries:
+    matching_entries = [
+        entry for entry in entries
+        if isinstance(entry, dict)
+        and entry.get("type") == "file"
+        and re.fullmatch(
+            rf"discussion-\\d+-\\d+-{re.escape(teacher)}\\.md",
+            entry.get("name", ""),
+        )
+    ]
+    print(
+        f"[de_editor] Preparation listing: entries={len(entries)}, "
+        f"teacher={teacher}, matching_files={len(matching_entries)}"
+    )
+    for entry in matching_entries:
         if not isinstance(entry, dict) or entry.get("type") != "file":
             continue
         name = entry.get("name", "")
@@ -135,7 +149,8 @@ def load_preparation_files(teacher):
             )
         file_response = api_get(download_url)
         try:
-            content = file_response.content.decode("utf-8-sig")
+            raw_content = file_response.content
+            content = raw_content.decode("utf-8-sig")
         except UnicodeDecodeError as error:
             raise EditorError(
                 f"Подготовленный файл {name} не является корректным UTF-8 файлом."
@@ -147,6 +162,16 @@ def load_preparation_files(teacher):
             raise EditorError(
                 f"Для подготовленного файла {name} отсутствует blob SHA."
             )
+        downloaded_blob_sha = hashlib.sha1(
+            f"blob {len(raw_content)}\\0".encode("ascii") + raw_content
+        ).hexdigest()
+        sha_matches = downloaded_blob_sha == file_sha
+        print(
+            f"[de_editor] Downloaded {name}: "
+            f"listed_sha={file_sha}, downloaded_blob_sha={downloaded_blob_sha}, "
+            f"sha_match={sha_matches}, listed_size={entry.get('size')}, "
+            f"downloaded_bytes={len(raw_content)}"
+        )
         (directory / name).write_text(content, encoding="utf-8")
         originals[name] = content
         original_shas[name] = file_sha
@@ -281,18 +306,46 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
     directory = formatter.CHANGE_DIR / "_prepublish"
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"discussion-{number}-{comment_id}-{teacher}.md"
+    source_hash = hashlib.sha256(item["body"].encode("utf-8")).hexdigest()
+    formatted_hash = hashlib.sha256(updated.encode("utf-8")).hexdigest()
+    print(
+        f"[de_editor] Format target #{number}/{comment_id}: "
+        f"source_sha256={source_hash}, formatted_sha256={formatted_hash}, "
+        f"proposed_change={updated != item['body']}"
+    )
     if path.exists():
         existing = path.read_text(encoding="utf-8")
         after_heading = re.search(
-            r"(?m)^### (?:После обработки|После форматирования)[ \t]*$",
+            r"(?m)^### (?:После обработки|После форматирования)[ \\t]*$",
             existing,
         )
+        if not after_heading:
+            section_state = "heading_missing"
+        elif not existing[after_heading.end():].strip():
+            section_state = "heading_empty"
+        else:
+            section_state = "heading_filled"
+        print(
+            f"[de_editor] Existing file {path.name}: "
+            f"chars={len(existing)}, after_processing={section_state}"
+        )
 
-        if not after_heading or not existing[after_heading.end():].strip():
-            refreshed = "\n".join(lines)
+        if section_state in ("heading_missing", "heading_empty"):
+            refreshed = "\\n".join(lines)
+            print(
+                f"[de_editor] Recreate decision for {path.name}: "
+                f"reason={section_state}"
+            )
             print(f"Recreated: {path}")
         else:
-            if formatter.current_display_matches(existing, item["body"]):
+            display_matches = formatter.current_display_matches(
+                existing, item["body"]
+            )
+            print(
+                f"[de_editor] Current display comparison for {path.name}: "
+                f"matches={display_matches}"
+            )
+            if display_matches:
                 print(f"Unchanged: {path}")
                 return "unchanged"
 

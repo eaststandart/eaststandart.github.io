@@ -379,7 +379,7 @@ def translate_formatter_log(log_text):
     """Переводит служебный журнал исходного форматтера для отчёта Editor."""
     translations = (
         ("Created: ", "Создан файл: "),
-        ("Recreated: ", "Пересоздан файл: "),
+        ("Recreated: ", "Обновлено: "),
         ("Updated current display (preserved formatted section): ",
          "Обновлено: "),
         ("Unchanged: ", "Без изменений: "),
@@ -457,7 +457,14 @@ def run_format(teacher, token, parameters, request_timestamp):
             changed_files[path.name] = content
             changed_file_shas[path.name] = original_shas.get(path.name)
 
-    log_text = translate_formatter_log(log_stream.getvalue().strip())
+    log_lines = log_stream.getvalue().strip().splitlines()
+    diagnostic_lines = [
+        line for line in log_lines if line.startswith("[de_editor]")
+    ]
+    formatter_lines = [
+        line for line in log_lines if not line.startswith("[de_editor]")
+    ]
+    log_text = translate_formatter_log("\n".join(formatter_lines))
     fence = chr(96) * 3
     report_lines = [
         "# Форматирование комментариев",
@@ -476,6 +483,15 @@ def run_format(teacher, token, parameters, request_timestamp):
         fence,
         "",
     ]
+    if diagnostic_lines:
+        report_lines.extend([
+            "### Диагностика",
+            "",
+            fence + "text",
+            "\n".join(diagnostic_lines),
+            fence,
+            "",
+        ])
     return {
         "mode": "format",
         "filename": "editor-format-report.md",

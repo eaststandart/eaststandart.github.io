@@ -86,8 +86,6 @@ def parse_frontmatter(document):
 
 def extract_section_body(document, heading):
     heading_match = re.search(rf"(?m)^### {re.escape(heading)}\s*$", document)
-    if not heading_match and heading == "После обработки":
-        heading_match = re.search(r"(?m)^### После форматирования\s*$", document)
     if not heading_match:
         raise PublishError(f"В манифесте отсутствует раздел «{heading}».")
     tail = document[heading_match.end():]

@@ -12,6 +12,32 @@ function showNotify(text, type) {
   const el = document.getElementById("notification");
   if (!el) return;
 
+  const processMessage = /\.\.\.$/.test(String(text ?? ""));
+  const currentMessage = el.querySelector(".notify-flex-content span")?.textContent || "";
+  const processStartedAt = window.editorProcessStartedAt || 0;
+
+  if (
+    !processMessage &&
+    /\.\.\.$/.test(currentMessage) &&
+    processStartedAt &&
+    Date.now() - processStartedAt < 2000
+  ) {
+    clearTimeout(window.editorNotifyTimer);
+    window.editorPendingNotify = { text, type };
+    window.editorNotifyTimer = setTimeout(() => {
+      const pending = window.editorPendingNotify;
+      window.editorPendingNotify = null;
+      if (pending) showNotify(pending.text, pending.type);
+    }, 2000 - (Date.now() - processStartedAt));
+    return;
+  }
+
+  if (processMessage) {
+    window.editorProcessStartedAt = Date.now();
+  } else {
+    window.editorProcessStartedAt = 0;
+  }
+
   const notifyClasses = {
     success: "notify-success",
     error: "notify-error",

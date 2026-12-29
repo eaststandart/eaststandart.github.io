@@ -128,18 +128,25 @@ def load_preparation_files(teacher):
         name = entry.get("name", "")
         if not re.fullmatch(rf"discussion-\d+-\d+-{re.escape(teacher)}\.md", name):
             continue
-        file_path = f"{PREPUBLISH_PATH}/{name}"
-        file_response = api_get(f"{API_BASE}/contents/{file_path}?ref={BRANCH}")
-        try:
-            file_payload = file_response.json()
-            content = base64.b64decode(
-                file_payload["content"], validate=True
-            ).decode("utf-8")
-            file_sha = file_payload["sha"]
-        except (ValueError, KeyError, TypeError, UnicodeError) as error:
+        download_url = entry.get("download_url")
+        if not isinstance(download_url, str) or not download_url:
             raise EditorError(
-                f"Не удалось получить актуальное содержимое подготовленного файла {name}: {error}"
+                f"Для подготовленного файла {name} отсутствует download_url."
+            )
+        file_response = api_get(download_url)
+        try:
+            content = file_response.content.decode("utf-8-sig")
+        except UnicodeDecodeError as error:
+            raise EditorError(
+                f"Подготовленный файл {name} не является корректным UTF-8 файлом."
             ) from error
+        finally:
+            file_response.close()
+        file_sha = entry.get("sha")
+        if not isinstance(file_sha, str) or not file_sha:
+            raise EditorError(
+                f"Для подготовленного файла {name} отсутствует blob SHA."
+            )
         (directory / name).write_text(content, encoding="utf-8")
         originals[name] = content
         original_shas[name] = file_sha

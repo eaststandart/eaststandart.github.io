@@ -105,7 +105,6 @@ function createEditorInlineSelectField(options) {
   field.id = "editor-field-" + options.name;
   field.name = options.name;
   field.required = Boolean(options.required);
-  field.classList.add("header-label-spacer");
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
@@ -137,6 +136,22 @@ function createEditorDiscussionReferenceField(options) {
 
   const line = document.createElement("div");
   line.className = "header-line";
+
+  if (options.includeTextMode) {
+    line.appendChild(createEditorInlineSelectField({
+      name: "text_mode",
+      placeholder: "формат",
+      required: true,
+      choices: [
+        { value: "string", label: "string" },
+        { value: "multiline", label: "multiline" }
+      ]
+    }));
+  }
+
+  if (options.selector) {
+    line.appendChild(createEditorInlineSelectField(options.selector));
+  }
 
   const prefix = document.createElement("span");
   prefix.className = "inline-label";
@@ -183,22 +198,6 @@ function createEditorDiscussionReferenceField(options) {
     line.appendChild(dateField);
   }
 
-  if (options.includeTextMode) {
-    line.appendChild(createEditorInlineSelectField({
-      name: "text_mode",
-      placeholder: "формат",
-      required: true,
-      choices: [
-        { value: "string", label: "string" },
-        { value: "multiline", label: "multiline" }
-      ]
-    }));
-  }
-
-  if (options.selector) {
-    line.appendChild(createEditorInlineSelectField(options.selector));
-  }
-
   wrapper.appendChild(line);
   return wrapper;
 }
@@ -231,7 +230,7 @@ function renderEditorModeFields(mode) {
   const forms = {
     preview: commonFields,
     replace: commonFields.concat([
-      { label: "Текст для замены", name: "replacement_text", type: "textarea", options: { required: true } }
+      { label: "", name: "replacement_text", type: "textarea", options: { required: true, placeholder: "Введите текст для замены..." } }
     ]),
     "build-map": commonFields,
     "read-comment": [
@@ -272,18 +271,6 @@ function renderEditorModeFields(mode) {
   if (["preview", "replace", "build-map"].includes(mode)) {
     const searchTextField = document.getElementById("editor-field-search_text");
     searchTextField.required = true;
-    const textModeField = document.getElementById("editor-field-text_mode");
-    const replacementTextField = document.getElementById("editor-field-replacement_text");
-    const updateTextPlaceholders = () => {
-      if (!replacementTextField) return;
-      replacementTextField.placeholder = textModeField.value === "string"
-        ? "Введите текст в строку"
-        : textModeField.value === "multiline"
-          ? "Введите текст абзацем"
-          : "";
-    };
-    textModeField.addEventListener("change", updateTextPlaceholders);
-    updateTextPlaceholders();
   }
 
   if (mode === "format") {

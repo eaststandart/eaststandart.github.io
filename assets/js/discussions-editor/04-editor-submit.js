@@ -117,7 +117,7 @@ async function submitEditorRequest() {
       if (response.ok) break;
       if (response.status !== 409) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
+        throw new Error(errorData.message || "Ошибка GitHub API: HTTP " + response.status);
       }
       timestamp++;
       response = null;
@@ -201,7 +201,7 @@ async function submitEditorPublishManifest() {
       });
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
+        throw new Error(errorData.message || "Ошибка GitHub API: HTTP " + response.status);
       }
       showNotify("Файл удалён", "success");
       selectedEditorPublishManifest = null;

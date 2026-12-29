@@ -105,7 +105,6 @@ function createEditorInlineSelectField(options) {
   field.id = "editor-field-" + options.name;
   field.name = options.name;
   field.required = Boolean(options.required);
-  field.classList.add("header-label-spacer");
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
@@ -137,6 +136,22 @@ function createEditorDiscussionReferenceField(options) {
 
   const line = document.createElement("div");
   line.className = "header-line";
+
+  if (options.includeTextMode) {
+    line.appendChild(createEditorInlineSelectField({
+      name: "text_mode",
+      placeholder: "формат",
+      required: true,
+      choices: [
+        { value: "string", label: "string" },
+        { value: "multiline", label: "multiline" }
+      ]
+    }));
+  }
+
+  if (options.selector) {
+    line.appendChild(createEditorInlineSelectField(options.selector));
+  }
 
   const prefix = document.createElement("span");
   prefix.className = "inline-label";
@@ -181,22 +196,6 @@ function createEditorDiscussionReferenceField(options) {
     dateField.maxLength = 10;
     dateField.placeholder = "YYYY-MM-DD";
     line.appendChild(dateField);
-  }
-
-  if (options.includeTextMode) {
-    line.appendChild(createEditorInlineSelectField({
-      name: "text_mode",
-      placeholder: "формат",
-      required: true,
-      choices: [
-        { value: "string", label: "string" },
-        { value: "multiline", label: "multiline" }
-      ]
-    }));
-  }
-
-  if (options.selector) {
-    line.appendChild(createEditorInlineSelectField(options.selector));
   }
 
   wrapper.appendChild(line);

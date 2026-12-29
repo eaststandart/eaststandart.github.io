@@ -75,6 +75,7 @@ async function submitEditorRequest() {
    const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
     editorRequestRepository + "/contents/_input";
   setEditorFormLock(true);
+  const processStartedAt = Date.now();
   button.textContent = "Отправка запроса...";
   showNotify("Запрос отправляется...", "success");
   let requestSent = false;
@@ -131,6 +132,8 @@ async function submitEditorRequest() {
     console.error("[DISCUSSIONS EDITOR] Ошибка отправки запроса:", error);
     showNotify(error.message || "Запрос не отправлен", "error");
   } finally {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     button.textContent = "Отправить запрос";
     if (requestSent) {
       await finishEditorFormOperation();
@@ -180,6 +183,7 @@ async function submitEditorPublishManifest() {
   const url = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
     manifest.path.split("/").map(encodeURIComponent).join("/");
   setEditorFormLock(true);
+  const processStartedAt = Date.now();
   button.disabled = true;
   let finishOperation = false;
 
@@ -258,6 +262,8 @@ async function submitEditorPublishManifest() {
   } catch (error) {
     showNotify(error.message || "Комментарий не обновлён", "error");
   } finally {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     if (finishOperation) {
       try {
         await finishEditorFormOperation();

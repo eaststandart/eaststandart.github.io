@@ -507,6 +507,7 @@ async function loadEditorPublishManifests() {
   const select = document.getElementById("editor-field-manifest");
   if (!select) return;
   selectedEditorPublishManifest = null;
+  const processStartedAt = Date.now();
 
   try {
     const files = await fetchEditorManifestJson(
@@ -516,6 +517,9 @@ async function loadEditorPublishManifests() {
         Accept: "application/vnd.github+json"
       }
     );
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+
     const teacher = localStorage.getItem("github_discussions_editor_logged_user");
     if (!teacher) throw new Error("Преподаватель не определён");
     const suffix = "-" + teacher + ".md";
@@ -546,6 +550,8 @@ async function loadEditorPublishManifests() {
       select.classList.add("is-placeholder");
     }
   } catch (error) {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     select.innerHTML = '<option value="" selected disabled>Файлы не загружены</option>';
     select.disabled = true;
     showNotify(error.message || "Файлы не загружены", "error");
@@ -563,6 +569,8 @@ async function loadEditorPublishManifest(path) {
   removeEditorContentBlock();
   selectedEditorPublishManifest = null;
   editorPublishBotBeforeDelete = null;
+  const processStartedAt = Date.now();
+  showNotify("Загрузка комментария...", "info");
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
   ["published", "publish_as_bot", "delete-manifest"].forEach(name => {
@@ -581,6 +589,8 @@ async function loadEditorPublishManifest(path) {
     );
     const markdown = decodeEditorManifestContent(file.content);
     const parsedMarkdown = parseEditorManifestFrontMatter(markdown);
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     appendEditorContentBlock();
     loadEditorContentSections(markdown);
     const dateField = document.getElementById("editor-field-date");
@@ -623,7 +633,10 @@ async function loadEditorPublishManifest(path) {
     const submitButton = document.getElementById("submit-btn");
     if (submitButton) submitButton.disabled = false;
     updateEditorPublishButton();
+    showNotify("Комментарий загружен", "success");
   } catch (error) {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     removeEditorContentBlock();
     showNotify(error.message || "Дискуссия не прочитана", "error");
   }

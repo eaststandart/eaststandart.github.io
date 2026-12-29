@@ -270,7 +270,7 @@ def set_frontmatter_timestamp(content, request_timestamp, teacher):
 
 
 
-def editor_create_change_file(item, updated, teacher, request_timestamp):
+def editor_create_change_file(item, updated, teacher, request_timestamp, file_results):
     """Создаёт подготовленный файл с метаданными для Editor."""
     number = item["number"]
     comment_id = item["id"]
@@ -336,6 +336,8 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
 
         if section_state in ("heading_missing", "heading_empty"):
             refreshed = "\n".join(lines)
+            current_display_status = "обновлено"
+            after_processing_status = "пересоздано"
             print(
                 f"[de_editor] Recreate decision for {path.name}: "
                 f"reason={section_state}"
@@ -351,6 +353,11 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
             )
             if display_matches:
                 print(f"Unchanged: {path}")
+                file_results.append({
+                    "path": f"_prepublish/{path.name}",
+                    "current_display": "без изменений",
+                    "after_processing": "без изменений",
+                })
                 return "unchanged"
 
             refreshed = formatter.update_current_display(existing, item["body"])
@@ -360,29 +367,41 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
                 refreshed,
                 count=1,
             )
+            current_display_status = "обновлено"
+            after_processing_status = "без изменений"
             print(f"Updated current display (preserved formatted section): {path}")
             refreshed = set_frontmatter_timestamp(refreshed, request_timestamp, teacher)
 
         if refreshed == existing:
             print(f"Unchanged: {path}")
+            file_results.append({
+                "path": f"_prepublish/{path.name}",
+                "current_display": "без изменений",
+                "after_processing": "без изменений",
+            })
             return "unchanged"
         path.write_text(refreshed, encoding="utf-8")
+        file_results.append({
+            "path": f"_prepublish/{path.name}",
+            "current_display": current_display_status,
+            "after_processing": after_processing_status,
+        })
         return "updated"
     if updated == item["body"]:
         return "unchanged"
     path.write_text("\n".join(lines), encoding="utf-8")
     print(f"Created: {path}")
+    file_results.append({
+        "path": f"_prepublish/{path.name}",
+        "current_display": "обновлено",
+        "after_processing": "пересоздано",
+    })
     return "created"
 
 
 def translate_formatter_log(log_text):
     """Переводит служебный журнал исходного форматтера для отчёта Editor."""
     translations = (
-        ("Created: ", "Создан файл: "),
-        ("Recreated: ", "Обновлено: "),
-        ("Updated current display (preserved formatted section): ",
-         "Обновлено: "),
-        ("Unchanged: ", "Без изменений: "),
         ("Comments checked: ", "Проверено комментариев: "),
         ("Images found for formatting: ", "Изображений для форматирования: "),
         ("Video links found for formatting: ", "Ссылок на видео для форматирования: "),
@@ -435,8 +454,11 @@ def run_format(teacher, token, parameters, request_timestamp):
             selected_comment = int(comment_id)
 
     directory, originals, original_shas = load_preparation_files(teacher)
+    file_results = []
     formatter.CHANGE_DIR = WORK_DIR
-    formatter.create_change_file = lambda item, updated: editor_create_change_file(item, updated, teacher, request_timestamp)
+    formatter.create_change_file = lambda item, updated: editor_create_change_file(
+        item, updated, teacher, request_timestamp, file_results
+    )
     args = argparse.Namespace(
         target_comment=targets or [],
         discussion=discussion,
@@ -461,8 +483,16 @@ def run_format(teacher, token, parameters, request_timestamp):
     diagnostic_lines = [
         line for line in log_lines if line.startswith("[de_editor]")
     ]
+    file_log_prefixes = (
+        "Created: ",
+        "Recreated: ",
+        "Updated current display (preserved formatted section): ",
+        "Unchanged: ",
+    )
     formatter_lines = [
-        line for line in log_lines if not line.startswith("[de_editor]")
+        line for line in log_lines
+        if not line.startswith("[de_editor]")
+        and not line.startswith(file_log_prefixes)
     ]
     log_text = translate_formatter_log("\n".join(formatter_lines))
     fence = chr(96) * 3
@@ -478,11 +508,22 @@ def run_format(teacher, token, parameters, request_timestamp):
         "",
         "## Отчёт исходного форматтера",
         "",
-        fence + "text",
-        log_text or "Форматирование не вернуло сообщений.",
-        fence,
-        "",
     ]
+    for index, result in enumerate(file_results, start=1):
+        report_lines.extend([
+            f"{index}. " + chr(96) + result["path"] + chr(96),
+            f"   Текущее отображение: {result['current_display']}",
+            f"   После обработки: {result['after_processing']}",
+        ])
+    if log_text:
+        report_lines.extend([
+            fence + "text",
+            log_text,
+            fence,
+            "",
+        ])
+    elif not file_results:
+        report_lines.extend(["Файлы для отчёта отсутствуют.", ""])
     if diagnostic_lines:
         report_lines.extend([
             "### Диагностика",

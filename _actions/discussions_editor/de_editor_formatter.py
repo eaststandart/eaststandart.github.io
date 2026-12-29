@@ -278,7 +278,7 @@ def format_videos(body):
             "  <summary>Смотреть видео-материалы 👀</summary>",
             "  <p></p>",
             "",
-            '  <div>',
+            "  <div>",
             "",
             "  " + links.replace("\n\n", "\n\n  "),
             "",

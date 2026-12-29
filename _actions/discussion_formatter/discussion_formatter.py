@@ -431,7 +431,7 @@ def update_current_display(existing, body):
     section_pattern = re.compile(
         r"(### Текущее отображение[ \t]*\n[ \t]*\n)"
         r"(.*?)"
-        r"(\n[ \t]*\n### (?:После обработки|После форматирования))",
+        r"(\n[ \t]*\n### После обработки)",
         re.S,
     )
     match = section_pattern.search(existing)

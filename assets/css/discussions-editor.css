@@ -499,6 +499,7 @@
 .discussions-editor #editor-field-text_mode option:not([value=""]),
 .discussions-editor #editor-field-scope option:not([value=""]),
 .discussions-editor #editor-field-manifest option:not([value=""]),
+.discussions-editor #editor-field-value option:not([value=""]),
 .discussions-editor #editor-mode option:not([value=""]) {
     color: #212529;
 }

@@ -231,7 +231,7 @@ function renderEditorModeFields(mode) {
   const forms = {
     preview: commonFields,
     replace: commonFields.concat([
-      { label: "Текст для замены", name: "replacement_text", type: "textarea", options: { required: true } }
+      { label: "", name: "replacement_text", type: "textarea", options: { required: true, placeholder: "Введите текст для замены..." } }
     ]),
     "build-map": commonFields,
     "read-comment": [
@@ -272,18 +272,6 @@ function renderEditorModeFields(mode) {
   if (["preview", "replace", "build-map"].includes(mode)) {
     const searchTextField = document.getElementById("editor-field-search_text");
     searchTextField.required = true;
-    const textModeField = document.getElementById("editor-field-text_mode");
-    const replacementTextField = document.getElementById("editor-field-replacement_text");
-    const updateTextPlaceholders = () => {
-      if (!replacementTextField) return;
-      replacementTextField.placeholder = textModeField.value === "string"
-        ? "Введите текст в строку"
-        : textModeField.value === "multiline"
-          ? "Введите текст абзацем"
-          : "";
-    };
-    textModeField.addEventListener("change", updateTextPlaceholders);
-    updateTextPlaceholders();
   }
 
   if (mode === "format") {

@@ -517,7 +517,7 @@ async function loadEditorPublishManifests() {
       }
     );
     const teacher = localStorage.getItem("github_discussions_editor_logged_user");
-    if (!teacher) throw new Error("Не удалось определить преподавателя для загрузки манифестов.");
+    if (!teacher) throw new Error("Преподаватель не определён");
     const suffix = "-" + teacher + ".md";
     const manifests = files.filter(file =>
       file.type === "file" && file.name.endsWith(suffix)
@@ -546,7 +546,7 @@ async function loadEditorPublishManifests() {
       select.classList.add("is-placeholder");
     }
   } catch (error) {
-    select.innerHTML = '<option value="" selected disabled>Ошибка загрузки манифестов</option>';
+    select.innerHTML = '<option value="" selected disabled>Файлы не загружены</option>';
     select.disabled = true;
     showNotify(error.message || "Файлы не загружены", "error");
   }

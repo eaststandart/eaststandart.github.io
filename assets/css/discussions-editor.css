@@ -376,7 +376,7 @@
     font-weight: bold;
 }
 .discussions-editor .notify-success {
-    background-color: #d3f9d8;
+    background-color: transparent;
     color: #2b8a3e;
 }
 .discussions-editor .notify-error {

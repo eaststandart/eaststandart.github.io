@@ -56,7 +56,7 @@ function selectEditorMode(mode) {
   selectedEditorMode = mode;
   const modeSelect = document.getElementById("editor-mode");
   modeSelect.classList.remove("is-placeholder");
-  document.getElementById("editor-parameters-block").classList.remove("hidden");
+  document.getElementById("editor-parameters-block").classList.toggle("hidden", ["read-comment", "format"].includes(mode));
 
   restoreEditorSubmitButton();
   renderEditorModeFields(mode);
@@ -452,8 +452,10 @@ function appendEditorPublishFlags() {
   });
 
   const parametersBlock = document.getElementById("editor-parameters-block");
+  const submitBlock = document.getElementById("editor-submit-block");
   const submitButton = document.getElementById("submit-btn");
   submitButton.className = "btn";
+  if (submitBlock) submitBlock.classList.add("hidden");
   parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
   block.appendChild(submitButton);
 }
@@ -461,7 +463,7 @@ function appendEditorPublishFlags() {
 function restoreEditorSubmitButton() {
   removeEditorContentBlock();
   const parametersBlock = document.getElementById("editor-parameters-block");
-  const requestForm = document.getElementById("request-form-container");
+  const submitBlock = document.getElementById("editor-submit-block");
   const publishBlock = document.getElementById("editor-publish-block");
   const submitButton = document.getElementById("submit-btn");
 
@@ -477,9 +479,14 @@ function restoreEditorSubmitButton() {
       ? "Сохранить параметры"
       : "Отправить запрос";
     submitButton.classList.remove("is-delete-requested", "is-publish-requested");
+    submitButton.hidden = false;
   }
-  if (parametersBlock && submitButton) {
-    parametersBlock.parentNode.insertBefore(submitButton, parametersBlock.nextSibling);
+  if (submitBlock && submitButton) {
+    submitBlock.appendChild(submitButton);
+    submitBlock.classList.remove("hidden");
+  }
+  if (parametersBlock && submitBlock) {
+    parametersBlock.parentNode.insertBefore(submitBlock, parametersBlock.nextSibling);
   }
 }
 

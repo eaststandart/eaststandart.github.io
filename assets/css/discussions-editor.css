@@ -407,6 +407,9 @@
     background-color: #37b24d;
     color: white;
 }
+.discussions-editor #editor-submit-block .btn-big {
+    margin-top: 0;
+}
 .discussions-editor .margin-top-15 {
     margin-top: 1rem;
 }
@@ -471,6 +474,7 @@
 }
 
 .discussions-editor .editor-field { margin-bottom: 10px; }
+.discussions-editor #request-form-container .editor-field:last-child { margin-bottom: 0; }
 .discussions-editor #editor-reference-container .editor-field { margin-bottom: 0; }
 .discussions-editor .editor-field label { margin-top: 10px; }
 .discussions-editor .editor-field input,

@@ -39,7 +39,7 @@ function findEditorMarkdownSection(markdown, title) {
     ? sectionStart + nextHeading.index
     : markdown.length;
   const section = markdown.slice(sectionStart, sectionEnd);
-  const codeBlock = section.match(/^[ \t]*```markdown[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```[ \t]*/m);
+  const codeBlock = section.match(/^[ \t]*```markdown[ \t]*\r?\n([\s\S]*?)(?:\r?\n|(?=```))[ \t]*```[ \t]*/m);
 
   if (!codeBlock) {
     if (title === "После обработки" && !section.trim()) {

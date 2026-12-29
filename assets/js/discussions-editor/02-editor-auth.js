@@ -76,7 +76,7 @@ function submitToken() {
 async function showEditor() {
   setEditorFormLock(true);
   const processStartedAt = Date.now();
-  showNotify("Загрузка редактора...", "info");
+  showNotify("Загрузка редактора...", "success");
 
   document.getElementById("auth-section").classList.add("hidden");
   document.getElementById("editor-section").classList.remove("hidden");

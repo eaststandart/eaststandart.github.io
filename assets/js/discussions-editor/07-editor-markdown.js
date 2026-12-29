@@ -9,7 +9,7 @@
 function parseEditorManifestFrontMatter(markdown) {
   const match = markdown.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
   if (!match) {
-    throw new Error("В выбранном файле не найден frontmatter.");
+    throw new Error("Frontmatter отсутствует");
   }
 
   const values = {};

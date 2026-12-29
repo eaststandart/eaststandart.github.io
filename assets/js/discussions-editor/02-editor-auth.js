@@ -38,11 +38,15 @@ function submitToken() {
   const loginButton = document.getElementById("btn-login");
   loginButton.disabled = true;
   loginButton.innerText = "Проверка пароля...";
+  const processStartedAt = Date.now();
 
   fetch("https://api.github.com/user", {
     headers: { "Authorization": `token ${tokenValue}` }
   })
-  .then(response => {
+  .then(async response => {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+
     if (response.ok) {
       localStorage.setItem("github_discussions_editor_token", tokenValue);
       accessToken = tokenValue;
@@ -57,7 +61,9 @@ function submitToken() {
       loginButton.innerText = "🔓 Подключить редактор";
     }
   })
-  .catch(err => {
+  .catch(async err => {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     console.error(err);
     alert("Ошибка сети. Проверьте интернет-соединение.");
     loginButton.disabled = false;

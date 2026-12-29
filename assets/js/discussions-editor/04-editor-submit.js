@@ -39,11 +39,11 @@ async function submitEditorRequest() {
   const button = document.getElementById("submit-btn");
   if (!button || button.disabled || window.editorOperationLocked) return;
   if (!accessToken) {
-    showNotify("Нет активного токена GitHub. Повторите авторизацию.", "error");
+    showNotify("Нет активного токена", "error");
     return;
   }
   if (!selectedEditorGroup || !selectedEditorMode) {
-    showNotify("Выберите группу и режим работы.", "error");
+    showNotify("Выберите группу и режим работы", "error");
     return;
   }
   const formContainers = [
@@ -57,7 +57,7 @@ async function submitEditorRequest() {
   }
   const teacher = localStorage.getItem("github_discussions_editor_logged_user");
   if (!teacher) {
-    showNotify("Не удалось определить пользователя GitHub. Повторите авторизацию.", "error");
+    showNotify("Преподаватель не определён", "error");
     return;
   }
   const parameters = collectEditorRequestParameters();
@@ -69,14 +69,10 @@ async function submitEditorRequest() {
     ["utility", "replacer"].includes(selectedEditorGroup) ||
     (selectedEditorGroup === "editor" && selectedEditorMode === "format");
   if (!supportedRequest) {
-    showNotify("Выбранный режим пока не подключён к обработчикам. Запрос не отправлен.", "error");
+    showNotify("Режим не поддерживается", "error");
     return;
   }
-  if (selectedEditorMode === "build-map" && parameters.comment_id) {
-    showNotify("Режим build-map пока не принимает ID комментария. Очистите поле «коммит».", "error");
-    return;
-  }
-  const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
+   const requestUrl = "https://api.github.com/repos/" + editorRequestOwner + "/" +
     editorRequestRepository + "/contents/_input";
   setEditorFormLock(true);
   button.textContent = "Отправка запроса...";
@@ -121,19 +117,19 @@ async function submitEditorRequest() {
       if (response.ok) break;
       if (response.status !== 409) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
+        throw new Error(errorData.message || "Ошибка GitHub API: HTTP " + response.status);
       }
       timestamp++;
       response = null;
     }
     if (!response || !response.ok) {
-      throw new Error("Не удалось подобрать свободное имя файла запроса. Повторите отправку.");
+      throw new Error("Файл не создан");
     }
-    showNotify("Запрос отправлен.", "success");
+    showNotify("Запрос отправлен", "success");
     requestSent = true;
   } catch (error) {
     console.error("[DISCUSSIONS EDITOR] Ошибка отправки запроса:", error);
-    showNotify(error.message || "Не удалось отправить запрос.", "error");
+    showNotify(error.message || "Запрос не отправлен", "error");
   } finally {
     button.textContent = "Отправить запрос";
     if (requestSent) {
@@ -158,7 +154,7 @@ async function submitEditorPublishManifest() {
   const manifest = selectedEditorPublishManifest;
   if (!button || button.disabled || !manifest || !manifest.sha) return;
   if (!accessToken) {
-    showNotify("Нет активного токена GitHub. Повторите авторизацию.", "error");
+    showNotify("Нет активного токена", "error");
     return;
   }
 
@@ -170,7 +166,7 @@ async function submitEditorPublishManifest() {
     !Number.isNaN(parsedDate.getTime()) &&
     parsedDate.toISOString().slice(0, 10) === date;
   if (!deleteRequested && !validDate) {
-    showNotify("Укажите дату в формате YYYY-MM-DD.", "error");
+    showNotify("Укажите дату ГГГГ-ММ-ДД", "error");
     return;
   }
 
@@ -205,9 +201,9 @@ async function submitEditorPublishManifest() {
       });
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "GitHub API вернул HTTP " + response.status + ".");
+        throw new Error(errorData.message || "Ошибка GitHub API: HTTP " + response.status);
       }
-      showNotify("Файл удалён.", "success");
+      showNotify("Файл удалён", "success");
       selectedEditorPublishManifest = null;
       editorPublishBaselinePublished = false;
       removeEditorContentBlock();
@@ -232,7 +228,7 @@ async function submitEditorPublishManifest() {
     );
     const markdown = manifest.content;
     const frontMatterMatch = markdown.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
-    if (!frontMatterMatch) throw new Error("В выбранном файле не найден frontmatter.");
+    if (!frontMatterMatch) throw new Error("Frontmatter отсутствует");
 
     let frontMatter = frontMatterMatch[1];
     frontMatter = replaceEditorFrontmatterValue(frontMatter, "date", date);
@@ -254,19 +250,19 @@ async function submitEditorPublishManifest() {
     editorPublishBaselinePublished = publishRequested;
     showNotify(
       publishRequested
-        ? "Публикация добавлена в очередь. Обработчик проверит дату."
-        : "Параметры сохранены.",
+        ? "Публикация запущена"
+        : "Параметры сохранены",
       "success"
     );
     finishOperation = true;
   } catch (error) {
-    showNotify(error.message || "Не удалось обновить подготовленную дискуссию.", "error");
+    showNotify(error.message || "Комментарий не обновлён", "error");
   } finally {
     if (finishOperation) {
       try {
         await finishEditorFormOperation();
       } catch (error) {
-        showNotify(error.message || "Не удалось восстановить состояние формы.", "error");
+        showNotify(error.message || "Форма не восстановлена", "error");
         setEditorFormLock(false);
       }
       return;

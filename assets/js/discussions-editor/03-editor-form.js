@@ -229,7 +229,7 @@ function configureEditorDiscussionReferenceField(options) {
   discussionField.required = Boolean(options.required);
   commentField.required = Boolean(options.required);
   discussionField.disabled = Boolean(options.readOnly);
-  commentField.disabled = Boolean(options.readOnly);
+  commentField.disabled = Boolean(options.readOnly || options.commentReadOnly);
 
   const oldDateField = document.getElementById("editor-field-date");
   if (oldDateField) oldDateField.remove();
@@ -297,7 +297,9 @@ function renderEditorModeFields(mode) {
   const referenceOptions = (forms[mode] || []).find(field => field.type === "discussion-reference")?.options || {};
   configureEditorDiscussionReferenceField(mode === "publish"
     ? { dateField: true, readOnly: true }
-    : referenceOptions);
+    : mode === "build-map"
+      ? { ...referenceOptions, commentReadOnly: true }
+      : referenceOptions);
 
   if (mode === "publish") {
     appendEditorFields([]);
@@ -365,7 +367,7 @@ function appendEditorPublishManifestField() {
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Загрузка дискуссий...";
+  placeholder.textContent = "Загрузка файлов...";
   placeholder.disabled = true;
   placeholder.selected = true;
   select.appendChild(placeholder);
@@ -515,7 +517,7 @@ async function loadEditorPublishManifests() {
       }
     );
     const teacher = localStorage.getItem("github_discussions_editor_logged_user");
-    if (!teacher) throw new Error("Не удалось определить преподавателя для загрузки манифестов.");
+    if (!teacher) throw new Error("Преподаватель не определён");
     const suffix = "-" + teacher + ".md";
     const manifests = files.filter(file =>
       file.type === "file" && file.name.endsWith(suffix)
@@ -525,7 +527,7 @@ async function loadEditorPublishManifests() {
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = manifests.length
-      ? "Выберите дискуссию ↓"
+      ? "Выберите комментарий ↓"
       : "Файлы отсутствуют";
     placeholder.disabled = true;
     placeholder.selected = true;
@@ -544,9 +546,9 @@ async function loadEditorPublishManifests() {
       select.classList.add("is-placeholder");
     }
   } catch (error) {
-    select.innerHTML = '<option value="" selected disabled>Ошибка загрузки манифестов</option>';
+    select.innerHTML = '<option value="" selected disabled>Файлы не загружены</option>';
     select.disabled = true;
-    showNotify(error.message || "Не удалось загрузить подготовленные манифесты.", "error");
+    showNotify(error.message || "Файлы не загружены", "error");
   }
 }
 
@@ -623,7 +625,7 @@ async function loadEditorPublishManifest(path) {
     updateEditorPublishButton();
   } catch (error) {
     removeEditorContentBlock();
-    showNotify(error.message || "Не удалось прочитать дискуссию.", "error");
+    showNotify(error.message || "Дискуссия не прочитана", "error");
   }
 }
 

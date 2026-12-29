@@ -111,7 +111,7 @@ function checkTeacherAuthorization() {
     const userLogin = userData.login;
 
     if (!allowedTeachers.includes(userLogin)) {
-      showNotify("Доступ заблокирован!", "error");
+      showNotify("Доступ заблокирован", "error");
       localStorage.removeItem("github_discussions_editor_token");
       setEditorFormLock(false);
       return;
@@ -127,7 +127,7 @@ function checkTeacherAuthorization() {
   })
   .catch(err => {
     console.error(err);
-    showNotify("Ошибка идентификации!", "error");
+    showNotify("Ошибка идентификации", "error");
     setEditorFormLock(false);
   });
 }

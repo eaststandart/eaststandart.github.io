@@ -128,7 +128,7 @@ def load_preparation_files(teacher):
         if isinstance(entry, dict)
         and entry.get("type") == "file"
         and re.fullmatch(
-            rf"discussion-\\d+-\\d+-{re.escape(teacher)}\\.md",
+            rf"discussion-\d+-\d+-{re.escape(teacher)}\.md",
             entry.get("name", ""),
         )
     ]
@@ -163,7 +163,7 @@ def load_preparation_files(teacher):
                 f"Для подготовленного файла {name} отсутствует blob SHA."
             )
         downloaded_blob_sha = hashlib.sha1(
-            f"blob {len(raw_content)}\\0".encode("ascii") + raw_content
+            f"blob {len(raw_content)}\0".encode("ascii") + raw_content
         ).hexdigest()
         sha_matches = downloaded_blob_sha == file_sha
         print(
@@ -316,7 +316,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
     if path.exists():
         existing = path.read_text(encoding="utf-8")
         after_heading = re.search(
-            r"(?m)^### (?:После обработки|После форматирования)[ \\t]*$",
+            r"(?m)^### (?:После обработки|После форматирования)[ \t]*$",
             existing,
         )
         if not after_heading:
@@ -331,7 +331,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp):
         )
 
         if section_state in ("heading_missing", "heading_empty"):
-            refreshed = "\\n".join(lines)
+            refreshed = "\n".join(lines)
             print(
                 f"[de_editor] Recreate decision for {path.name}: "
                 f"reason={section_state}"

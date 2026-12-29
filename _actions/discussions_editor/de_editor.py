@@ -516,7 +516,7 @@ def run_format(teacher, token, parameters, request_timestamp):
         ])
         for result in file_results:
             report_lines.append(
-                f"| " + chr(96) + result["path"] + chr(96)
+                f"| " + chr(96) + result["path"].replace("_prepublish/", "prepublish/", 1) + chr(96)
                 + f" | {result['current_display']} "
                 + f" | {result['after_processing']} |"
             )

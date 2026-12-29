@@ -89,18 +89,14 @@ function resetEditorForm() {
   selectedEditorMode = "";
   restoreEditorSubmitButton();
 
-  document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
-    button.classList.remove("active");
-  });
-
   const modeBlock = document.getElementById("editor-mode-block");
   const parametersBlock = document.getElementById("editor-parameters-block");
-  if (modeBlock) modeBlock.classList.add("hidden");
+  if (modeBlock) modeBlock.classList.remove("hidden");
   if (parametersBlock) parametersBlock.classList.add("hidden");
 
   const modeSelect = document.getElementById("editor-mode");
   if (modeSelect) {
-    modeSelect.innerHTML = '<option value="" disabled selected>Выберите режим</option>';
+    modeSelect.selectedIndex = 0;
     modeSelect.classList.add("is-placeholder");
     modeSelect.disabled = true;
     if (window.editorFormLocked && modeSelect.hasAttribute("data-lock-disabled")) {

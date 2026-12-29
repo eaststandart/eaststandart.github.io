@@ -1,23 +1,23 @@
 /**
  * @module  03-editor-form.js
- * @about   Модуль выбора групп, режимов и построения формы Редактора дискуссий.
+ * @about   Модуль выбора режима и построения формы Редактора дискуссий.
  * @purpose Отображение параметров выбранного режима по входным параметрам существующих workflow.
  * @author  EastLab
  * @version 1.0.0
  */
 
 const editorModeDefinitions = {
-  replacer: [
-    { value: "preview", label: "preview" },
-    { value: "replace", label: "replace" }
-  ],
   utility: [
-    { value: "build-map", label: "build-map" },
-    { value: "read-comment", label: "read-comment" }
+    { value: "build-map", label: "[utility] build-map" },
+    { value: "read-comment", label: "[utility] read-comment" }
+  ],
+  replacer: [
+    { value: "preview", label: "[replacer] preview" },
+    { value: "replace", label: "[replacer] replace" }
   ],
   editor: [
-    { value: "format", label: "format" },
-    { value: "publish", label: "publish" }
+    { value: "format", label: "[editor] format" },
+    { value: "publish", label: "[editor] publish" }
   ]
 };
 
@@ -28,57 +28,35 @@ let editorPublishBaselinePublished = false;
 let editorPublishBotBeforeDelete = null;
 
 function initDiscussionsEditor() {
-  document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
-    button.disabled = Boolean(window.editorFormLocked);
-  });
+  const modeSelect = document.getElementById("editor-mode");
+  if (modeSelect && !modeSelect.dataset.optionsLoaded) {
+    Object.values(editorModeDefinitions).flat().forEach(mode => {
+      const option = document.createElement("option");
+      option.value = mode.value;
+      option.textContent = mode.label;
+      modeSelect.appendChild(option);
+    });
+    modeSelect.dataset.optionsLoaded = "true";
+  }
+  if (modeSelect) modeSelect.disabled = Boolean(window.editorFormLocked);
+
   const submitButton = document.getElementById("submit-btn");
   if (submitButton) submitButton.disabled = true;
 }
 
-function selectEditorGroup(group) {
-  if (!editorModeDefinitions[group]) return;
-  selectedEditorGroup = group;
-  selectedEditorMode = "";
-
-  document.getElementById("editor-mode-block").classList.remove("hidden");
-  document.getElementById("editor-parameters-block").classList.remove("hidden");
-
-  document.querySelectorAll("#editor-groups-container .btn-day").forEach(button => {
-    button.classList.remove("active");
-  });
-  const activeGroupButton = document.getElementById("btn-editor-group-" + group);
-  if (activeGroupButton) activeGroupButton.classList.add("active");
-
-  const modeSelect = document.getElementById("editor-mode");
-  modeSelect.innerHTML = '<option value="" disabled selected>Выберите режим</option>';
-  modeSelect.classList.add("is-placeholder");
-  editorModeDefinitions[group].forEach(mode => {
-    const option = document.createElement("option");
-    option.value = mode.value;
-    option.textContent = mode.label;
-    modeSelect.appendChild(option);
-  });
-  modeSelect.disabled = false;
-
-  restoreEditorSubmitButton();
-  document.getElementById("request-form-container").innerHTML = "";
-  document.querySelector("#editor-parameters-block .section-title-clean").textContent = "2. Параметры режима";
-  document.getElementById("submit-btn").disabled = true;
-}
-
 function selectEditorMode(mode) {
-  const modes = editorModeDefinitions[selectedEditorGroup] || [];
-  if (!modes.some(item => item.value === mode)) return;
+  const groupEntry = Object.entries(editorModeDefinitions).find(([, modes]) =>
+    modes.some(item => item.value === mode)
+  );
+  if (!groupEntry) return;
+
+  selectedEditorGroup = groupEntry[0];
   selectedEditorMode = mode;
   const modeSelect = document.getElementById("editor-mode");
   modeSelect.classList.remove("is-placeholder");
+  document.getElementById("editor-parameters-block").classList.remove("hidden");
 
-  document.querySelectorAll("#editor-modes-container .editor-choice").forEach(button => {
-    button.classList.remove("active");
-  });
-  const activeModeButton = document.getElementById("btn-editor-mode-" + mode);
-  if (activeModeButton) activeModeButton.classList.add("active");
-
+  restoreEditorSubmitButton();
   renderEditorModeFields(mode);
   updateEditorSubmitAvailability();
 }
@@ -89,10 +67,12 @@ function createEditorField(label, name, type, options) {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
 
-  const fieldLabel = document.createElement("label");
-  fieldLabel.htmlFor = "editor-field-" + name;
-  fieldLabel.textContent = label;
-  wrapper.appendChild(fieldLabel);
+  if (label) {
+    const fieldLabel = document.createElement("label");
+    fieldLabel.htmlFor = "editor-field-" + name;
+    fieldLabel.textContent = label;
+    wrapper.appendChild(fieldLabel);
+  }
 
   let field;
   if (type === "textarea") {
@@ -245,7 +225,7 @@ function renderEditorModeFields(mode) {
       : "2. Параметры режима";
   const commonFields = [
     { type: "discussion-reference", options: { includeTextMode: true } },
-    { label: "Искомый текст", name: "search_text", type: "textarea", options: { placeholder: "Введите искомый текст..." } }
+    { label: "", name: "search_text", type: "textarea", options: { placeholder: "Введите искомый текст..." } }
   ];
 
   const forms = {

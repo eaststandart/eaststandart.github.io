@@ -470,28 +470,6 @@
     font-size: 15px;
 }
 
-/* Кнопки выбора групп: оформление 1:1 по кнопкам дней Журнала посещаемости */
-.discussions-editor #editor-groups-container .btn-day {
-    width: auto;
-}
-
-.discussions-editor .editor-group-replacer { border-left: 4px solid #2b8a3e; }
-.discussions-editor .editor-group-utility { border-left: 4px solid #e63946; }
-.discussions-editor .editor-group-editor { border-left: 4px solid #1c7ed6; }
-
-.discussions-editor .btn-day.active.editor-group-replacer {
-    background-color: #2b8a3e !important;
-    color: white !important;
-}
-.discussions-editor .btn-day.active.editor-group-utility {
-    background-color: #e63946 !important;
-    color: white !important;
-}
-.discussions-editor .btn-day.active.editor-group-editor {
-    background-color: #1c7ed6 !important;
-    color: white !important;
-}
-
 .discussions-editor .editor-field { margin-bottom: 10px; }
 .discussions-editor .editor-field label { margin-top: 10px; }
 .discussions-editor .editor-field input,
@@ -514,29 +492,6 @@
 .discussions-editor #editor-field-manifest option:not([value=""]),
 .discussions-editor #editor-mode option:not([value=""]) {
     color: #212529;
-}
-
-.discussions-editor #editor-groups-container .btn-day:disabled {
-    background-color: #e9ecef;
-    color: #adb5bd;
-    border-color: #dee2e6;
-    cursor: not-allowed;
-    opacity: 0.6;
-    border-left: none !important;
-}
-
-
-/* Контейнер и кнопки выбора групп: правила Журнала посещаемости 1:1 */
-.discussions-editor .days-flex-container {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-.discussions-editor #editor-groups-container .btn-day {
-    flex: 1;
-    min-width: 30px;
-    width: auto;
-    margin: 0;
 }
 
 /* Текстовые области режима Editor / publish */

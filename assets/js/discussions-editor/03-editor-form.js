@@ -692,8 +692,8 @@ function updateEditorPublishButton() {
   button.textContent = deleting
     ? "Удалить файл"
     : publishing
-      ? "Опубликовать комментарий"
-      : "Сохранить параметры";
+      ? "💾 Сохранить комментарий"
+      : "💾 Сохранить черновик";
   button.classList.toggle("is-delete-requested", deleting);
   button.classList.toggle("is-publish-requested", publishing && !deleting);
   const dateField = document.getElementById("editor-field-date");

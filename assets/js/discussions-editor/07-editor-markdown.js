@@ -28,7 +28,7 @@ function findEditorMarkdownSection(markdown, title) {
   const headingPattern = new RegExp("^### " + title + "[ \\t]*$", "m");
   const heading = headingPattern.exec(markdown);
   if (!heading) {
-    throw new Error("В выбранном файле не найден раздел «" + title + "».");
+    throw new Error("Раздел «" + title + "» не найден"");
   }
 
   const sectionStart = heading.index + heading[0].length;
@@ -52,7 +52,7 @@ function findEditorMarkdownSection(markdown, title) {
         blockMissing: true
       };
     }
-    throw new Error("В разделе «" + title + "» не найден блок Markdown.");
+    throw new Error("Блок Markdown не найден.");
   }
 
   const contentStart = sectionStart + codeBlock.index + codeBlock[0].indexOf(codeBlock[1]);

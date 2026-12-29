@@ -527,7 +527,7 @@ async function loadEditorPublishManifests() {
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = manifests.length
-      ? "Выберите дискуссию ↓"
+      ? "Выберите комментарий ↓"
       : "Файлы отсутствуют";
     placeholder.disabled = true;
     placeholder.selected = true;

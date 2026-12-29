@@ -39,11 +39,11 @@ async function submitEditorRequest() {
   const button = document.getElementById("submit-btn");
   if (!button || button.disabled || window.editorOperationLocked) return;
   if (!accessToken) {
-    showNotify("Нет активного токена GitHub. Повторите авторизацию.", "error");
+    showNotify("Нет активного токена", "error");
     return;
   }
   if (!selectedEditorGroup || !selectedEditorMode) {
-    showNotify("Выберите группу и режим работы.", "error");
+    showNotify("Выберите группу и режим работы", "error");
     return;
   }
   const formContainers = [
@@ -129,11 +129,11 @@ async function submitEditorRequest() {
     if (!response || !response.ok) {
       throw new Error("Не удалось подобрать свободное имя файла запроса. Повторите отправку.");
     }
-    showNotify("Запрос отправлен.", "success");
+    showNotify("Запрос отправлен", "success");
     requestSent = true;
   } catch (error) {
     console.error("[DISCUSSIONS EDITOR] Ошибка отправки запроса:", error);
-    showNotify(error.message || "Не удалось отправить запрос.", "error");
+    showNotify(error.message || "Запрос не отправлен", "error");
   } finally {
     button.textContent = "Отправить запрос";
     if (requestSent) {
@@ -158,7 +158,7 @@ async function submitEditorPublishManifest() {
   const manifest = selectedEditorPublishManifest;
   if (!button || button.disabled || !manifest || !manifest.sha) return;
   if (!accessToken) {
-    showNotify("Нет активного токена GitHub. Повторите авторизацию.", "error");
+    showNotify("Нет активного токена", "error");
     return;
   }
 

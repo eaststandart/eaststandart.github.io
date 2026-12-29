@@ -73,8 +73,9 @@ function submitToken() {
 
 // ФУНКЦИЯ: showEditor
 // НАЗНАЧЕНИЕ: Открывает рабочую область редактора и запускает проверку доступа.
-function showEditor() {
+async function showEditor() {
   setEditorFormLock(true);
+  const processStartedAt = Date.now();
   showNotify("Загрузка редактора...", "info");
 
   document.getElementById("auth-section").classList.add("hidden");
@@ -83,6 +84,8 @@ function showEditor() {
   const instructions = document.getElementById("instructions-section");
   if (instructions) instructions.classList.add("hidden");
 
+  const remaining = 2000 - (Date.now() - processStartedAt);
+  if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
   checkTeacherAuthorization();
 }
 

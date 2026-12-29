@@ -509,12 +509,18 @@ def run_format(teacher, token, parameters, request_timestamp):
         "## Отчёт исходного форматтера",
         "",
     ]
-    for index, result in enumerate(file_results, start=1):
+    if file_results:
         report_lines.extend([
-            f"{index}. " + chr(96) + result["path"] + chr(96),
-            f"   Текущее отображение: {result['current_display']}",
-            f"   После обработки: {result['after_processing']}",
+            "| Файл | Текущее отображение | После обработки |",
+            "|---|---|---|",
         ])
+        for result in file_results:
+            report_lines.append(
+                f"| " + chr(96) + result["path"] + chr(96)
+                + f" | {result['current_display']} "
+                + f" | {result['after_processing']} |"
+            )
+        report_lines.append("")
     if log_text:
         report_lines.extend([
             fence + "text",

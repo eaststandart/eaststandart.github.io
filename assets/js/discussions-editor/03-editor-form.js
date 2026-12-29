@@ -205,10 +205,12 @@ function createEditorDiscussionReferenceField(options) {
 
 function appendEditorFields(fields) {
   const container = document.getElementById("request-form-container");
+  const referenceContainer = document.getElementById("editor-reference-container");
   container.innerHTML = "";
+  referenceContainer.innerHTML = "";
   fields.forEach(field => {
     if (field.type === "discussion-reference") {
-      container.appendChild(createEditorDiscussionReferenceField(field.options));
+      referenceContainer.appendChild(createEditorDiscussionReferenceField(field.options));
       return;
     }
     container.appendChild(createEditorField(
@@ -281,9 +283,12 @@ function renderEditorModeFields(mode) {
   }
 
   const requestForm = document.getElementById("request-form-container");
-  requestForm.querySelectorAll("input, select, textarea").forEach(field => {
+  const referenceForm = document.getElementById("editor-reference-container");
+  [requestForm, referenceForm].forEach(container => {
+    container.querySelectorAll("input, select, textarea").forEach(field => {
     field.addEventListener("input", updateEditorSubmitAvailability);
     field.addEventListener("change", updateEditorSubmitAvailability);
+    });
   });
   updateEditorSubmitAvailability();
 }
@@ -580,9 +585,11 @@ function updateEditorSubmitAvailability() {
   const form = document.getElementById("request-form-container");
   if (!button || !form || selectedEditorMode === "publish") return;
 
-  const invalidField = form.querySelector(":invalid");
-  const discussionField = form.querySelector('[name="discussion_number"]');
-  const commentField = form.querySelector('[name="comment_id"]');
+  const referenceForm = document.getElementById("editor-reference-container");
+  const invalidField = form.querySelector(":invalid") || referenceForm.querySelector(":invalid");
+  const referenceForm = document.getElementById("editor-reference-container");
+  const discussionField = referenceForm.querySelector('[name="discussion_number"]');
+  const commentField = referenceForm.querySelector('[name="comment_id"]');
   const invalidReference = commentField && commentField.value.trim() &&
     (!discussionField || !/^\d+$/.test(discussionField.value.trim()));
 

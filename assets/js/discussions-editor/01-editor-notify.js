@@ -17,7 +17,6 @@ function showNotify(text, type) {
   const processStartedAt = window.editorProcessStartedAt || 0;
 
   if (
-    !processMessage &&
     /\.\.\.$/.test(currentMessage) &&
     processStartedAt &&
     Date.now() - processStartedAt < 2000

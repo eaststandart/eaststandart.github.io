@@ -16,9 +16,7 @@ from pathlib import Path
 import requests
 import yaml
 
-FORMATTER_DIR = Path(__file__).resolve().parents[1] / "discussion_formatter"
-sys.path.insert(0, str(FORMATTER_DIR))
-import discussion_formatter as formatter
+import de_editor_formatter as formatter
 
 OWNER = "eaststandart"
 SOURCE_REPOSITORY = "eastlab-discussions-editor"

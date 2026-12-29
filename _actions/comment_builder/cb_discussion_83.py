@@ -155,9 +155,9 @@ def _format_photo_block(title, description, media_content):
         for photo in photos:
             url = photo["url"]
             gallery.extend([
-                f'<a href="{url}">',
-                f'  <img width="359" height="203" alt="" src="{url}" />',
-                "</a>",
+                f'  <a href="{url}">',
+                f'    <img width="359" height="203" alt="" src="{url}" />',
+                "  </a>",
             ])
         gallery.append("</div>")
         if parts:

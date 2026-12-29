@@ -185,14 +185,14 @@ def _format_video_block(title, description, media_content):
         ]
         details = [
             "<details>",
-            " <summary>Смотреть видео-материалы 👀</summary>",
-            "<p></p>",
+            "  <summary>Смотреть видео-материалы 👀</summary>",
+            "  <p></p>",
             "",
-            '<div>',
+            "  <div>",
             "",
-            "\n\n".join(video_lines),
+            "  " + "\n\n  ".join(video_lines),
             "",
-            "</div>",
+            "  </div>",
             "</details>",
         ]
         if parts:

@@ -186,7 +186,8 @@ async function submitEditorRequest() {
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     if (requestSent) {
       await finishEditorFormOperation(
-        selectedEditorGroup === "editor" && selectedEditorMode === "format"
+        selectedEditorGroup === "replacer" ||
+        (selectedEditorGroup === "editor" && selectedEditorMode === "format")
       );
     } else {
       setEditorFormLock(false);

@@ -39,6 +39,13 @@ async function submitEditorRequest() {
   if (
     selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
+    document.getElementById("editor-field-format-cleanup")?.checked
+  ) {
+    return submitEditorFormatFolderCleanup();
+  }
+  if (
+    selectedEditorGroup === "editor" &&
+    selectedEditorMode === "format" &&
     document.getElementById("editor-field-format-delete")?.checked
   ) {
     return submitEditorFormatManifestDelete();
@@ -492,6 +499,102 @@ async function submitEditorFormatTarget() {
       updateEditorFormatButton();
       updateEditorSubmitAvailability();
     }
+  }
+}
+
+
+async function submitEditorFormatFolderCleanup() {
+  const button = document.getElementById("submit-btn");
+  const checkbox = document.getElementById("editor-field-format-cleanup");
+  if (!button || button.disabled || !checkbox?.checked || !accessToken) return;
+  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  if (!teacher) {
+    showNotify("Преподаватель не определён", "error");
+    return;
+  }
+
+  const directoryPath = "_discussions/editor/prepublish";
+  const directoryUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+    directoryPath + "?ref=main&_=" + Date.now();
+  const headers = {
+    Authorization: "Bearer " + accessToken,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+  const suffix = "-" + teacher + ".md";
+  const processStartedAt = Date.now();
+  setEditorFormLock(true);
+  button.disabled = true;
+  button.textContent = "Очистка папки...";
+  showNotify("Очистка папки...", "success");
+  let cleaned = false;
+
+  try {
+    const entries = await fetchEditorManifestJson(directoryUrl, headers);
+    const files = entries.filter(entry =>
+      entry.type === "file" &&
+      typeof entry.name === "string" &&
+      entry.name.endsWith(suffix) &&
+      entry.name.toLowerCase().endsWith(".md") &&
+      typeof entry.sha === "string" &&
+      entry.sha
+    );
+    let deletedCount = 0;
+    for (const file of files) {
+      const fileUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        directoryPath + "/" + encodeURIComponent(file.name);
+      const response = await fetch(fileUrl, {
+        method: "DELETE",
+        headers,
+        body: JSON.stringify({
+          message: "Delete prepared discussion " + file.name,
+          sha: file.sha,
+          branch: "main"
+        })
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          "Не удалось удалить " + file.name + ": " +
+          (errorData.message || "HTTP " + response.status)
+        );
+      }
+      deletedCount++;
+    }
+
+    cleaned = true;
+    selectedEditorFormatManifest = null;
+    removeEditorContentBlock();
+    const manifestSelect = document.getElementById("editor-field-format-manifest");
+    if (manifestSelect) {
+      manifestSelect.value = "";
+      manifestSelect.classList.add("is-placeholder");
+    }
+    const targetCheckbox = document.getElementById("editor-field-format-target");
+    const deleteCheckbox = document.getElementById("editor-field-format-delete");
+    if (targetCheckbox) {
+      targetCheckbox.checked = false;
+      targetCheckbox.disabled = true;
+    }
+    if (deleteCheckbox) {
+      deleteCheckbox.checked = false;
+      deleteCheckbox.disabled = true;
+    }
+    checkbox.checked = false;
+    showNotify(
+      deletedCount ? "Удалено файлов: " + deletedCount : "Файлы для очистки отсутствуют",
+      "success"
+    );
+    await loadEditorFormatManifests();
+  } catch (error) {
+    showNotify(error.message || "Папка не очищена", "error");
+  } finally {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    setEditorFormLock(false);
+    button.disabled = !cleaned;
+    updateEditorFormatButton();
+    updateEditorSubmitAvailability();
   }
 }
 

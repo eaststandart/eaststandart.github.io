@@ -469,7 +469,7 @@ function appendEditorFormatFlags() {
   cleanupCheckbox.disabled = true;
   cleanupOption.appendChild(cleanupCheckbox);
   const cleanupLabel = document.createElement("span");
-  cleanupLabel.textContent = "📁🗑️";
+  cleanupLabel.textContent = "🗑️";
   cleanupOption.appendChild(cleanupLabel);
   option.appendChild(cleanupOption);
   block.appendChild(option);
@@ -505,7 +505,7 @@ function updateEditorFormatButton() {
   const cleaning = cleanupCheckbox?.checked === true;
   const targetChanged = checkbox.checked !== selectedEditorFormatTargetIncluded;
   button.textContent = cleaning
-    ? "✖️ Очистить папку"
+    ? "🗑️ Очистить папку"
     : deleting
       ? "✖️ Удалить файл"
       : targetChanged

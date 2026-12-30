@@ -710,7 +710,7 @@ function appendEditorPublishFlags() {
 
   const publishText = document.createElement("span");
   publishText.id = "editor-publish-label-text";
-  publishText.textContent = "Опубликовать";
+  publishText.textContent = "📤";
   publishLabel.appendChild(publishText);
 
   const botLabel = document.createElement("span");

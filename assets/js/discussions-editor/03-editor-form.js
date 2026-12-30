@@ -434,6 +434,7 @@ function appendEditorFormatFlags() {
 
   const option = document.createElement("div");
   option.className = "publish-option";
+  option.title = "Внести/Удалить из списка целей";
 
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
@@ -710,6 +711,7 @@ function appendEditorPublishFlags() {
 
   const publishLabel = document.createElement("div");
   publishLabel.className = "publish-option";
+  publishLabel.title = "Опубликовать";
 
   const publishFlag = document.createElement("input");
   publishFlag.type = "checkbox";
@@ -725,6 +727,7 @@ function appendEditorPublishFlags() {
 
   const botLabel = document.createElement("span");
   botLabel.className = "publish-bot-option";
+  botLabel.title = "Опубликовать от бота";
 
   const botFlag = document.createElement("input");
   botFlag.type = "checkbox";

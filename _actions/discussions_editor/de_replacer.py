@@ -476,7 +476,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "- Искомая фраза:",
         "  ```text",
-        *[f"  {line}" for line in TARGET_PHRASE.replace("\\r\\n", "\\n").replace("\\r", "\\n").split("\\n")],
+        *[f"  {line}" for line in TARGET_PHRASE.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
         "  ```",
         f"- Объектов с совпадениями: {len(matched)}",
         f"- Совпадений до операции: {total_matches}",

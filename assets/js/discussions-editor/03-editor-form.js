@@ -605,6 +605,7 @@ async function loadEditorFormatManifests() {
   select.disabled = true;
   select.innerHTML = '<option value="" selected disabled>Загрузка файлов...</option>';
   const processStartedAt = Date.now();
+  showNotify("Загрузка файлов...", "success");
 
   try {
     const files = await fetchEditorManifestJson(
@@ -667,6 +668,8 @@ async function loadEditorFormatManifests() {
     if (manifests.length) select.classList.add("is-placeholder");
     const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
     if (cleanupCheckbox) cleanupCheckbox.disabled = manifests.length === 0;
+    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
   } catch (error) {
     if (!loadCheckbox.checked) return;
     const remaining = 2000 - (Date.now() - processStartedAt);
@@ -933,6 +936,7 @@ async function loadEditorPublishManifests() {
   select.disabled = true;
   select.innerHTML = '<option value="" selected disabled>Загрузка файлов...</option>';
   const processStartedAt = Date.now();
+  showNotify("Загрузка файлов...", "success");
 
   try {
     const files = await fetchEditorManifestJson(
@@ -975,6 +979,8 @@ async function loadEditorPublishManifests() {
     if (manifests.length) {
       select.classList.add("is-placeholder");
     }
+    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
   } catch (error) {
     if (!loadCheckbox.checked) return;
     const remaining = 2000 - (Date.now() - processStartedAt);

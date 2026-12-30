@@ -432,7 +432,7 @@ function appendEditorFormatFlags() {
   block.id = "editor-format-block";
   block.className = "block margin-top-15 publish-block";
 
-  const option = document.createElement("label");
+  const option = document.createElement("div");
   option.className = "publish-option";
 
   const checkbox = document.createElement("input");
@@ -447,8 +447,8 @@ function appendEditorFormatFlags() {
   option.appendChild(label);
   block.appendChild(option);
 
-  const deleteOption = document.createElement("label");
-  deleteOption.className = "publish-option publish-draft-option";
+  const deleteOption = document.createElement("span");
+  deleteOption.className = "publish-draft-option";
   deleteOption.title = "Удалить файл";
   const deleteCheckbox = document.createElement("input");
   deleteCheckbox.type = "checkbox";
@@ -456,9 +456,10 @@ function appendEditorFormatFlags() {
   deleteCheckbox.disabled = true;
   deleteOption.appendChild(deleteCheckbox);
   const deleteLabel = document.createElement("span");
-  deleteLabel.textContent = "🗑️ Удалить файл";
+  deleteLabel.textContent = "🗑️";
   deleteOption.appendChild(deleteLabel);
-  block.appendChild(deleteOption);
+  option.appendChild(deleteOption);
+  block.appendChild(option);
 
   checkbox.addEventListener("change", () => {
     if (checkbox.checked) deleteCheckbox.checked = false;
@@ -486,7 +487,7 @@ function updateEditorFormatButton() {
   const deleteCheckbox = document.getElementById("editor-field-format-delete");
   const deleting = deleteCheckbox?.checked === true;
   button.textContent = deleting
-    ? "🗑️ Удалить файл"
+    ? "✖️ Удалить файл"
     : checkbox.checked
       ? "💾 Сохранить параметры"
       : "Отправить запрос";
@@ -979,7 +980,7 @@ function updateEditorPublishButton() {
   const deleting = deleteFlag.checked;
   const publishing = publishFlag.checked;
   button.textContent = deleting
-    ? "✖️ Удалить черновик"
+    ? "✖️ Удалить файл"
     : publishing
       ? "💾 Сохранить комментарий"
       : "💾 Сохранить черновик";

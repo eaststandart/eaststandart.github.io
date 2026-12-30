@@ -459,15 +459,30 @@ function appendEditorFormatFlags() {
   deleteLabel.textContent = "🗑️";
   deleteOption.appendChild(deleteLabel);
   option.appendChild(deleteOption);
+
+  const cleanupOption = document.createElement("span");
+  cleanupOption.className = "publish-draft-option";
+  cleanupOption.title = "Очистить папку";
+  const cleanupCheckbox = document.createElement("input");
+  cleanupCheckbox.type = "checkbox";
+  cleanupCheckbox.id = "editor-field-format-cleanup";
+  cleanupCheckbox.disabled = true;
+  cleanupOption.appendChild(cleanupCheckbox);
+  const cleanupLabel = document.createElement("span");
+  cleanupLabel.textContent = "📁🗑️";
+  cleanupOption.appendChild(cleanupLabel);
+  option.appendChild(cleanupOption);
   block.appendChild(option);
 
-  checkbox.addEventListener("change", () => {
-    if (checkbox.checked) deleteCheckbox.checked = false;
+  checkbox.addEventListener("change", updateEditorFormatButton);
+  deleteCheckbox.addEventListener("change", () => {
+    if (deleteCheckbox.checked) cleanupCheckbox.checked = false;
     updateEditorFormatButton();
   });
-  deleteCheckbox.addEventListener("change", () => {
-    if (deleteCheckbox.checked) checkbox.checked = false;
+  cleanupCheckbox.addEventListener("change", () => {
+    if (cleanupCheckbox.checked) deleteCheckbox.checked = false;
     updateEditorFormatButton();
+    updateEditorSubmitAvailability();
   });
 
   const parametersBlock = document.getElementById("editor-parameters-block");
@@ -485,14 +500,18 @@ function updateEditorFormatButton() {
   const button = document.getElementById("submit-btn");
   if (!checkbox || !button) return;
   const deleteCheckbox = document.getElementById("editor-field-format-delete");
+  const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
   const deleting = deleteCheckbox?.checked === true;
+  const cleaning = cleanupCheckbox?.checked === true;
   const targetChanged = checkbox.checked !== selectedEditorFormatTargetIncluded;
-  button.textContent = deleting
-    ? "✖️ Удалить файл"
-    : targetChanged
-      ? "💾 Сохранить параметры"
-      : "Отправить запрос";
-  button.classList.toggle("is-delete-requested", deleting);
+  button.textContent = cleaning
+    ? "📁🗑️ Очистить папку"
+    : deleting
+      ? "✖️ Удалить файл"
+      : targetChanged
+        ? "💾 Сохранить параметры"
+        : "Отправить запрос";
+  button.classList.toggle("is-delete-requested", deleting || cleaning);
 }
 
 async function loadEditorFormatManifests() {
@@ -558,6 +577,8 @@ async function loadEditorFormatManifests() {
 
     select.disabled = manifests.length === 0;
     if (manifests.length) select.classList.add("is-placeholder");
+    const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
+    if (cleanupCheckbox) cleanupCheckbox.disabled = false;
   } catch (error) {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
@@ -589,6 +610,7 @@ async function loadEditorFormatManifest(path) {
   selectedEditorFormatManifest = null;
   const checkbox = document.getElementById("editor-field-format-target");
   const deleteCheckbox = document.getElementById("editor-field-format-delete");
+  const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
   const button = document.getElementById("submit-btn");
   if (checkbox) {
     checkbox.checked = false;
@@ -598,6 +620,7 @@ async function loadEditorFormatManifest(path) {
     deleteCheckbox.checked = false;
     deleteCheckbox.disabled = true;
   }
+  if (cleanupCheckbox) cleanupCheckbox.checked = false;
   if (button) button.disabled = true;
   updateEditorFormatButton();
 
@@ -964,10 +987,15 @@ function updateEditorSubmitAvailability() {
     (!discussionField || !/^\d+$/.test(discussionField.value.trim()));
 
   const formatCheckbox = document.getElementById("editor-field-format-target");
+  const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
+  const cleanupRequested = selectedEditorMode === "format" &&
+    cleanupCheckbox?.checked === true;
   const formatTargetUnavailable = selectedEditorMode === "format" &&
     formatCheckbox?.checked && !selectedEditorFormatManifest;
-  button.disabled = !selectedEditorGroup || !selectedEditorMode ||
-    Boolean(invalidField) || Boolean(invalidReference) || Boolean(formatTargetUnavailable);
+  button.disabled = !cleanupRequested && (
+    !selectedEditorGroup || !selectedEditorMode ||
+    Boolean(invalidField) || Boolean(invalidReference) || Boolean(formatTargetUnavailable)
+  );
 }
 
 function updateEditorPublishButton() {

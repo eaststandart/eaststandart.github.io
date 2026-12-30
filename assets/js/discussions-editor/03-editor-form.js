@@ -668,7 +668,6 @@ async function loadEditorFormatManifests() {
     if (manifests.length) select.classList.add("is-placeholder");
     const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
     if (cleanupCheckbox) cleanupCheckbox.disabled = manifests.length === 0;
-    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
     if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
   } catch (error) {
     if (!loadCheckbox.checked) return;

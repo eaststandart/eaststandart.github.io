@@ -420,6 +420,10 @@ function appendEditorFormatManifestField() {
 
   select.addEventListener("change", () => {
     select.classList.remove("is-placeholder");
+    select.classList.toggle(
+      "is-delete-requested",
+      select.selectedOptions[0]?.classList.contains("is-delete-requested") === true
+    );
     loadEditorFormatManifest(select.value);
   });
 

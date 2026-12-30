@@ -142,15 +142,23 @@ function resetEditorForm() {
 }
 
 // Завершает успешную отправку: показывает уведомление, сбрасывает форму и возвращает статус преподавателя.
-async function finishEditorFormOperation() {
+async function finishEditorFormOperation(preserveSelection = false) {
   const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
-  const completedMode = selectedEditorMode;
 
-  await wait(2000);
-  resetEditorForm();
   await wait(2000);
 
   const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  if (preserveSelection) {
+    if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+    setEditorFormLock(false);
+    updateEditorSubmitAvailability();
+    return;
+  }
+
+  const completedMode = selectedEditorMode;
+  resetEditorForm();
+  await wait(2000);
+
   if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
 
   setEditorFormLock(false);

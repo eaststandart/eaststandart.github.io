@@ -578,7 +578,7 @@ async function loadEditorFormatManifests() {
     select.disabled = manifests.length === 0;
     if (manifests.length) select.classList.add("is-placeholder");
     const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
-    if (cleanupCheckbox) cleanupCheckbox.disabled = false;
+    if (cleanupCheckbox) cleanupCheckbox.disabled = manifests.length === 0;
   } catch (error) {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));

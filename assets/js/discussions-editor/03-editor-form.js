@@ -8,8 +8,7 @@
 
 const editorModeDefinitions = {
   utility: [
-    { value: "build-map", label: "[utility] построить карту" },
-    { value: "read-comment", label: "[utility] загрузить комментарий" }
+    { value: "build-map", label: "[utility] построить карту" }
   ],
   replacer: [
     { value: "preview", label: "[replacer] просмотр замены" },
@@ -357,6 +356,57 @@ function renderEditorModeFields(mode) {
   updateEditorSubmitAvailability();
 }
 
+function setEditorReadCommentMode(enabled) {
+  const discussionField = document.getElementById("editor-field-discussion_number");
+  const commentField = document.getElementById("editor-field-comment_id");
+  const controls = [
+    document.getElementById("editor-reference-container"),
+    document.getElementById("request-form-container"),
+    document.getElementById("editor-format-block"),
+    document.getElementById("editor-content-block")
+  ].filter(Boolean);
+
+  controls.forEach(container => {
+    container.querySelectorAll("input, select, textarea").forEach(control => {
+      if (control.id === "editor-field-format-read-comment") return;
+
+      if (control.dataset.readCommentDisabled === undefined) {
+        control.dataset.readCommentDisabled = control.disabled ? "1" : "0";
+        control.dataset.readCommentRequired = control.required ? "1" : "0";
+      }
+
+      if (enabled) {
+        const isReferenceNumber = control === discussionField || control === commentField;
+        control.disabled = !isReferenceNumber;
+        control.required = isReferenceNumber;
+      } else {
+        control.disabled = control.dataset.readCommentDisabled === "1";
+        control.required = control.dataset.readCommentRequired === "1";
+        delete control.dataset.readCommentDisabled;
+        delete control.dataset.readCommentRequired;
+      }
+    });
+  });
+
+  if (enabled) {
+    ["editor-field-format-target", "editor-field-format-delete", "editor-field-format-cleanup"].forEach(id => {
+      const checkbox = document.getElementById(id);
+      if (checkbox) checkbox.checked = false;
+    });
+    const button = document.getElementById("submit-btn");
+    if (button) {
+      button.textContent = "📤 Отправить запрос";
+      button.classList.remove("is-delete-requested");
+      button.classList.add("is-publish-requested");
+    }
+  } else {
+    updateFormatScopeFields();
+    updateEditorFormatButton();
+  }
+
+  updateEditorSubmitAvailability();
+}
+
 function updateFormatScopeFields() {
   const scope = document.getElementById("editor-field-value").value;
   const discussionField = document.getElementById("editor-field-discussion_number");
@@ -553,8 +603,24 @@ function appendEditorFormatFlags() {
   cleanupLabel.textContent = "🗑️";
   cleanupOption.appendChild(cleanupLabel);
   option.appendChild(cleanupOption);
+
+  const readCommentOption = document.createElement("span");
+  readCommentOption.className = "publish-draft-option";
+  readCommentOption.title = "Загрузить комментарий";
+  const readCommentCheckbox = document.createElement("input");
+  readCommentCheckbox.type = "checkbox";
+  readCommentCheckbox.id = "editor-field-format-read-comment";
+  readCommentOption.appendChild(readCommentCheckbox);
+  const readCommentLabel = document.createElement("span");
+  readCommentLabel.textContent = "📥";
+  readCommentOption.appendChild(readCommentLabel);
+  option.appendChild(readCommentOption);
+
   block.appendChild(option);
 
+  readCommentCheckbox.addEventListener("change", () => {
+    setEditorReadCommentMode(readCommentCheckbox.checked);
+  });
   checkbox.addEventListener("change", updateEditorFormatButton);
   deleteCheckbox.addEventListener("change", () => {
     if (deleteCheckbox.checked) cleanupCheckbox.checked = false;
@@ -1111,10 +1177,12 @@ function updateEditorSubmitAvailability() {
 
   const formatCheckbox = document.getElementById("editor-field-format-target");
   const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
+  const readCommentRequested = selectedEditorMode === "format" &&
+    document.getElementById("editor-field-format-read-comment")?.checked === true;
   const cleanupRequested = selectedEditorMode === "format" &&
     cleanupCheckbox?.checked === true;
   const formatTargetUnavailable = selectedEditorMode === "format" &&
-    formatCheckbox?.checked && !selectedEditorFormatManifest;
+    !readCommentRequested && formatCheckbox?.checked && !selectedEditorFormatManifest;
   button.disabled = !cleanupRequested && (
     !selectedEditorGroup || !selectedEditorMode ||
     Boolean(invalidField) || Boolean(invalidReference) || Boolean(formatTargetUnavailable)

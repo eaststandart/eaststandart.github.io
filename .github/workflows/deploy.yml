@@ -26,7 +26,7 @@ on:
       - '_actions/**'
       - '_drafts/**'      
       - '_issues/**'
-      - 'assets/js/**/*.js'
+#      - 'assets/js/**/*.js'
       - 'assets/batchfiles/**'
   workflow_dispatch:
 

@@ -39,6 +39,13 @@ async function submitEditorRequest() {
   if (
     selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
+    document.getElementById("editor-field-format-cleanup")?.checked
+  ) {
+    return submitEditorFormatFolderCleanup();
+  }
+  if (
+    selectedEditorGroup === "editor" &&
+    selectedEditorMode === "format" &&
     document.getElementById("editor-field-format-delete")?.checked
   ) {
     return submitEditorFormatManifestDelete();
@@ -46,7 +53,7 @@ async function submitEditorRequest() {
   if (
     selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
-    document.getElementById("editor-field-format-target")?.checked
+    document.getElementById("editor-field-format-target")?.checked !== selectedEditorFormatTargetIncluded
   ) {
     return submitEditorFormatTarget();
   }
@@ -398,13 +405,14 @@ async function submitEditorFormatTarget() {
   const button = document.getElementById("submit-btn");
   const checkbox = document.getElementById("editor-field-format-target");
   const manifest = selectedEditorFormatManifest;
-  if (!button || button.disabled || !checkbox?.checked || !manifest) return;
+  if (!button || button.disabled || !checkbox || !manifest ||
+      checkbox.checked === selectedEditorFormatTargetIncluded) return;
   if (!accessToken) {
     showNotify("Нет активного токена", "error");
     return;
   }
 
-  const action = selectedEditorFormatTargetIncluded ? "remove" : "add";
+  const action = checkbox.checked ? "add" : "remove";
   const url = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
     manifest.configPath.split("/").map(encodeURIComponent).join("/");
   const headers = {
@@ -491,6 +499,142 @@ async function submitEditorFormatTarget() {
       updateEditorFormatButton();
       updateEditorSubmitAvailability();
     }
+  }
+}
+
+
+async function submitEditorFormatFolderCleanup() {
+  const button = document.getElementById("submit-btn");
+  const checkbox = document.getElementById("editor-field-format-cleanup");
+  if (!button || button.disabled || !checkbox?.checked || !accessToken) return;
+  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  if (!teacher) {
+    showNotify("Преподаватель не определён", "error");
+    return;
+  }
+
+  const directoryPath = "_discussions/editor/prepublish";
+  const directoryUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+    directoryPath + "?ref=main&_=" + Date.now();
+  const headers = {
+    Authorization: "Bearer " + accessToken,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+  const suffix = "-" + teacher + ".md";
+  const processStartedAt = Date.now();
+  setEditorFormLock(true);
+  button.disabled = true;
+  button.textContent = "Очистка папки...";
+  showNotify("Очистка папки...", "success");
+  let cleaned = false;
+
+  try {
+    const entries = await fetchEditorManifestJson(directoryUrl, headers);
+    const files = entries.filter(entry =>
+      entry.type === "file" &&
+      typeof entry.name === "string" &&
+      entry.name.endsWith(suffix) &&
+      entry.name.toLowerCase().endsWith(".md") &&
+      typeof entry.sha === "string" &&
+      entry.sha
+    );
+    const targetCheckbox = document.getElementById("editor-field-format-target");
+    const targetChanged = targetCheckbox?.checked !== selectedEditorFormatTargetIncluded;
+    const selectedManifest = selectedEditorFormatManifest;
+    if (targetChanged && selectedManifest) {
+      const configUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        selectedManifest.configPath.split("/").map(encodeURIComponent).join("/");
+      let configFile = await fetchEditorManifestJson(configUrl + "?ref=main&_=" + Date.now(), headers);
+      let configContent = decodeEditorManifestContent(configFile.content);
+      let updatedConfig = updateEditorFormatTargets(configContent, selectedManifest.discussionNumber,
+        selectedManifest.commentId, targetCheckbox.checked ? "add" : "remove");
+      if (updatedConfig !== configContent) {
+        let configResponse = await fetch(configUrl, {
+          method: "PUT", headers,
+          body: JSON.stringify({
+            message: "Update format targets for " + selectedManifest.configPath.split("/").pop(),
+            content: encodeEditorRequest(updatedConfig), sha: configFile.sha, branch: "main"
+          })
+        });
+        if (configResponse.status === 409) {
+          configFile = await fetchEditorManifestJson(configUrl + "?ref=main&_=" + Date.now(), headers);
+          configContent = decodeEditorManifestContent(configFile.content);
+          updatedConfig = updateEditorFormatTargets(configContent, selectedManifest.discussionNumber,
+            selectedManifest.commentId, targetCheckbox.checked ? "add" : "remove");
+          if (updatedConfig !== configContent) {
+            configResponse = await fetch(configUrl, {
+              method: "PUT", headers,
+              body: JSON.stringify({
+                message: "Update format targets for " + selectedManifest.configPath.split("/").pop(),
+                content: encodeEditorRequest(updatedConfig), sha: configFile.sha, branch: "main"
+              })
+            });
+          }
+        }
+        if (!configResponse.ok) {
+          const errorData = await configResponse.json().catch(() => ({}));
+          throw new Error(errorData.message || "Не удалось сохранить параметры цели");
+        }
+      }
+      selectedEditorFormatTargetIncluded = targetCheckbox.checked;
+    }
+
+    let deletedCount = 0;
+    for (const file of files) {
+      const fileUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        directoryPath + "/" + encodeURIComponent(file.name);
+      const response = await fetch(fileUrl, {
+        method: "DELETE",
+        headers,
+        body: JSON.stringify({
+          message: "Delete prepared discussion " + file.name,
+          sha: file.sha,
+          branch: "main"
+        })
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          "Не удалось удалить " + file.name + ": " +
+          (errorData.message || "HTTP " + response.status)
+        );
+      }
+      deletedCount++;
+    }
+
+    cleaned = true;
+    selectedEditorFormatManifest = null;
+    removeEditorContentBlock();
+    const manifestSelect = document.getElementById("editor-field-format-manifest");
+    if (manifestSelect) {
+      manifestSelect.value = "";
+      manifestSelect.classList.add("is-placeholder");
+    }
+    const deleteCheckbox = document.getElementById("editor-field-format-delete");
+    if (targetCheckbox) {
+      targetCheckbox.checked = false;
+      targetCheckbox.disabled = true;
+    }
+    if (deleteCheckbox) {
+      deleteCheckbox.checked = false;
+      deleteCheckbox.disabled = true;
+    }
+    checkbox.checked = false;
+    showNotify(
+      deletedCount ? "Удалено файлов: " + deletedCount : "Файлы для очистки отсутствуют",
+      "success"
+    );
+    await loadEditorFormatManifests();
+  } catch (error) {
+    showNotify(error.message || "Папка не очищена", "error");
+  } finally {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    setEditorFormLock(false);
+    button.disabled = !cleaned;
+    updateEditorFormatButton();
+    updateEditorSubmitAvailability();
   }
 }
 

@@ -144,6 +144,7 @@ function resetEditorForm() {
 // Завершает успешную отправку: показывает уведомление, сбрасывает форму и возвращает статус преподавателя.
 async function finishEditorFormOperation() {
   const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+  const completedMode = selectedEditorMode;
 
   await wait(2000);
   resetEditorForm();
@@ -154,4 +155,10 @@ async function finishEditorFormOperation() {
 
   setEditorFormLock(false);
   if (typeof initDiscussionsEditor === "function") initDiscussionsEditor();
+
+  const modeSelect = document.getElementById("editor-mode");
+  if (completedMode && modeSelect) {
+    modeSelect.value = completedMode;
+    selectEditorMode(completedMode);
+  }
 }

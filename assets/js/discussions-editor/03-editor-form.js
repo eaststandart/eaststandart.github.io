@@ -154,7 +154,7 @@ function createEditorDiscussionReferenceField() {
 
   const valueField = createEditorInlineSelectField({
     name: "value",
-    placeholder: "значение",
+    placeholder: "поиск",
     choices: []
   });
   valueField.id = "editor-field-value";

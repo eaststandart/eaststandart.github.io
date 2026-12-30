@@ -46,7 +46,7 @@ async function submitEditorRequest() {
   if (
     selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
-    document.getElementById("editor-field-format-target")?.checked
+    document.getElementById("editor-field-format-target")?.checked !== selectedEditorFormatTargetIncluded
   ) {
     return submitEditorFormatTarget();
   }
@@ -398,13 +398,14 @@ async function submitEditorFormatTarget() {
   const button = document.getElementById("submit-btn");
   const checkbox = document.getElementById("editor-field-format-target");
   const manifest = selectedEditorFormatManifest;
-  if (!button || button.disabled || !checkbox?.checked || !manifest) return;
+  if (!button || button.disabled || !checkbox || !manifest ||
+      checkbox.checked === selectedEditorFormatTargetIncluded) return;
   if (!accessToken) {
     showNotify("Нет активного токена", "error");
     return;
   }
 
-  const action = selectedEditorFormatTargetIncluded ? "remove" : "add";
+  const action = checkbox.checked ? "add" : "remove";
   const url = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
     manifest.configPath.split("/").map(encodeURIComponent).join("/");
   const headers = {

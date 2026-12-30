@@ -456,7 +456,7 @@ function appendEditorFormatFlags() {
   deleteCheckbox.disabled = true;
   deleteOption.appendChild(deleteCheckbox);
   const deleteLabel = document.createElement("span");
-  deleteLabel.textContent = "🗑️";
+  deleteLabel.textContent = "✖️";
   deleteOption.appendChild(deleteLabel);
   option.appendChild(deleteOption);
 
@@ -489,7 +489,7 @@ function appendEditorFormatFlags() {
   const submitBlock = document.getElementById("editor-submit-block");
   const submitButton = document.getElementById("submit-btn");
   submitButton.className = "btn";
-  submitButton.textContent = "Отправить запрос";
+  submitButton.textContent = "📥 Отправить запрос";
   if (submitBlock) submitBlock.classList.add("hidden");
   parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
   block.appendChild(submitButton);
@@ -510,7 +510,7 @@ function updateEditorFormatButton() {
       ? "✖️ Удалить файл"
       : targetChanged
         ? "💾 Сохранить параметры"
-        : "Отправить запрос";
+        : "📥 Отправить запрос";
   button.classList.toggle("is-delete-requested", deleting || cleaning);
 }
 

@@ -74,3 +74,37 @@ function loadEditorContentSections(markdown) {
   formattedField.disabled = false;
 }
 
+
+
+function appendEditorFormatContentBlock() {
+  const parametersBlock = document.getElementById("editor-parameters-block");
+  const formatBlock = document.getElementById("editor-format-block");
+  if (!parametersBlock || !formatBlock) return;
+
+  const block = document.createElement("div");
+  block.id = "editor-content-block";
+  block.className = "block margin-top-15";
+
+  const heading = document.createElement("h3");
+  heading.className = "section-title-clean";
+  heading.textContent = "3. Редактирование";
+  block.appendChild(heading);
+
+  block.appendChild(createEditorContentField(
+    "Текущее отображение",
+    "editor-content-current",
+    true
+  ));
+
+  parametersBlock.parentNode.insertBefore(block, formatBlock);
+}
+
+function loadEditorFormatContent(markdown) {
+  const current = findEditorMarkdownSection(markdown, "Текущее отображение");
+  const currentField = document.getElementById("editor-content-current");
+  if (!currentField) {
+    throw new Error("Не удалось открыть текущее отображение комментария.");
+  }
+  currentField.value = current.content;
+  currentField.disabled = false;
+}

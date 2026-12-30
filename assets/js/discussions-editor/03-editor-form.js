@@ -1016,7 +1016,7 @@ function updateEditorPublishButton() {
   button.textContent = deleting
     ? "✖️ Удалить файл"
     : publishing
-      ? "📤 Опубликовать комментарий"
+      ? "📩 Отправить комментарий"
       : "💾 Сохранить черновик";
   button.classList.toggle("is-delete-requested", deleting);
   button.classList.toggle("is-publish-requested", publishing && !deleting);

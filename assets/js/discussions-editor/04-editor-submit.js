@@ -182,7 +182,9 @@ async function submitEditorRequest() {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     if (requestSent) {
-      await finishEditorFormOperation();
+      await finishEditorFormOperation(
+        selectedEditorGroup === "editor" && selectedEditorMode === "format"
+      );
     } else {
       setEditorFormLock(false);
     }

@@ -36,6 +36,13 @@ async function submitEditorRequest() {
   if (selectedEditorGroup === "editor" && selectedEditorMode === "publish") {
     return submitEditorPublishManifest();
   }
+  if (
+    selectedEditorGroup === "editor" &&
+    selectedEditorMode === "format" &&
+    document.getElementById("editor-field-format-target")?.checked
+  ) {
+    return submitEditorFormatTarget();
+  }
   const button = document.getElementById("submit-btn");
   if (!button || button.disabled || window.editorOperationLocked) return;
   if (!accessToken) {
@@ -289,5 +296,165 @@ async function submitEditorPublishManifest() {
       manifestSelect.disabled = !Array.from(manifestSelect.options).some(option => option.value);
     }
     updateEditorPublishButton();
+  }
+}
+
+
+function updateEditorFormatTargets(content, discussionNumber, commentId, action) {
+  const newline = content.includes("\r\n") ? "\r\n" : "\n";
+  const lines = content.split(/\r?\n/);
+  const targetsIndex = lines.findIndex(line => /^    targets:[ \t]*$/.test(line));
+  if (targetsIndex === -1) {
+    throw new Error("В настройках преподавателя отсутствует config.format.targets.");
+  }
+
+  let sectionEnd = lines.findIndex((line, index) =>
+    index > targetsIndex && /^  [^ \t#][^:]*:[ \t]*(?:#.*)?$/.test(line)
+  );
+  if (sectionEnd === -1) sectionEnd = lines.length;
+
+  const entries = [];
+  for (let index = targetsIndex + 1; index < sectionEnd; index++) {
+    const match = lines[index].match(/^      - discussion_number:[ \t]*(\d+)[ \t]*$/);
+    if (!match) continue;
+    const commentLine = lines[index + 1] || "";
+    const commentMatch = commentLine.match(/^        comment_id:[ \t]*(\d+)[ \t]*$/);
+    if (!commentMatch) {
+      throw new Error("Не удалось разобрать элемент config.format.targets.");
+    }
+    entries.push({
+      discussionNumber: Number(match[1]),
+      commentId: Number(commentMatch[1]),
+      start: index
+    });
+    index++;
+  }
+
+  const existing = entries.find(entry =>
+    entry.discussionNumber === discussionNumber && entry.commentId === commentId
+  );
+
+  if (action === "add") {
+    if (existing) return content;
+    let insertAt = sectionEnd;
+    while (insertAt > targetsIndex + 1 && !lines[insertAt - 1].trim()) {
+      insertAt--;
+    }
+    lines.splice(
+      insertAt,
+      0,
+      "      - discussion_number: " + discussionNumber,
+      "        comment_id: " + commentId
+    );
+  } else if (action === "remove") {
+    if (!existing) return content;
+    if (entries.length === 1) {
+      throw new Error("Нельзя исключить последнюю цель: список format.targets должен оставаться непустым.");
+    }
+    lines.splice(existing.start, 2);
+  } else {
+    throw new Error("Неизвестное действие со списком целей.");
+  }
+
+  return lines.join(newline);
+}
+
+async function submitEditorFormatTarget() {
+  const button = document.getElementById("submit-btn");
+  const checkbox = document.getElementById("editor-field-format-target");
+  const manifest = selectedEditorFormatManifest;
+  if (!button || button.disabled || !checkbox?.checked || !manifest) return;
+  if (!accessToken) {
+    showNotify("Нет активного токена", "error");
+    return;
+  }
+
+  const action = selectedEditorFormatTargetIncluded ? "remove" : "add";
+  const url = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+    manifest.configPath.split("/").map(encodeURIComponent).join("/");
+  const headers = {
+    Authorization: "Bearer " + accessToken,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+  const processStartedAt = Date.now();
+  setEditorFormLock(true);
+  button.textContent = "Сохранение параметров...";
+  showNotify("Сохранение параметров...", "success");
+  let saved = false;
+
+  try {
+    let currentFile = await fetchEditorManifestJson(
+      url + "?ref=main&_=" + Date.now(),
+      headers
+    );
+    let currentContent = decodeEditorManifestContent(currentFile.content);
+    let updatedContent = updateEditorFormatTargets(
+      currentContent,
+      manifest.discussionNumber,
+      manifest.commentId,
+      action
+    );
+
+    if (updatedContent !== currentContent) {
+      let response = await fetch(url, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message: "Update format targets for " + manifest.configPath.split("/").pop(),
+          content: encodeEditorRequest(updatedContent),
+          sha: currentFile.sha,
+          branch: "main"
+        })
+      });
+
+      if (response.status === 409) {
+        currentFile = await fetchEditorManifestJson(
+          url + "?ref=main&_=" + Date.now(),
+          headers
+        );
+        currentContent = decodeEditorManifestContent(currentFile.content);
+        updatedContent = updateEditorFormatTargets(
+          currentContent,
+          manifest.discussionNumber,
+          manifest.commentId,
+          action
+        );
+        if (updatedContent !== currentContent) {
+          response = await fetch(url, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({
+              message: "Update format targets for " + manifest.configPath.split("/").pop(),
+              content: encodeEditorRequest(updatedContent),
+              sha: currentFile.sha,
+              branch: "main"
+            })
+          });
+        } else {
+          response = null;
+        }
+      }
+
+      if (response && !response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Не удалось сохранить параметры: HTTP " + response.status);
+      }
+    }
+
+    saved = true;
+    showNotify("Параметры сохранены", "success");
+  } catch (error) {
+    showNotify(error.message || "Параметры не сохранены", "error");
+  } finally {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    if (saved) {
+      await finishEditorFormOperation();
+    } else {
+      setEditorFormLock(false);
+      updateEditorFormatButton();
+      updateEditorSubmitAvailability();
+    }
   }
 }

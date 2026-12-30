@@ -345,13 +345,11 @@ def format_body(body):
 def collect(token, args):
     targets = set(args.target_comment) if args.target_comment else None
     excluded_comments = set(getattr(args, "excluded_comments", set()))
-    excluded_branches = set(getattr(args, "excluded_branches", set()))
     excluded_discussions = set(getattr(args, "excluded_discussions", set()))
     ignored_targets = set()
     ignored_selected_comment = False
     if targets is not None:
-        ignored_targets.update(targets & excluded_comments)
-        ignored_targets.update(targets & excluded_branches)
+        ignored_targets.update(pair for pair in targets if pair[1] in excluded_comments)
         ignored_targets.update(pair for pair in targets if pair[0] in excluded_discussions)
         numbers = sorted({number for number, _ in targets})
         selected_discussions = [{"number": number} for number in numbers]
@@ -368,15 +366,13 @@ def collect(token, args):
                 ignored_selected_comment = True
             continue
         for comment in comments(token, number):
-            root_comment_id = comment.get("databaseId")
-            branch_excluded = (number, root_comment_id) in excluded_branches
             nodes = [comment]
             if comment.get("id"):
                 nodes.extend(replies(token, comment["id"]))
             for node in nodes:
                 cid = node.get("databaseId")
                 key = (number, cid)
-                if branch_excluded or key in excluded_comments:
+                if cid in excluded_comments:
                     if targets is not None and key in targets:
                         ignored_targets.add(key)
                     if args.comment_id is not None and cid == args.comment_id:

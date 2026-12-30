@@ -186,21 +186,21 @@ def parse_targets(config):
         raise EditorError("Секция editor.format в YAML должна быть словарём.")
     raw_targets = format_config.get("targets")
     if not isinstance(raw_targets, list) or not raw_targets:
-        raise EditorError("В настройках преподавателя отсутствует непустой список format.targets.")
+        raise EditorError("В настройках преподавателя отсутствует непустой список editor.format.targets.")
     targets = []
     for item in raw_targets:
         if not isinstance(item, dict):
-            raise EditorError("Каждый элемент format.targets должен быть YAML-словарём.")
+            raise EditorError("Каждый элемент editor.format.targets должен быть YAML-словарём.")
         try:
             number = int(item["discussion_number"])
             comment_id = int(item["comment_id"])
         except (KeyError, TypeError, ValueError) as error:
-            raise EditorError("Каждая цель format.targets должна содержать discussion_number и comment_id.") from error
+            raise EditorError("Каждая цель editor.format.targets должна содержать discussion_number и comment_id.") from error
         if number < 1 or comment_id < 1:
-            raise EditorError("Идентификаторы format.targets должны быть положительными.")
+            raise EditorError("Идентификаторы editor.format.targets должны быть положительными.")
         pair = (number, comment_id)
         if pair in targets:
-            raise EditorError(f"Повторяющаяся цель format.targets: {number}:{comment_id}.")
+            raise EditorError(f"Повторяющаяся цель editor.format.targets: {number}:{comment_id}.")
         targets.append(pair)
     return targets
 
@@ -215,32 +215,32 @@ def parse_format_exclusions(config):
 
     raw_comments = raw_exclusions.get("comments", [])
     if not isinstance(raw_comments, list):
-        raise EditorError("Список format.exclude.comments должен быть YAML-списком.")
+        raise EditorError("Список editor.format.exclude.comments должен быть YAML-списком.")
     excluded_comments = set()
     for value in raw_comments:
         try:
             comment_id = int(value)
         except (TypeError, ValueError) as error:
-            raise EditorError("Каждый элемент format.exclude.comments должен быть ID комментария.") from error
+            raise EditorError("Каждый элемент editor.format.exclude.comments должен быть ID комментария.") from error
         if comment_id < 1:
-            raise EditorError("ID format.exclude.comments должны быть положительными.")
+            raise EditorError("ID editor.format.exclude.comments должны быть положительными.")
         if comment_id in excluded_comments:
-            raise EditorError(f"Повторяющееся исключение format.exclude.comments: {comment_id}.")
+            raise EditorError(f"Повторяющееся исключение editor.format.exclude.comments: {comment_id}.")
         excluded_comments.add(comment_id)
 
     raw_discussions = raw_exclusions.get("discussions", [])
     if not isinstance(raw_discussions, list):
-        raise EditorError("Список format.exclude.discussions должен быть YAML-списком.")
+        raise EditorError("Список editor.format.exclude.discussions должен быть YAML-списком.")
     excluded_discussions = set()
     for value in raw_discussions:
         try:
             number = int(value)
         except (TypeError, ValueError) as error:
-            raise EditorError("Каждый элемент format.exclude.discussions должен быть номером дискуссии.") from error
+            raise EditorError("Каждый элемент editor.format.exclude.discussions должен быть номером дискуссии.") from error
         if number < 1:
-            raise EditorError("Номера format.exclude.discussions должны быть положительными.")
+            raise EditorError("Номера editor.format.exclude.discussions должны быть положительными.")
         if number in excluded_discussions:
-            raise EditorError(f"Повторяющееся исключение format.exclude.discussions: {number}.")
+            raise EditorError(f"Повторяющееся исключение editor.format.exclude.discussions: {number}.")
         excluded_discussions.add(number)
 
     return excluded_comments, excluded_discussions

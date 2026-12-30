@@ -67,6 +67,33 @@ async function submitEditorRequest() {
     showNotify("Преподаватель не определён", "error");
     return;
   }
+  if (
+    selectedEditorGroup === "editor" &&
+    selectedEditorMode === "format" &&
+    document.getElementById("editor-field-value")?.value === "targets"
+  ) {
+    try {
+      const configPath = "_data/discussions-editor-" + teacher + ".yml";
+      const configFile = await fetchEditorManifestJson(
+        "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+          configPath + "?ref=main&_=" + Date.now(),
+        {
+          Authorization: "Bearer " + accessToken,
+          Accept: "application/vnd.github+json"
+        }
+      );
+      const targets = parseEditorFormatTargets(
+        decodeEditorManifestContent(configFile.content)
+      );
+      if (!targets.length) {
+        showNotify("Цель не обнаружена", "error");
+        return;
+      }
+    } catch (error) {
+      showNotify(error.message || "Настройки не загружены", "error");
+      return;
+    }
+  }
   const parameters = collectEditorRequestParameters();
   if (parameters.comment_id && (!parameters.discussion_number || !/^\d+$/.test(parameters.discussion_number))) {
     showNotify("Укажите номер обсуждения", "error");
@@ -303,7 +330,7 @@ async function submitEditorPublishManifest() {
 function updateEditorFormatTargets(content, discussionNumber, commentId, action) {
   const newline = content.includes("\r\n") ? "\r\n" : "\n";
   const lines = content.split(/\r?\n/);
-  const targetsIndex = lines.findIndex(line => /^    targets:[ \t]*$/.test(line));
+  const targetsIndex = lines.findIndex(line => /^    targets:[ \t]*(?:\[\])?[ \t]*$/.test(line));
   if (targetsIndex === -1) {
     throw new Error("В настройках преподавателя отсутствует config.format.targets.");
   }
@@ -336,6 +363,7 @@ function updateEditorFormatTargets(content, discussionNumber, commentId, action)
 
   if (action === "add") {
     if (existing) return content;
+    lines[targetsIndex] = "    targets:";
     let insertAt = sectionEnd;
     while (insertAt > targetsIndex + 1 && !lines[insertAt - 1].trim()) {
       insertAt--;
@@ -348,10 +376,10 @@ function updateEditorFormatTargets(content, discussionNumber, commentId, action)
     );
   } else if (action === "remove") {
     if (!existing) return content;
-    if (entries.length === 1) {
-      throw new Error("Нельзя исключить последнюю цель: список format.targets должен оставаться непустым.");
-    }
     lines.splice(existing.start, 2);
+    if (entries.length === 1) {
+      lines[targetsIndex] = "    targets: []";
+    }
   } else {
     throw new Error("Неизвестное действие со списком целей.");
   }

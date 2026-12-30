@@ -556,6 +556,7 @@ async function loadEditorFormatManifests() {
     const targets = parseEditorFormatTargets(
       decodeEditorManifestContent(configFile.content)
     );
+    if (!loadCheckbox.checked || document.getElementById("editor-field-format-manifest") !== select) return;
     const targetKeys = new Set(targets.map(target =>
       target.discussionNumber + "-" + target.commentId
     ));
@@ -587,6 +588,7 @@ async function loadEditorFormatManifests() {
     const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
     if (cleanupCheckbox) cleanupCheckbox.disabled = manifests.length === 0;
   } catch (error) {
+    if (!loadCheckbox.checked) return;
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     select.innerHTML = '<option value="" selected disabled>Файлы не загружены</option>';
@@ -866,6 +868,7 @@ async function loadEditorPublishManifests() {
     const manifests = files.filter(file =>
       file.type === "file" && file.name.endsWith(suffix)
     );
+    if (!loadCheckbox.checked || document.getElementById("editor-field-manifest") !== select) return;
 
     select.innerHTML = "";
     const placeholder = document.createElement("option");
@@ -890,6 +893,7 @@ async function loadEditorPublishManifests() {
       select.classList.add("is-placeholder");
     }
   } catch (error) {
+    if (!loadCheckbox.checked) return;
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     select.innerHTML = '<option value="" selected disabled>Файлы не загружены</option>';

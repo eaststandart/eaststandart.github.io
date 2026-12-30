@@ -124,7 +124,6 @@ async function submitEditorRequest() {
     editorRequestRepository + "/contents/_input";
   setEditorFormLock(true);
   const processStartedAt = Date.now();
-  button.textContent = "Отправка запроса...";
   showNotify("Запрос отправляется...", "success");
   let requestSent = false;
   try {
@@ -182,7 +181,6 @@ async function submitEditorRequest() {
   } finally {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
-    button.textContent = "Отправить запрос";
     if (requestSent) {
       await finishEditorFormOperation();
     } else {
@@ -237,7 +235,6 @@ async function submitEditorPublishManifest() {
 
   try {
     if (deleteRequested) {
-      button.textContent = "Удаление файла...";
       const response = await fetch(url, {
         method: "DELETE",
         headers: {
@@ -422,7 +419,6 @@ async function submitEditorFormatTarget() {
   };
   const processStartedAt = Date.now();
   setEditorFormLock(true);
-  button.textContent = "Сохранение параметров...";
   showNotify("Сохранение параметров...", "success");
   let saved = false;
 
@@ -525,7 +521,6 @@ async function submitEditorFormatFolderCleanup() {
   const processStartedAt = Date.now();
   setEditorFormLock(true);
   button.disabled = true;
-  button.textContent = "Очистка папки...";
   showNotify("Очистка папки...", "success");
   let cleaned = false;
 
@@ -631,10 +626,14 @@ async function submitEditorFormatFolderCleanup() {
   } finally {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
-    setEditorFormLock(false);
-    button.disabled = !cleaned;
-    updateEditorFormatButton();
-    updateEditorSubmitAvailability();
+    if (cleaned) {
+      await finishEditorFormOperation();
+    } else {
+      setEditorFormLock(false);
+      button.disabled = false;
+      updateEditorFormatButton();
+      updateEditorSubmitAvailability();
+    }
   }
 }
 
@@ -653,7 +652,6 @@ async function submitEditorFormatManifestDelete() {
   const processStartedAt = Date.now();
   setEditorFormLock(true);
   button.disabled = true;
-  button.textContent = "Удаление файла...";
   showNotify("Удаление файла...", "success");
   let deleted = false;
 
@@ -700,8 +698,12 @@ async function submitEditorFormatManifestDelete() {
   } finally {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
-    setEditorFormLock(false);
-    button.disabled = !deleted;
-    updateEditorFormatButton();
+    if (deleted) {
+      await finishEditorFormOperation();
+    } else {
+      setEditorFormLock(false);
+      button.disabled = false;
+      updateEditorFormatButton();
+    }
   }
 }

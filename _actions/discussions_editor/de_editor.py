@@ -104,9 +104,9 @@ def load_teacher_config(teacher):
         document = yaml.safe_load(content) or {}
     except (ValueError, KeyError, TypeError, UnicodeError, yaml.YAMLError) as error:
         raise EditorError(f"Не удалось разобрать настройки преподавателя {teacher}: {error}") from error
-    if not isinstance(document, dict) or not isinstance(document.get("config", {}), dict):
-        raise EditorError(f"Файл настроек {path} должен содержать YAML-словарь config.")
-    return document["config"]
+    if not isinstance(document, dict) or not isinstance(document.get("editor", {}), dict):
+        raise EditorError(f"Файл настроек {path} должен содержать YAML-словарь editor.")
+    return document["editor"]
 
 
 def load_preparation_files(teacher):
@@ -183,7 +183,7 @@ def load_preparation_files(teacher):
 def parse_targets(config):
     format_config = config.get("format", {})
     if not isinstance(format_config, dict):
-        raise EditorError("Секция config.format в YAML должна быть словарём.")
+        raise EditorError("Секция editor.format в YAML должна быть словарём.")
     raw_targets = format_config.get("targets")
     if not isinstance(raw_targets, list) or not raw_targets:
         raise EditorError("В настройках преподавателя отсутствует непустой список format.targets.")
@@ -208,10 +208,10 @@ def parse_targets(config):
 def parse_format_exclusions(config):
     format_config = config.get("format", {})
     if not isinstance(format_config, dict):
-        raise EditorError("Секция config.format в YAML должна быть словарём.")
+        raise EditorError("Секция editor.format в YAML должна быть словарём.")
     raw_exclusions = format_config.get("exclude", {}) or {}
     if not isinstance(raw_exclusions, dict):
-        raise EditorError("Секция config.format.exclude в YAML должна быть словарём.")
+        raise EditorError("Секция editor.format.exclude в YAML должна быть словарём.")
 
     raw_comments = raw_exclusions.get("comments", [])
     if not isinstance(raw_comments, list):

@@ -344,7 +344,15 @@ def format_body(body):
 
 def collect(token, args):
     targets = set(args.target_comment) if args.target_comment else None
+    excluded_comments = set(getattr(args, "excluded_comments", set()))
+    excluded_branches = set(getattr(args, "excluded_branches", set()))
+    excluded_discussions = set(getattr(args, "excluded_discussions", set()))
+    ignored_targets = set()
+    ignored_selected_comment = False
     if targets is not None:
+        ignored_targets.update(targets & excluded_comments)
+        ignored_targets.update(targets & excluded_branches)
+        ignored_targets.update(pair for pair in targets if pair[0] in excluded_discussions)
         numbers = sorted({number for number, _ in targets})
         selected_discussions = [{"number": number} for number in numbers]
     elif args.discussion:
@@ -355,17 +363,29 @@ def collect(token, args):
     result, seen = [], set()
     for discussion in selected_discussions:
         number = discussion["number"]
+        if number in excluded_discussions:
+            if args.comment_id is not None:
+                ignored_selected_comment = True
+            continue
         for comment in comments(token, number):
+            root_comment_id = comment.get("databaseId")
+            branch_excluded = (number, root_comment_id) in excluded_branches
             nodes = [comment]
             if comment.get("id"):
                 nodes.extend(replies(token, comment["id"]))
             for node in nodes:
                 cid = node.get("databaseId")
-                if targets is not None and (number, cid) not in targets:
+                key = (number, cid)
+                if branch_excluded or key in excluded_comments:
+                    if targets is not None and key in targets:
+                        ignored_targets.add(key)
+                    if args.comment_id is not None and cid == args.comment_id:
+                        ignored_selected_comment = True
+                    continue
+                if targets is not None and key not in targets:
                     continue
                 if args.comment_id is not None and cid != args.comment_id:
                     continue
-                key = (number, cid)
                 if key in seen:
                     continue
                 seen.add(key)
@@ -379,15 +399,15 @@ def collect(token, args):
                     "body": node.get("body") or "",
                 })
 
-    if targets is not None and targets - seen:
+    missing_targets = targets - seen - ignored_targets if targets is not None else set()
+    if missing_targets:
         missing = ", ".join(
-            f"#{number}/{cid}" for number, cid in sorted(targets - seen)
+            f"#{number}/{cid}" for number, cid in sorted(missing_targets)
         )
         raise FormatError(f"Target comments not found: {missing}")
-    if args.comment_id is not None and not result:
+    if args.comment_id is not None and not result and not ignored_selected_comment:
         raise FormatError(f"Comment ID {args.comment_id} was not found.")
     return result
-
 
 def markdown_code_block(value):
     text = value or ""

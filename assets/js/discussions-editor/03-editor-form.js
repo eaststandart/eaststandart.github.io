@@ -469,7 +469,7 @@ function appendEditorFormatFlags() {
   cleanupCheckbox.disabled = true;
   cleanupOption.appendChild(cleanupCheckbox);
   const cleanupLabel = document.createElement("span");
-  cleanupLabel.textContent = "📁🗑️";
+  cleanupLabel.textContent = "🗑️";
   cleanupOption.appendChild(cleanupLabel);
   option.appendChild(cleanupOption);
   block.appendChild(option);
@@ -505,7 +505,7 @@ function updateEditorFormatButton() {
   const cleaning = cleanupCheckbox?.checked === true;
   const targetChanged = checkbox.checked !== selectedEditorFormatTargetIncluded;
   button.textContent = cleaning
-    ? "✖️ Очистить папку"
+    ? "🗑️ Очистить папку"
     : deleting
       ? "✖️ Удалить файл"
       : targetChanged
@@ -710,7 +710,7 @@ function appendEditorPublishFlags() {
 
   const publishText = document.createElement("span");
   publishText.id = "editor-publish-label-text";
-  publishText.textContent = "Опубликовать";
+  publishText.textContent = "📤";
   publishLabel.appendChild(publishText);
 
   const botLabel = document.createElement("span");
@@ -737,7 +737,7 @@ function appendEditorPublishFlags() {
   deleteFlag.disabled = true;
   deleteLabel.appendChild(deleteFlag);
   const deleteText = document.createElement("span");
-  deleteText.textContent = "🗑️";
+  deleteText.textContent = "✖️";
   deleteLabel.appendChild(deleteText);
 
   publishLabel.appendChild(botLabel);

@@ -520,7 +520,7 @@ async function loadEditorFormatManifests() {
 }
 
 function parseEditorFormatTargets(content) {
-  if (!/^    targets:[ \t]*$/m.test(content)) {
+  if (!/^    targets:[ \t]*(?:\[\])?[ \t]*$/m.test(content)) {
     throw new Error("В настройках преподавателя отсутствует config.format.targets.");
   }
   const targets = [];

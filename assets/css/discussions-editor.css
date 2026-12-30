@@ -509,6 +509,9 @@
 .discussions-editor #editor-field-format-manifest option.is-delete-requested {
     color: #6c757d;
 }
+.discussions-editor #editor-field-format-manifest.is-delete-requested {
+    color: #6c757d;
+}
 
 /* Текстовые области режима Editor / publish */
 .discussions-editor .editor-content-field textarea {

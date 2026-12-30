@@ -737,7 +737,7 @@ function appendEditorPublishFlags() {
   deleteFlag.disabled = true;
   deleteLabel.appendChild(deleteFlag);
   const deleteText = document.createElement("span");
-  deleteText.textContent = "🗑️";
+  deleteText.textContent = "✖️";
   deleteLabel.appendChild(deleteText);
 
   publishLabel.appendChild(botLabel);

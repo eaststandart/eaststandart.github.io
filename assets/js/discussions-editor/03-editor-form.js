@@ -505,7 +505,7 @@ function updateEditorFormatButton() {
   const cleaning = cleanupCheckbox?.checked === true;
   const targetChanged = checkbox.checked !== selectedEditorFormatTargetIncluded;
   button.textContent = cleaning
-    ? "📁🗑️ Очистить папку"
+    ? "✖️ Очистить папку"
     : deleting
       ? "✖️ Удалить файл"
       : targetChanged

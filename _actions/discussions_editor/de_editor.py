@@ -213,28 +213,20 @@ def parse_format_exclusions(config):
     if not isinstance(raw_exclusions, dict):
         raise EditorError("Секция config.format.exclude в YAML должна быть словарём.")
 
-    def parse_comment_entries(name):
-        raw_entries = raw_exclusions.get(name, [])
-        if not isinstance(raw_entries, list):
-            raise EditorError(f"Список format.exclude.{name} должен быть YAML-списком.")
-        parsed = set()
-        for item in raw_entries:
-            if not isinstance(item, dict):
-                raise EditorError(f"Каждый элемент format.exclude.{name} должен быть YAML-словарём.")
-            try:
-                number = int(item["discussion_number"])
-                comment_id = int(item["comment_id"])
-            except (KeyError, TypeError, ValueError) as error:
-                raise EditorError(
-                    f"Каждый элемент format.exclude.{name} должен содержать discussion_number и comment_id."
-                ) from error
-            if number < 1 or comment_id < 1:
-                raise EditorError(f"Идентификаторы format.exclude.{name} должны быть положительными.")
-            pair = (number, comment_id)
-            if pair in parsed:
-                raise EditorError(f"Повторяющееся исключение format.exclude.{name}: {number}:{comment_id}.")
-            parsed.add(pair)
-        return parsed
+    raw_comments = raw_exclusions.get("comments", [])
+    if not isinstance(raw_comments, list):
+        raise EditorError("Список format.exclude.comments должен быть YAML-списком.")
+    excluded_comments = set()
+    for value in raw_comments:
+        try:
+            comment_id = int(value)
+        except (TypeError, ValueError) as error:
+            raise EditorError("Каждый элемент format.exclude.comments должен быть ID комментария.") from error
+        if comment_id < 1:
+            raise EditorError("ID format.exclude.comments должны быть положительными.")
+        if comment_id in excluded_comments:
+            raise EditorError(f"Повторяющееся исключение format.exclude.comments: {comment_id}.")
+        excluded_comments.add(comment_id)
 
     raw_discussions = raw_exclusions.get("discussions", [])
     if not isinstance(raw_discussions, list):
@@ -251,11 +243,7 @@ def parse_format_exclusions(config):
             raise EditorError(f"Повторяющееся исключение format.exclude.discussions: {number}.")
         excluded_discussions.add(number)
 
-    return (
-        parse_comment_entries("comments"),
-        parse_comment_entries("branches"),
-        excluded_discussions,
-    )
+    return excluded_comments, excluded_discussions
 
 
 def set_frontmatter_timestamp(content, request_timestamp, teacher):
@@ -486,7 +474,7 @@ def run_format(teacher, token, parameters, request_timestamp):
         raise EditorError("Для выбора targets очистите поля номера дискуссии и комментария.")
     config = load_teacher_config(teacher)
     targets = parse_targets(config) if scope == "targets" else None
-    excluded_comments, excluded_branches, excluded_discussions = parse_format_exclusions(config)
+    excluded_comments, excluded_discussions = parse_format_exclusions(config)
     discussion = None
     selected_comment = None
     if scope == "custom":
@@ -510,7 +498,6 @@ def run_format(teacher, token, parameters, request_timestamp):
         discussion=discussion,
         comment_id=selected_comment,
         excluded_comments=excluded_comments,
-        excluded_branches=excluded_branches,
         excluded_discussions=excluded_discussions,
     )
     log_stream = io.StringIO()

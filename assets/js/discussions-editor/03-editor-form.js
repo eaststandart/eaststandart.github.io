@@ -801,7 +801,7 @@ function restoreEditorSubmitButton() {
     submitButton.className = "btn-big btn-save";
     submitButton.textContent = selectedEditorMode === "publish"
       ? "Сохранить параметры"
-      : "Отправить запрос";
+      : "📤 Отправить запрос";
     submitButton.classList.remove("is-delete-requested", "is-publish-requested");
     submitButton.hidden = false;
   }

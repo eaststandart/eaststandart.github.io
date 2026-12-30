@@ -380,9 +380,11 @@ function appendEditorPublishManifestField() {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
   const line = document.createElement("div");
-  line.className = "manifest-load-row";
+  line.className = "header-line";
+  const selectContainer = document.createElement("div");
+  selectContainer.className = "draft-select-container";
   const loadLabel = document.createElement("label");
-  loadLabel.className = "manifest-load-option";
+  loadLabel.className = "draft-trigger";
   const loadCheckbox = document.createElement("input");
   loadCheckbox.type = "checkbox";
   loadCheckbox.id = "editor-field-publish-load";
@@ -430,7 +432,8 @@ function appendEditorPublishManifestField() {
     select.classList.remove("is-placeholder");
     loadEditorPublishManifest(select.value);
   });
-  line.appendChild(select);
+  selectContainer.appendChild(select);
+  line.appendChild(selectContainer);
   line.appendChild(loadLabel);
   wrapper.appendChild(line);
   document.getElementById("request-form-container").appendChild(wrapper);
@@ -440,9 +443,11 @@ function appendEditorFormatManifestField() {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
   const line = document.createElement("div");
-  line.className = "manifest-load-row";
+  line.className = "header-line";
+  const selectContainer = document.createElement("div");
+  selectContainer.className = "draft-select-container";
   const loadLabel = document.createElement("label");
-  loadLabel.className = "manifest-load-option";
+  loadLabel.className = "draft-trigger";
   const loadCheckbox = document.createElement("input");
   loadCheckbox.type = "checkbox";
   loadCheckbox.id = "editor-field-format-load";
@@ -495,7 +500,8 @@ function appendEditorFormatManifestField() {
     );
     loadEditorFormatManifest(select.value);
   });
-  line.appendChild(select);
+  selectContainer.appendChild(select);
+  line.appendChild(selectContainer);
   line.appendChild(loadLabel);
   wrapper.appendChild(line);
   document.getElementById("request-form-container").appendChild(wrapper);

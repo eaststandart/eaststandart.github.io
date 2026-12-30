@@ -24,6 +24,8 @@ const editorModeDefinitions = {
 let selectedEditorGroup = "";
 let selectedEditorMode = "";
 let selectedEditorPublishManifest = null;
+let selectedEditorFormatManifest = null;
+let selectedEditorFormatTargetIncluded = false;
 let editorPublishBaselinePublished = false;
 let editorPublishBotBeforeDelete = null;
 
@@ -70,7 +72,7 @@ function selectEditorMode(mode) {
   selectedEditorMode = mode;
   const modeSelect = document.getElementById("editor-mode");
   modeSelect.classList.remove("is-placeholder");
-  document.getElementById("editor-parameters-block").classList.toggle("hidden", ["read-comment", "format"].includes(mode));
+  document.getElementById("editor-parameters-block").classList.toggle("hidden", ["read-comment"].includes(mode));
 
   restoreEditorSubmitButton();
   renderEditorModeFields(mode);
@@ -329,6 +331,12 @@ function renderEditorModeFields(mode) {
   }
   appendEditorFields(forms[mode] || []);
 
+  if (mode === "format") {
+    appendEditorFormatManifestField();
+    appendEditorFormatFlags();
+    loadEditorFormatManifests();
+  }
+
   if (["preview", "replace", "build-map"].includes(mode)) {
     const searchTextField = document.getElementById("editor-field-search_text");
     searchTextField.required = true;
@@ -393,6 +401,222 @@ function appendEditorPublishManifestField() {
 
   document.getElementById("request-form-container").appendChild(wrapper);
   wrapper.appendChild(select);
+}
+
+function appendEditorFormatManifestField() {
+  const wrapper = document.createElement("div");
+  wrapper.className = "editor-field";
+
+  const select = document.createElement("select");
+  select.id = "editor-field-format-manifest";
+  select.classList.add("is-placeholder");
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Загрузка файлов...";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.appendChild(placeholder);
+
+  select.addEventListener("change", () => {
+    select.classList.remove("is-placeholder");
+    loadEditorFormatManifest(select.value);
+  });
+
+  wrapper.appendChild(select);
+  document.getElementById("request-form-container").appendChild(wrapper);
+}
+
+function appendEditorFormatFlags() {
+  const block = document.createElement("div");
+  block.id = "editor-format-block";
+  block.className = "block margin-top-15 publish-block";
+
+  const option = document.createElement("label");
+  option.className = "publish-option";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.id = "editor-field-format-target";
+  checkbox.disabled = true;
+  option.appendChild(checkbox);
+
+  const label = document.createElement("span");
+  label.id = "editor-format-target-label";
+  label.textContent = "Назначить цель";
+  option.appendChild(label);
+  block.appendChild(option);
+
+  checkbox.addEventListener("change", updateEditorFormatButton);
+
+  const parametersBlock = document.getElementById("editor-parameters-block");
+  const submitBlock = document.getElementById("editor-submit-block");
+  const submitButton = document.getElementById("submit-btn");
+  submitButton.className = "btn";
+  submitButton.textContent = "Отправить запрос";
+  if (submitBlock) submitBlock.classList.add("hidden");
+  parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
+  block.appendChild(submitButton);
+}
+
+function updateEditorFormatButton() {
+  const checkbox = document.getElementById("editor-field-format-target");
+  const button = document.getElementById("submit-btn");
+  if (!checkbox || !button) return;
+  button.textContent = checkbox.checked ? "Сохранить параметры" : "Отправить запрос";
+}
+
+async function loadEditorFormatManifests() {
+  const select = document.getElementById("editor-field-format-manifest");
+  if (!select) return;
+  selectedEditorFormatManifest = null;
+  const processStartedAt = Date.now();
+
+  try {
+    const files = await fetchEditorManifestJson(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_discussions/editor/prepublish?ref=main&_=" + Date.now(),
+      {
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json"
+      }
+    );
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+
+    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    if (!teacher) throw new Error("Преподаватель не определён");
+    const suffix = "-" + teacher + ".md";
+    const manifests = files.filter(file =>
+      file.type === "file" && file.name.endsWith(suffix)
+    );
+
+    select.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = manifests.length
+      ? "Выберите комментарий ↓"
+      : "Файлы отсутствуют";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    select.appendChild(placeholder);
+
+    manifests.forEach(file => {
+      const option = document.createElement("option");
+      option.value = file.path;
+      option.textContent = file.name;
+      option.dataset.sha = file.sha || "";
+      select.appendChild(option);
+    });
+
+    select.disabled = manifests.length === 0;
+    if (manifests.length) select.classList.add("is-placeholder");
+  } catch (error) {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    select.innerHTML = '<option value="" selected disabled>Файлы не загружены</option>';
+    select.disabled = true;
+    showNotify(error.message || "Файлы не загружены", "error");
+  }
+}
+
+function parseEditorFormatTargets(content) {
+  if (!/^    targets:[ \t]*$/m.test(content)) {
+    throw new Error("В настройках преподавателя отсутствует config.format.targets.");
+  }
+  const targets = [];
+  const pattern = /^      - discussion_number:[ \t]*(\d+)[ \t]*\r?\n        comment_id:[ \t]*(\d+)[ \t]*$/gm;
+  let match;
+  while ((match = pattern.exec(content)) !== null) {
+    targets.push({
+      discussionNumber: Number(match[1]),
+      commentId: Number(match[2])
+    });
+  }
+  return targets;
+}
+
+async function loadEditorFormatManifest(path) {
+  if (!path) return;
+  removeEditorContentBlock();
+  selectedEditorFormatManifest = null;
+  const checkbox = document.getElementById("editor-field-format-target");
+  const button = document.getElementById("submit-btn");
+  if (checkbox) {
+    checkbox.checked = false;
+    checkbox.disabled = true;
+  }
+  if (button) button.disabled = true;
+  updateEditorFormatButton();
+
+  const processStartedAt = Date.now();
+  showNotify("Загрузка комментария...", "success");
+
+  try {
+    const file = await fetchEditorManifestJson(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        path.split("/").map(encodeURIComponent).join("/") + "?ref=main&_=" + Date.now(),
+      {
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json"
+      }
+    );
+    const markdown = decodeEditorManifestContent(file.content);
+    const parsedMarkdown = parseEditorManifestFrontMatter(markdown);
+    const discussionNumber = Number(parsedMarkdown.values.discussion_number);
+    const commentId = Number(parsedMarkdown.values.discussion_comment);
+    if (!Number.isSafeInteger(discussionNumber) || discussionNumber < 1 ||
+        !Number.isSafeInteger(commentId) || commentId < 1) {
+      throw new Error("В файле комментария отсутствуют корректные идентификаторы.");
+    }
+
+    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    if (!teacher) throw new Error("Преподаватель не определён");
+    const configPath = "_data/discussions-editor-" + teacher + ".yml";
+    const configFile = await fetchEditorManifestJson(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        configPath + "?ref=main&_=" + Date.now(),
+      {
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json"
+      }
+    );
+    const configContent = decodeEditorManifestContent(configFile.content);
+    const targets = parseEditorFormatTargets(configContent);
+    selectedEditorFormatTargetIncluded = targets.some(target =>
+      target.discussionNumber === discussionNumber && target.commentId === commentId
+    );
+
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+
+    selectedEditorFormatManifest = {
+      path,
+      sha: file.sha || "",
+      discussionNumber,
+      commentId,
+      configPath
+    };
+    appendEditorFormatContentBlock();
+    loadEditorFormatContent(markdown);
+
+    const targetLabel = document.getElementById("editor-format-target-label");
+    if (targetLabel) {
+      targetLabel.textContent = selectedEditorFormatTargetIncluded
+        ? "Исключить цель"
+        : "Назначить цель";
+    }
+    if (checkbox) checkbox.disabled = false;
+    updateEditorSubmitAvailability();
+    updateEditorFormatButton();
+    showNotify("Комментарий загружен", "success");
+  } catch (error) {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    removeEditorContentBlock();
+    if (checkbox) checkbox.disabled = true;
+    showNotify(error.message || "Дискуссия не прочитана", "error");
+    updateEditorSubmitAvailability();
+  }
 }
 
 function appendEditorPublishFlags() {
@@ -481,7 +705,17 @@ function restoreEditorSubmitButton() {
   const parametersBlock = document.getElementById("editor-parameters-block");
   const submitBlock = document.getElementById("editor-submit-block");
   const publishBlock = document.getElementById("editor-publish-block");
+  const formatBlock = document.getElementById("editor-format-block");
   const submitButton = document.getElementById("submit-btn");
+
+  if (formatBlock) {
+    if (submitButton && formatBlock.contains(submitButton)) {
+      formatBlock.removeChild(submitButton);
+    }
+    formatBlock.remove();
+  }
+  selectedEditorFormatManifest = null;
+  selectedEditorFormatTargetIncluded = false;
 
   if (publishBlock) {
     if (submitButton && publishBlock.contains(submitButton)) {
@@ -678,8 +912,11 @@ function updateEditorSubmitAvailability() {
   const invalidReference = commentField && commentField.value.trim() &&
     (!discussionField || !/^\d+$/.test(discussionField.value.trim()));
 
+  const formatCheckbox = document.getElementById("editor-field-format-target");
+  const formatTargetUnavailable = selectedEditorMode === "format" &&
+    formatCheckbox?.checked && !selectedEditorFormatManifest;
   button.disabled = !selectedEditorGroup || !selectedEditorMode ||
-    Boolean(invalidField) || Boolean(invalidReference);
+    Boolean(invalidField) || Boolean(invalidReference) || Boolean(formatTargetUnavailable);
 }
 
 function updateEditorPublishButton() {

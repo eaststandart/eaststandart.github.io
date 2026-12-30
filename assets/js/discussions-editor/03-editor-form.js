@@ -325,7 +325,6 @@ function renderEditorModeFields(mode) {
     document.getElementById("editor-field-date")?.addEventListener("input", updateEditorPublishButton);
     document.getElementById("editor-field-date")?.addEventListener("change", updateEditorPublishButton);
     updateEditorPublishButton();
-    loadEditorPublishManifests();
     document.getElementById("submit-btn").disabled = true;
     return;
   }
@@ -334,7 +333,6 @@ function renderEditorModeFields(mode) {
   if (mode === "format") {
     appendEditorFormatManifestField();
     appendEditorFormatFlags();
-    loadEditorFormatManifests();
   }
 
   if (["preview", "replace", "build-map"].includes(mode)) {
@@ -381,42 +379,120 @@ function updateFormatScopeFields() {
 function appendEditorPublishManifestField() {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
+  const line = document.createElement("div");
+  line.className = "manifest-load-row";
+  const loadLabel = document.createElement("label");
+  loadLabel.className = "manifest-load-option";
+  const loadCheckbox = document.createElement("input");
+  loadCheckbox.type = "checkbox";
+  loadCheckbox.id = "editor-field-publish-load";
+  loadLabel.appendChild(loadCheckbox);
+  const loadText = document.createElement("span");
+  loadText.textContent = "Загрузить файлы";
+  loadLabel.appendChild(loadText);
+  line.appendChild(loadLabel);
 
   const select = document.createElement("select");
   select.id = "editor-field-manifest";
   select.name = "manifest";
+  select.disabled = true;
   select.classList.add("is-placeholder");
-
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Загрузка файлов...";
+  placeholder.textContent = "Отметьте, чтобы загрузить файлы";
   placeholder.disabled = true;
   placeholder.selected = true;
   select.appendChild(placeholder);
+
+  loadCheckbox.addEventListener("change", () => {
+    if (loadCheckbox.checked) {
+      loadEditorPublishManifests();
+      return;
+    }
+    selectedEditorPublishManifest = null;
+    removeEditorContentBlock();
+    select.innerHTML = "";
+    const resetOption = document.createElement("option");
+    resetOption.value = "";
+    resetOption.textContent = "Отметьте, чтобы загрузить файлы";
+    resetOption.disabled = true;
+    resetOption.selected = true;
+    select.appendChild(resetOption);
+    select.disabled = true;
+    select.classList.add("is-placeholder");
+    ["published", "publish_as_bot", "delete-manifest"].forEach(name => {
+      const flag = document.getElementById("editor-field-" + name);
+      if (flag) {
+        flag.checked = false;
+        flag.disabled = true;
+      }
+    });
+    updateEditorPublishButton();
+  });
 
   select.addEventListener("change", () => {
     select.classList.remove("is-placeholder");
     loadEditorPublishManifest(select.value);
   });
-
+  line.appendChild(select);
+  wrapper.appendChild(line);
   document.getElementById("request-form-container").appendChild(wrapper);
-  wrapper.appendChild(select);
 }
 
 function appendEditorFormatManifestField() {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
+  const line = document.createElement("div");
+  line.className = "manifest-load-row";
+  const loadLabel = document.createElement("label");
+  loadLabel.className = "manifest-load-option";
+  const loadCheckbox = document.createElement("input");
+  loadCheckbox.type = "checkbox";
+  loadCheckbox.id = "editor-field-format-load";
+  loadLabel.appendChild(loadCheckbox);
+  const loadText = document.createElement("span");
+  loadText.textContent = "Загрузить файлы";
+  loadLabel.appendChild(loadText);
+  line.appendChild(loadLabel);
 
   const select = document.createElement("select");
   select.id = "editor-field-format-manifest";
+  select.disabled = true;
   select.classList.add("is-placeholder");
-
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Загрузка файлов...";
+  placeholder.textContent = "Отметьте, чтобы загрузить файлы";
   placeholder.disabled = true;
   placeholder.selected = true;
   select.appendChild(placeholder);
+
+  loadCheckbox.addEventListener("change", () => {
+    if (loadCheckbox.checked) {
+      loadEditorFormatManifests();
+      return;
+    }
+    selectedEditorFormatManifest = null;
+    selectedEditorFormatTargetIncluded = false;
+    removeEditorContentBlock();
+    select.innerHTML = "";
+    const resetOption = document.createElement("option");
+    resetOption.value = "";
+    resetOption.textContent = "Отметьте, чтобы загрузить файлы";
+    resetOption.disabled = true;
+    resetOption.selected = true;
+    select.appendChild(resetOption);
+    select.disabled = true;
+    select.classList.add("is-placeholder");
+    ["editor-field-format-target", "editor-field-format-delete", "editor-field-format-cleanup"].forEach(id => {
+      const flag = document.getElementById(id);
+      if (flag) {
+        flag.checked = false;
+        flag.disabled = true;
+      }
+    });
+    updateEditorFormatButton();
+    updateEditorSubmitAvailability();
+  });
 
   select.addEventListener("change", () => {
     select.classList.remove("is-placeholder");
@@ -426,8 +502,8 @@ function appendEditorFormatManifestField() {
     );
     loadEditorFormatManifest(select.value);
   });
-
-  wrapper.appendChild(select);
+  line.appendChild(select);
+  wrapper.appendChild(line);
   document.getElementById("request-form-container").appendChild(wrapper);
 }
 
@@ -523,8 +599,11 @@ function updateEditorFormatButton() {
 
 async function loadEditorFormatManifests() {
   const select = document.getElementById("editor-field-format-manifest");
-  if (!select) return;
+  const loadCheckbox = document.getElementById("editor-field-format-load");
+  if (!select || !loadCheckbox?.checked) return;
   selectedEditorFormatManifest = null;
+  select.disabled = true;
+  select.innerHTML = '<option value="" selected disabled>Загрузка файлов...</option>';
   const processStartedAt = Date.now();
 
   try {
@@ -847,8 +926,11 @@ function setEditorPublishDefaultDate() {
 
 async function loadEditorPublishManifests() {
   const select = document.getElementById("editor-field-manifest");
-  if (!select) return;
+  const loadCheckbox = document.getElementById("editor-field-publish-load");
+  if (!select || !loadCheckbox?.checked) return;
   selectedEditorPublishManifest = null;
+  select.disabled = true;
+  select.innerHTML = '<option value="" selected disabled>Загрузка файлов...</option>';
   const processStartedAt = Date.now();
 
   try {

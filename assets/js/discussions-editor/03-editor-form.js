@@ -494,7 +494,7 @@ function appendEditorFormatFlags() {
   const submitBlock = document.getElementById("editor-submit-block");
   const submitButton = document.getElementById("submit-btn");
   submitButton.className = "btn";
-  submitButton.textContent = "📥 Отправить запрос";
+  submitButton.textContent = "📤 Отправить запрос";
   submitButton.classList.add("is-publish-requested");
   if (submitBlock) submitBlock.classList.add("hidden");
   parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
@@ -516,7 +516,7 @@ function updateEditorFormatButton() {
       ? "✖️ Удалить файл"
       : targetChanged
         ? "💾 Сохранить параметры"
-        : "📥 Отправить запрос";
+        : "📤 Отправить запрос";
   button.classList.toggle("is-delete-requested", deleting || cleaning);
   button.classList.toggle("is-publish-requested", !deleting && !cleaning && !targetChanged);
 }

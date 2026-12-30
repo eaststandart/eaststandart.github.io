@@ -978,7 +978,6 @@ async function loadEditorPublishManifests() {
     if (manifests.length) {
       select.classList.add("is-placeholder");
     }
-    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
     if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
   } catch (error) {
     if (!loadCheckbox.checked) return;

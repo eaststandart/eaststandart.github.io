@@ -208,7 +208,7 @@ function configureEditorDiscussionReferenceField(options) {
   valueField.innerHTML = "";
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "значение";
+  placeholder.textContent = "поиск";
   placeholder.disabled = true;
   placeholder.selected = true;
   valueField.appendChild(placeholder);
@@ -217,8 +217,8 @@ function configureEditorDiscussionReferenceField(options) {
     ? {
         name: "text_mode",
         choices: [
-          { value: "string", label: "string" },
-          { value: "multiline", label: "multiline" }
+          { value: "string", label: "строка" },
+          { value: "multiline", label: "абзац" }
         ]
       }
     : options.selector
@@ -299,8 +299,8 @@ function renderEditorModeFields(mode) {
           name: "scope",
           placeholder: "значение",
           choices: [
-            { value: "targets", label: "targets" },
-            { value: "custom", label: "custom" }
+            { value: "targets", label: "список" },
+            { value: "custom", label: "выбор" }
           ]
         }
       }}

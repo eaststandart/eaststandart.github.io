@@ -443,7 +443,7 @@ function appendEditorFormatFlags() {
 
   const label = document.createElement("span");
   label.id = "editor-format-target-label";
-  label.textContent = "Назначить цель";
+  label.textContent = "🎯";
   option.appendChild(label);
   block.appendChild(option);
 
@@ -486,9 +486,10 @@ function updateEditorFormatButton() {
   if (!checkbox || !button) return;
   const deleteCheckbox = document.getElementById("editor-field-format-delete");
   const deleting = deleteCheckbox?.checked === true;
+  const targetChanged = checkbox.checked !== selectedEditorFormatTargetIncluded;
   button.textContent = deleting
     ? "✖️ Удалить файл"
-    : checkbox.checked
+    : targetChanged
       ? "💾 Сохранить параметры"
       : "Отправить запрос";
   button.classList.toggle("is-delete-requested", deleting);
@@ -652,11 +653,8 @@ async function loadEditorFormatManifest(path) {
     loadEditorFormatContent(markdown);
 
     const targetLabel = document.getElementById("editor-format-target-label");
-    if (targetLabel) {
-      targetLabel.textContent = selectedEditorFormatTargetIncluded
-        ? "Исключить цель"
-        : "Назначить цель";
-    }
+    if (checkbox) checkbox.checked = selectedEditorFormatTargetIncluded;
+    if (targetLabel) targetLabel.textContent = "🎯";
     if (checkbox) checkbox.disabled = false;
     if (deleteCheckbox) deleteCheckbox.disabled = false;
     updateEditorSubmitAvailability();

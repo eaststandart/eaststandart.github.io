@@ -539,6 +539,47 @@ async function submitEditorFormatFolderCleanup() {
       typeof entry.sha === "string" &&
       entry.sha
     );
+    const targetCheckbox = document.getElementById("editor-field-format-target");
+    const targetChanged = targetCheckbox?.checked !== selectedEditorFormatTargetIncluded;
+    const selectedManifest = selectedEditorFormatManifest;
+    if (targetChanged && selectedManifest) {
+      const configUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        selectedManifest.configPath.split("/").map(encodeURIComponent).join("/");
+      let configFile = await fetchEditorManifestJson(configUrl + "?ref=main&_=" + Date.now(), headers);
+      let configContent = decodeEditorManifestContent(configFile.content);
+      let updatedConfig = updateEditorFormatTargets(configContent, selectedManifest.discussionNumber,
+        selectedManifest.commentId, targetCheckbox.checked ? "add" : "remove");
+      if (updatedConfig !== configContent) {
+        let configResponse = await fetch(configUrl, {
+          method: "PUT", headers,
+          body: JSON.stringify({
+            message: "Update format targets for " + selectedManifest.configPath.split("/").pop(),
+            content: encodeEditorRequest(updatedConfig), sha: configFile.sha, branch: "main"
+          })
+        });
+        if (configResponse.status === 409) {
+          configFile = await fetchEditorManifestJson(configUrl + "?ref=main&_=" + Date.now(), headers);
+          configContent = decodeEditorManifestContent(configFile.content);
+          updatedConfig = updateEditorFormatTargets(configContent, selectedManifest.discussionNumber,
+            selectedManifest.commentId, targetCheckbox.checked ? "add" : "remove");
+          if (updatedConfig !== configContent) {
+            configResponse = await fetch(configUrl, {
+              method: "PUT", headers,
+              body: JSON.stringify({
+                message: "Update format targets for " + selectedManifest.configPath.split("/").pop(),
+                content: encodeEditorRequest(updatedConfig), sha: configFile.sha, branch: "main"
+              })
+            });
+          }
+        }
+        if (!configResponse.ok) {
+          const errorData = await configResponse.json().catch(() => ({}));
+          throw new Error(errorData.message || "Не удалось сохранить параметры цели");
+        }
+      }
+      selectedEditorFormatTargetIncluded = targetCheckbox.checked;
+    }
+
     let deletedCount = 0;
     for (const file of files) {
       const fileUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
@@ -570,7 +611,6 @@ async function submitEditorFormatFolderCleanup() {
       manifestSelect.value = "";
       manifestSelect.classList.add("is-placeholder");
     }
-    const targetCheckbox = document.getElementById("editor-field-format-target");
     const deleteCheckbox = document.getElementById("editor-field-format-delete");
     if (targetCheckbox) {
       targetCheckbox.checked = false;

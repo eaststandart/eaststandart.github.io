@@ -512,6 +512,7 @@ function updateEditorFormatButton() {
         ? "💾 Сохранить параметры"
         : "📥 Отправить запрос";
   button.classList.toggle("is-delete-requested", deleting || cleaning);
+  button.classList.toggle("is-publish-requested", !deleting && !cleaning && !targetChanged);
 }
 
 async function loadEditorFormatManifests() {

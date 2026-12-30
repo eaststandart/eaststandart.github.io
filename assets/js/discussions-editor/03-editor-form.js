@@ -550,7 +550,7 @@ async function loadEditorFormatManifests() {
       option.dataset.sha = file.sha || "";
       const match = file.name.match(/^discussion-(\d+)-(\d+)-/);
       if (match && targetKeys.has(match[1] + "-" + match[2])) {
-        option.classList.add("is-format-target");
+        option.classList.add("is-delete-requested");
       }
       select.appendChild(option);
     });

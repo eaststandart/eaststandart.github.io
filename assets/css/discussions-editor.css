@@ -321,8 +321,7 @@
 .discussions-editor .media-file-input {
     display: none;
 }
-.discussions-editor #draft-select option.is-incomplete,
-.discussions-editor #editor-field-format-manifest option.is-format-target {
+.discussions-editor #draft-select option.is-incomplete {
     color: #c92a2a;
     background-color: #ffe3e3;
 }
@@ -504,6 +503,9 @@
 .discussions-editor #editor-field-value option:not([value=""]),
 .discussions-editor #editor-mode option:not([value=""]) {
     color: #212529;
+}
+.discussions-editor #editor-field-format-manifest option.is-delete-requested {
+    color: #6c757d;
 }
 
 /* Текстовые области режима Editor / publish */

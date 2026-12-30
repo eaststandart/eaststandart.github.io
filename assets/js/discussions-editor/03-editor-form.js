@@ -432,7 +432,7 @@ function appendEditorFormatFlags() {
   block.id = "editor-format-block";
   block.className = "block margin-top-15 publish-block";
 
-  const option = document.createElement("label");
+  const option = document.createElement("div");
   option.className = "publish-option";
 
   const checkbox = document.createElement("input");
@@ -447,7 +447,28 @@ function appendEditorFormatFlags() {
   option.appendChild(label);
   block.appendChild(option);
 
-  checkbox.addEventListener("change", updateEditorFormatButton);
+  const deleteOption = document.createElement("span");
+  deleteOption.className = "publish-draft-option";
+  deleteOption.title = "Удалить файл";
+  const deleteCheckbox = document.createElement("input");
+  deleteCheckbox.type = "checkbox";
+  deleteCheckbox.id = "editor-field-format-delete";
+  deleteCheckbox.disabled = true;
+  deleteOption.appendChild(deleteCheckbox);
+  const deleteLabel = document.createElement("span");
+  deleteLabel.textContent = "🗑️";
+  deleteOption.appendChild(deleteLabel);
+  option.appendChild(deleteOption);
+  block.appendChild(option);
+
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) deleteCheckbox.checked = false;
+    updateEditorFormatButton();
+  });
+  deleteCheckbox.addEventListener("change", () => {
+    if (deleteCheckbox.checked) checkbox.checked = false;
+    updateEditorFormatButton();
+  });
 
   const parametersBlock = document.getElementById("editor-parameters-block");
   const submitBlock = document.getElementById("editor-submit-block");
@@ -463,7 +484,14 @@ function updateEditorFormatButton() {
   const checkbox = document.getElementById("editor-field-format-target");
   const button = document.getElementById("submit-btn");
   if (!checkbox || !button) return;
-  button.textContent = checkbox.checked ? "Сохранить параметры" : "Отправить запрос";
+  const deleteCheckbox = document.getElementById("editor-field-format-delete");
+  const deleting = deleteCheckbox?.checked === true;
+  button.textContent = deleting
+    ? "✖️ Удалить файл"
+    : checkbox.checked
+      ? "💾 Сохранить параметры"
+      : "Отправить запрос";
+  button.classList.toggle("is-delete-requested", deleting);
 }
 
 async function loadEditorFormatManifests() {
@@ -489,6 +517,21 @@ async function loadEditorFormatManifests() {
     const manifests = files.filter(file =>
       file.type === "file" && file.name.endsWith(suffix)
     );
+    const configPath = "_data/discussions-editor-" + teacher + ".yml";
+    const configFile = await fetchEditorManifestJson(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        configPath + "?ref=main&_=" + Date.now(),
+      {
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json"
+      }
+    );
+    const targets = parseEditorFormatTargets(
+      decodeEditorManifestContent(configFile.content)
+    );
+    const targetKeys = new Set(targets.map(target =>
+      target.discussionNumber + "-" + target.commentId
+    ));
 
     select.innerHTML = "";
     const placeholder = document.createElement("option");
@@ -505,6 +548,10 @@ async function loadEditorFormatManifests() {
       option.value = file.path;
       option.textContent = file.name;
       option.dataset.sha = file.sha || "";
+      const match = file.name.match(/^discussion-(\d+)-(\d+)-/);
+      if (match && targetKeys.has(match[1] + "-" + match[2])) {
+        option.classList.add("is-format-target");
+      }
       select.appendChild(option);
     });
 
@@ -540,10 +587,15 @@ async function loadEditorFormatManifest(path) {
   removeEditorContentBlock();
   selectedEditorFormatManifest = null;
   const checkbox = document.getElementById("editor-field-format-target");
+  const deleteCheckbox = document.getElementById("editor-field-format-delete");
   const button = document.getElementById("submit-btn");
   if (checkbox) {
     checkbox.checked = false;
     checkbox.disabled = true;
+  }
+  if (deleteCheckbox) {
+    deleteCheckbox.checked = false;
+    deleteCheckbox.disabled = true;
   }
   if (button) button.disabled = true;
   updateEditorFormatButton();
@@ -606,6 +658,7 @@ async function loadEditorFormatManifest(path) {
         : "Назначить цель";
     }
     if (checkbox) checkbox.disabled = false;
+    if (deleteCheckbox) deleteCheckbox.disabled = false;
     updateEditorSubmitAvailability();
     updateEditorFormatButton();
     showNotify("Комментарий загружен", "success");
@@ -927,7 +980,7 @@ function updateEditorPublishButton() {
   const deleting = deleteFlag.checked;
   const publishing = publishFlag.checked;
   button.textContent = deleting
-    ? "✖️ Удалить черновик"
+    ? "✖️ Удалить файл"
     : publishing
       ? "💾 Сохранить комментарий"
       : "💾 Сохранить черновик";

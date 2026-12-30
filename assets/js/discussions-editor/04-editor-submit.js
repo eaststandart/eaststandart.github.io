@@ -33,12 +33,16 @@ function encodeEditorRequest(content) {
 }
 
 async function submitEditorRequest() {
+  const readCommentRequested = selectedEditorGroup === "editor" &&
+    selectedEditorMode === "format" &&
+    document.getElementById("editor-field-format-read-comment")?.checked === true;
   if (selectedEditorGroup === "editor" && selectedEditorMode === "publish") {
     return submitEditorPublishManifest();
   }
   if (
     selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
+    !readCommentRequested &&
     document.getElementById("editor-field-format-cleanup")?.checked
   ) {
     return submitEditorFormatFolderCleanup();
@@ -46,6 +50,7 @@ async function submitEditorRequest() {
   if (
     selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
+    !readCommentRequested &&
     document.getElementById("editor-field-format-delete")?.checked
   ) {
     return submitEditorFormatManifestDelete();
@@ -53,6 +58,7 @@ async function submitEditorRequest() {
   if (
     selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
+    !readCommentRequested &&
     document.getElementById("editor-field-format-target")?.checked !== selectedEditorFormatTargetIncluded
   ) {
     return submitEditorFormatTarget();
@@ -84,6 +90,7 @@ async function submitEditorRequest() {
   if (
     selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
+    !readCommentRequested &&
     document.getElementById("editor-field-value")?.value === "targets"
   ) {
     try {
@@ -109,6 +116,8 @@ async function submitEditorRequest() {
     }
   }
   const parameters = collectEditorRequestParameters();
+  const requestGroup = readCommentRequested ? "utility" : selectedEditorGroup;
+  const requestMode = readCommentRequested ? "read-comment" : selectedEditorMode;
   if (parameters.comment_id && (!parameters.discussion_number || !/^\d+$/.test(parameters.discussion_number))) {
     showNotify("Укажите номер обсуждения", "error");
     return;
@@ -130,8 +139,8 @@ async function submitEditorRequest() {
     let timestamp = Math.floor(Date.now() / 1000);
     let response = null;
     for (let attempt = 0; attempt < 5; attempt++) {
-      const request = { timestamp, teacher, group: selectedEditorGroup, mode: selectedEditorMode, parameters };
-      const requestIdentifiers = selectedEditorMode === "read-comment"
+      const request = { timestamp, teacher, group: requestGroup, mode: requestMode, parameters };
+      const requestIdentifiers = requestMode === "read-comment"
         ? parameters.discussion_number + "-" + parameters.comment_id + "-"
         : selectedEditorGroup === "replacer" ||
           (selectedEditorGroup === "editor" && selectedEditorMode === "format" && parameters.scope === "custom")
@@ -144,11 +153,11 @@ async function submitEditorRequest() {
                 ? "-"
                 : ""
             )
-          : selectedEditorMode === "build-map" && parameters.discussion_number
+          : requestMode === "build-map" && parameters.discussion_number
             ? parameters.discussion_number + "-"
             : "";
-      const filename = "request-" + selectedEditorGroup + "-" +
-        selectedEditorMode + "-" + requestIdentifiers + timestamp + "-" + teacher + ".json";
+      const filename = "request-" + requestGroup + "-" +
+        requestMode + "-" + requestIdentifiers + timestamp + "-" + teacher + ".json";
       response = await fetch(requestUrl + "/" + filename, {
         method: "PUT",
         headers: {

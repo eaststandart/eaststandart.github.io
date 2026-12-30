@@ -387,10 +387,6 @@ function appendEditorPublishManifestField() {
   loadCheckbox.type = "checkbox";
   loadCheckbox.id = "editor-field-publish-load";
   loadLabel.appendChild(loadCheckbox);
-  const loadText = document.createElement("span");
-  loadText.textContent = "Загрузить файлы";
-  loadLabel.appendChild(loadText);
-  line.appendChild(loadLabel);
 
   const select = document.createElement("select");
   select.id = "editor-field-manifest";
@@ -399,7 +395,7 @@ function appendEditorPublishManifestField() {
   select.classList.add("is-placeholder");
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Отметьте, чтобы загрузить файлы";
+  placeholder.textContent = "Выберите комментарий ↓";
   placeholder.disabled = true;
   placeholder.selected = true;
   select.appendChild(placeholder);
@@ -414,7 +410,7 @@ function appendEditorPublishManifestField() {
     select.innerHTML = "";
     const resetOption = document.createElement("option");
     resetOption.value = "";
-    resetOption.textContent = "Отметьте, чтобы загрузить файлы";
+    resetOption.textContent = "Выберите комментарий ↓";
     resetOption.disabled = true;
     resetOption.selected = true;
     select.appendChild(resetOption);
@@ -435,6 +431,7 @@ function appendEditorPublishManifestField() {
     loadEditorPublishManifest(select.value);
   });
   line.appendChild(select);
+  line.appendChild(loadLabel);
   wrapper.appendChild(line);
   document.getElementById("request-form-container").appendChild(wrapper);
 }
@@ -450,10 +447,6 @@ function appendEditorFormatManifestField() {
   loadCheckbox.type = "checkbox";
   loadCheckbox.id = "editor-field-format-load";
   loadLabel.appendChild(loadCheckbox);
-  const loadText = document.createElement("span");
-  loadText.textContent = "Загрузить файлы";
-  loadLabel.appendChild(loadText);
-  line.appendChild(loadLabel);
 
   const select = document.createElement("select");
   select.id = "editor-field-format-manifest";
@@ -461,7 +454,7 @@ function appendEditorFormatManifestField() {
   select.classList.add("is-placeholder");
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Отметьте, чтобы загрузить файлы";
+  placeholder.textContent = "Выберите комментарий ↓";
   placeholder.disabled = true;
   placeholder.selected = true;
   select.appendChild(placeholder);
@@ -477,7 +470,7 @@ function appendEditorFormatManifestField() {
     select.innerHTML = "";
     const resetOption = document.createElement("option");
     resetOption.value = "";
-    resetOption.textContent = "Отметьте, чтобы загрузить файлы";
+    resetOption.textContent = "Выберите комментарий ↓";
     resetOption.disabled = true;
     resetOption.selected = true;
     select.appendChild(resetOption);
@@ -503,6 +496,7 @@ function appendEditorFormatManifestField() {
     loadEditorFormatManifest(select.value);
   });
   line.appendChild(select);
+  line.appendChild(loadLabel);
   wrapper.appendChild(line);
   document.getElementById("request-form-container").appendChild(wrapper);
 }
@@ -668,7 +662,14 @@ async function loadEditorFormatManifests() {
     if (manifests.length) select.classList.add("is-placeholder");
     const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
     if (cleanupCheckbox) cleanupCheckbox.disabled = manifests.length === 0;
-    if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+    showNotify(manifests.length ? "Файлы загружены" : "Файлы отсутствуют", "success");
+    setTimeout(() => {
+      const currentMessage = document.querySelector(
+        "#notification .notify-flex-content span"
+      )?.textContent || "";
+      if (currentMessage !== (manifests.length ? "Файлы загружены" : "Файлы отсутствуют")) return;
+      if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+    }, 2000);
   } catch (error) {
     if (!loadCheckbox.checked) return;
     const remaining = 2000 - (Date.now() - processStartedAt);
@@ -978,7 +979,14 @@ async function loadEditorPublishManifests() {
     if (manifests.length) {
       select.classList.add("is-placeholder");
     }
-    if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+    showNotify(manifests.length ? "Файлы загружены" : "Файлы отсутствуют", "success");
+    setTimeout(() => {
+      const currentMessage = document.querySelector(
+        "#notification .notify-flex-content span"
+      )?.textContent || "";
+      if (currentMessage !== (manifests.length ? "Файлы загружены" : "Файлы отсутствуют")) return;
+      if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+    }, 2000);
   } catch (error) {
     if (!loadCheckbox.checked) return;
     const remaining = 2000 - (Date.now() - processStartedAt);

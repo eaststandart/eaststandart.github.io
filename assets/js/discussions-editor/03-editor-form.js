@@ -434,6 +434,7 @@ function appendEditorFormatFlags() {
 
   const option = document.createElement("div");
   option.className = "publish-option";
+  option.title = "Внести/Удалить из списка целей";
 
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
@@ -710,6 +711,7 @@ function appendEditorPublishFlags() {
 
   const publishLabel = document.createElement("div");
   publishLabel.className = "publish-option";
+  publishLabel.title = "Опубликовать комментарий";
 
   const publishFlag = document.createElement("input");
   publishFlag.type = "checkbox";
@@ -720,11 +722,12 @@ function appendEditorPublishFlags() {
 
   const publishText = document.createElement("span");
   publishText.id = "editor-publish-label-text";
-  publishText.textContent = "📤";
+  publishText.textContent = "📩";
   publishLabel.appendChild(publishText);
 
   const botLabel = document.createElement("span");
   botLabel.className = "publish-bot-option";
+  botLabel.title = "Опубликовать от бота";
 
   const botFlag = document.createElement("input");
   botFlag.type = "checkbox";
@@ -1019,7 +1022,7 @@ function updateEditorPublishButton() {
   button.textContent = deleting
     ? "✖️ Удалить файл"
     : publishing
-      ? "📩 Отправить комментарий"
+      ? "📤 Отправить запрос"
       : "💾 Сохранить черновик";
   button.classList.toggle("is-delete-requested", deleting);
   button.classList.toggle("is-publish-requested", publishing && !deleting);

@@ -177,7 +177,10 @@ async function submitEditorRequest() {
     requestSent = true;
   } catch (error) {
     console.error("[DISCUSSIONS EDITOR] Ошибка отправки запроса:", error);
-    showNotify(error.message || "Запрос не отправлен", "error");
+    const errorMessage = error instanceof TypeError && error.message === "Failed to fetch"
+      ? "Запрос не отправлен"
+      : error.message || "Запрос не отправлен";
+    showNotify(errorMessage, "error");
   } finally {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));

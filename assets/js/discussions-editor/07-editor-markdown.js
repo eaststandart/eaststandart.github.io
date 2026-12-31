@@ -71,7 +71,7 @@ function findEditorMarkdownSection(markdown, title) {
 }
 
 function replaceEditorFormattedContent(markdown, content) {
-  const section = findEditorMarkdownSection(markdown, "После обработки");
+  const section = findEditorMarkdownSection(markdown, "Markdown обработаный");
   const value = String(content);
 
   const newline = markdown.includes("\r\n") ? "\r\n" : "\n";

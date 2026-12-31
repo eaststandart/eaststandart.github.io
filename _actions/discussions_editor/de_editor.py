@@ -421,6 +421,11 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
         })
         return "updated"
     if updated == item["body"]:
+        file_results.append({
+            "path": f"Комментарий {number}-{comment_id}",
+            "current_display": "",
+            "after_processing": "",
+        })
         return "unchanged"
     path.write_text("\n".join(lines), encoding="utf-8")
     print(f"Created: {path}")
@@ -546,14 +551,20 @@ def run_format(teacher, token, parameters, request_timestamp):
         "",
     ]
     report_lines.extend([
-        "| Файл в /prepublish/ | Markdown текущий | Markdown обработаный |",
+        "| Файл | Markdown текущий | Markdown обработаный |",
         "|---|---|---|",
     ])
     if file_results:
         for result in sorted(
             file_results,
             key=lambda result: tuple(
-                map(int, re.search(r"discussion-(\d+)-(\d+)-", result["path"]).groups())
+                map(
+                    int,
+                    re.search(
+                        r"(?:discussion-|Комментарий )(\d+)-(\d+)",
+                        result["path"],
+                    ).groups(),
+                )
             ),
         ):
             report_lines.append(
@@ -561,16 +572,7 @@ def run_format(teacher, token, parameters, request_timestamp):
                 + f" | {result['current_display']} "
                 + f" | {result['after_processing']} |"
             )
-    else:
-        report_lines.append(
-            "| Файлы не созданы | без изменений | без изменений |"
-        )
     report_lines.append("")
-    if not file_results:
-        report_lines.extend([
-            "Изменений нет, подготовленный файл не создан.",
-            "",
-        ])
     if log_text:
         report_lines.extend([log_text, ""])
     if diagnostic_lines:

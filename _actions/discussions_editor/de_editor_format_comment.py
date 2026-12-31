@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Управление форматированием комментариев Editor."""
+"""
+@module  de_editor_format_comment.py
+@about   Управление форматированием комментариев Editor.
+@purpose Проверяет параметры и настройки, управляет подготовленными файлами и формирует отчёт форматирования.
+@author  EastLab
+@version 1.0.0
+"""
 
 import argparse
 import base64
@@ -17,7 +23,6 @@ import requests
 import yaml
 
 import de_editor_format_markdown as formatter
-from de_comment_reader import DiscussionCommentError, read_one_comment
 
 OWNER = "eaststandart"
 SOURCE_REPOSITORY = "eastlab-discussions-editor"

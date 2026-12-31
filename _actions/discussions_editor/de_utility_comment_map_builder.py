@@ -545,7 +545,7 @@ def build_occurrence_map(
         )
         search_text_header = [
             "- Поисковый текст:",
-            fence,
+            f"{fence}text",
             search_text,
             fence,
             "- Условия поиска: без учёта регистра; учитываются и вхождения внутри других слов.",

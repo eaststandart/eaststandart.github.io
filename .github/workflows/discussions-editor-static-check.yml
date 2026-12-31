@@ -1,0 +1,92 @@
+name: Temporary Discussions Editor static check
+
+on:
+  push:
+    paths:
+      - ".github/workflows/discussions-editor-static-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site repository
+        uses: actions/checkout@v4
+        with:
+          path: site
+      - name: Checkout queue repository
+        uses: actions/checkout@v4
+        with:
+          repository: eaststandart/eastlab-discussions-editor
+          ref: main
+          path: queue
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python modules and verify local imports
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast
+          import pathlib
+          import py_compile
+          import sys
+
+          site_dir = pathlib.Path("site/_actions/discussions_editor")
+          queue_file = pathlib.Path("queue/_actions/discussions_editor_dispatcher.py")
+          site_files = sorted(site_dir.glob("*.py"))
+
+          if len(site_files) != 11:
+              raise SystemExit(
+                  f"Ожидалось 11 модулей сайта, найдено: {len(site_files)}"
+              )
+          if not queue_file.is_file():
+              raise SystemExit(f"Не найден диспетчер очереди: {queue_file}")
+
+          all_files = site_files + [queue_file]
+          for path in all_files:
+              py_compile.compile(str(path), doraise=True)
+              print(f"SYNTAX OK: {path}")
+
+          local_modules = {path.stem for path in site_files}
+          import_errors = []
+          for path in site_files:
+              tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+              for node in ast.walk(tree):
+                  imported = []
+                  if isinstance(node, ast.Import):
+                      imported.extend(alias.name.split(".", 1)[0] for alias in node.names)
+                  elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                      imported.append(node.module.split(".", 1)[0])
+                  for module in imported:
+                      if module in local_modules and not (site_dir / f"{module}.py").is_file():
+                          import_errors.append(f"{path}: отсутствует локальный модуль {module}.py")
+
+          queue_tree = ast.parse(
+              queue_file.read_text(encoding="utf-8"),
+              filename=str(queue_file),
+          )
+          for node in ast.walk(queue_tree):
+              if isinstance(node, ast.Import):
+                  for alias in node.names:
+                      module = alias.name.split(".", 1)[0]
+                      if module in local_modules:
+                          import_errors.append(
+                              f"{queue_file}: неожиданная зависимость от модуля сайта {module}"
+                          )
+              elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                  module = node.module.split(".", 1)[0]
+                  if module in local_modules:
+                      import_errors.append(
+                          f"{queue_file}: неожиданная зависимость от модуля сайта {module}"
+                      )
+
+          if import_errors:
+              print("\n".join(import_errors), file=sys.stderr)
+              raise SystemExit(1)
+
+          print(f"IMPORT CHECK OK: {len(site_files)} модулей сайта; диспетчер очереди проверен отдельно.")
+          PY

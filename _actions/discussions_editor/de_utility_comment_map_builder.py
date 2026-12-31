@@ -159,7 +159,6 @@ def main(argv=None):
         "search_text": args.search_text,
         "text_mode": args.text_mode,
         "discussion_number": args.discussion_number,
-        "comment_id": args.comment_id,
     }
     parameters = {
         key: value
@@ -175,10 +174,6 @@ def main(argv=None):
 
     print(json.dumps(result, ensure_ascii=False))
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
 
 
 GRAPHQL_URL = "https://api.github.com/graphql"
@@ -583,3 +578,7 @@ def build_occurrence_map(
         "occurrence_count": len(rows),
     }
     return content, stats
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

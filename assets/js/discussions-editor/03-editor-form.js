@@ -318,7 +318,7 @@ function appendEditorReplacerFlags() {
     if (mapCheckbox?.checked && previewCheckbox) previewCheckbox.checked = false;
     const mapRequested = mapCheckbox?.checked === true;
     const previewRequested = previewCheckbox?.checked === true;
-    if (replacementField) replacementField.disabled = mapRequested || previewRequested;
+    if (replacementField) replacementField.disabled = mapRequested;
     if (commentField) {
       commentField.disabled = mapRequested;
       if (mapRequested) commentField.value = "";

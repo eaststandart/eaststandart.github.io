@@ -25,7 +25,12 @@ function parseEditorManifestFrontMatter(markdown) {
 }
 
 function findEditorMarkdownSection(markdown, title) {
-  const headingPattern = new RegExp("^### " + title + "[ \\t]*$", "m");
+  const headingNames = {
+    "Markdown текущий": ["Markdown текущий", "Текущее отображение"],
+    "Markdown обработаный": ["Markdown обработаный", "После обработки"]
+  };
+  const names = headingNames[title] || [title];
+  const headingPattern = new RegExp("^(?:### " + names.join("|### ") + ")[ \\t]*$", "m");
   const heading = headingPattern.exec(markdown);
   if (!heading) {
     throw new Error("Раздел «" + title + "» не найден");
@@ -42,7 +47,7 @@ function findEditorMarkdownSection(markdown, title) {
   const codeBlock = section.match(/^[ \t]*```markdown[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```[ \t]*/m);
 
   if (!codeBlock) {
-    if (title === "После обработки" && !section.trim()) {
+    if (title === "Markdown обработаный" && !section.trim()) {
       return {
         content: "",
         contentStart: sectionStart,

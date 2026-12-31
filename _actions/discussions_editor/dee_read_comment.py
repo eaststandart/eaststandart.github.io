@@ -10,6 +10,7 @@
 
 import re
 import de_github_api
+import requests
 
 
 

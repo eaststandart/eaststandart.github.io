@@ -47,9 +47,19 @@ def api_get(url):
         "User-Agent": "EastLab-Discussions-Editor",
     }
     try:
-        return de_github_api.request("GET", url, headers=headers)
+        response = de_github_api.request(
+            "GET", url, headers=headers, check_status=False
+        )
     except requests.RequestException as error:
         raise EditorError(f"Ошибка GitHub API GET: {error}") from error
+
+    if response.status_code < 200 or response.status_code >= 300:
+        detail = response.text[:500]
+        response.close()
+        raise EditorError(
+            f"GitHub API GET {url} вернул HTTP {response.status_code}: {detail}"
+        )
+    return response
 
 
 def load_teacher_config(teacher):

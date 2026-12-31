@@ -21,12 +21,12 @@ function appendEditorContentBlock() {
   block.appendChild(heading);
 
   block.appendChild(createEditorContentField(
-    "Текущее отображение",
+    "Markdown текущий",
     "editor-content-current",
     true
   ));
   block.appendChild(createEditorContentField(
-    "После обработки",
+    "Markdown обработаный",
     "editor-content-after-formatting",
     false
   ));
@@ -59,8 +59,8 @@ function removeEditorContentBlock() {
 }
 
 function loadEditorContentSections(markdown) {
-  const current = findEditorMarkdownSection(markdown, "Текущее отображение");
-  const formatted = findEditorMarkdownSection(markdown, "После обработки");
+  const current = findEditorMarkdownSection(markdown, "Markdown текущий");
+  const formatted = findEditorMarkdownSection(markdown, "Markdown обработаный");
   const currentField = document.getElementById("editor-content-current");
   const formattedField = document.getElementById("editor-content-after-formatting");
 
@@ -91,7 +91,7 @@ function appendEditorFormatContentBlock() {
   block.appendChild(heading);
 
   block.appendChild(createEditorContentField(
-    "Текущее отображение",
+    "Markdown текущий",
     "editor-content-current",
     true
   ));
@@ -100,7 +100,7 @@ function appendEditorFormatContentBlock() {
 }
 
 function loadEditorFormatContent(markdown) {
-  const current = findEditorMarkdownSection(markdown, "Текущее отображение");
+  const current = findEditorMarkdownSection(markdown, "Markdown текущий");
   const currentField = document.getElementById("editor-content-current");
   if (!currentField) {
     throw new Error("Не удалось открыть текущее отображение комментария.");

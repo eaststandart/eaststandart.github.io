@@ -12,10 +12,11 @@ import argparse
 import json
 import os
 import re
+import de_github_api
 import sys
 from datetime import datetime, timezone
 
-import requests
+import de_github_api
 
 
 class ReplacerMapError(Exception):
@@ -194,11 +195,8 @@ def graphql_request(token, query, variables):
         "User-Agent": "EastLab-Discussion-Map-Builder",
     }
     try:
-        response = requests.post(
-            GRAPHQL_URL,
-            json={"query": query, "variables": variables},
-            headers=headers,
-            timeout=REQUEST_TIMEOUT,
+        response = de_github_api.graphql_response(
+            token, query, variables, "EastLab-Discussion-Map-Builder"
         )
         response.raise_for_status()
     except requests.RequestException as error:

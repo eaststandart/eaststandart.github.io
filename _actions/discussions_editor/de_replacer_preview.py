@@ -250,11 +250,13 @@ def replace_matches(body, search_text, replacement_text, text_mode):
 
 def write_all_preview_report(results, search_text, text_mode):
     lines = [
-        "# Предварительный отчёт по точной замене в GitHub Discussions",
+        "# Отчёт о замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
-        "- Область проверки: все открытые и закрытые дискуссии",
+        "- Режим: предварительный просмотр",
+        "- Область: все открытые и закрытые дискуссии",
         f"- Искомый текст: {markdown_cell(search_text)}",
+        "- Текст для замены: не задаётся в режиме предварительного просмотра",
         f"- Проверено дискуссий: {len(results)}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
@@ -275,21 +277,22 @@ def write_all_preview_report(results, search_text, text_mode):
             f"- Объектов с совпадениями: {len(matched)}",
             f"- Точных совпадений: {occurrences}",
             "",
-            "| Дискуссия | Найдено в | Фрагмент текста |",
-            "|---|---|---|",
+            "| Дискуссия | Найдено в | Как было | Как стало |",
+            "|---|---|---|---|",
         ])
         for item in matched:
             count = count_matches(item["body"], search_text, text_mode)
             lines.append(
-                "| {discussion} | {found_in} | {excerpt} |".format(
+                "| {discussion} | {found_in} | {excerpt} | {after} |".format(
                     discussion=discussion_cell(discussion["number"], item),
                     found_in=found_in_cell(item, count),
                     excerpt=markdown_cell(excerpt_for(item["body"], search_text, text_mode)),
+                    after="Не изменялось (предварительный просмотр)",
                 )
             )
         if not matched:
             lines.append(
-                "| [{number}]({url}) | Совпадений не найдено / 0 | — |".format(
+                "| [{number}]({url}) | Совпадений не найдено / 0 | — | — |".format(
                     number=discussion["number"],
                     url=discussion.get("url", ""),
                 )
@@ -312,12 +315,13 @@ def write_all_preview_report(results, search_text, text_mode):
 
 def write_all_apply_report(results, search_text, replacement_text, replacements, remaining, text_mode):
     lines = [
-        "# Отчёт о массовой точечной замене в GitHub Discussions",
+        "# Отчёт о замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
+        "- Режим: замена",
         "- Область: все открытые и закрытые дискуссии",
-        f"- Старый текст: {markdown_cell(search_text)}",
-        f"- Новый текст: {markdown_cell(replacement_text)}",
+        f"- Искомый текст: {markdown_cell(search_text)}",
+        f"- Текст для замены: {replacement_text_label(replacement_text)}",
         f"- Проверено дискуссий: {len(results)}",
         f"- Выполнено замен: {replacements}",
         f"- Осталось старых совпадений после повторной проверки: {remaining}",
@@ -440,6 +444,12 @@ def process_all(token, search_text, replacement_text, apply, text_mode):
 def markdown_cell(value):
     return str(value or "").replace("|", r"\|").replace("\r", " ").replace("\n", " ").strip()
 
+def replacement_text_label(value):
+    if value == "":
+        return "пустая строка (совпадение удаляется)"
+    return markdown_cell(value)
+
+
 def discussion_cell(number, item):
     value = f"[{number}]({item.get('discussion_url', '')})"
     if item["database_id"] is not None:
@@ -472,9 +482,9 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         "# Отчёт о замене в GitHub Discussions",
         "",
         f"- Дискуссия: [#{number}](https://github.com/{OWNER}/{REPOSITORY}/discussions/{number})",
-        f"- Режим: {mode}",
+        f"- Режим: {'предварительный просмотр' if mode == 'preview' else 'замена'}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
-        "- Искомая фраза:",
+        "- Искомый текст:",
         "  ```text",
         *[f"  {line}" for line in TARGET_PHRASE.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
         "  ```",
@@ -482,10 +492,11 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Совпадений до операции: {total_matches}",
     ]
     if mode == "preview":
+        lines.append("- Текст для замены: не задаётся в режиме предварительного просмотра")
         lines.append("- Изменения не выполнялись.")
     else:
         lines.extend([
-            f"- Новая фраза: {REPLACEMENT_PHRASE}",
+            f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}",
             f"- Выполнено замен: {replacements}",
             f"- Осталось старых совпадений после повторной проверки: {remaining}",
             f"- Проверка: {'успешна' if remaining == 0 else 'НЕ ПРОЙДЕНА'}",
@@ -496,8 +507,8 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
     ])
     if mode == "preview":
         lines.extend([
-            "| Дискуссия | Найдено в | Фрагмент текста |",
-            "|---|---|---|",
+            "| Дискуссия | Найдено в | Как было | Как стало |",
+            "|---|---|---|---|",
         ])
     else:
         lines.extend([
@@ -509,7 +520,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
             count = count_matches(item["body"], TARGET_PHRASE, text_mode)
             if mode == "preview":
                 lines.append(
-                    "| {discussion} | {found_in} | {excerpt} |".format(
+                    "| {discussion} | {found_in} | {excerpt} | Не изменялось (предварительный просмотр) |".format(
                         discussion=discussion_cell(number, item),
                         found_in=found_in_cell(item, count),
                         excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE, text_mode)),
@@ -530,7 +541,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
     else:
         if mode == "preview":
             lines.append(
-                "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено / 0 | — |".format(
+                "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено / 0 | — | — |".format(
                     number=number,
                     owner=OWNER,
                     repository=REPOSITORY,
@@ -631,12 +642,10 @@ def _run_operation(
         raise ReplacementError("GITHUB_TOKEN is not configured.")
     if not isinstance(search_text, str) or not search_text:
         raise ReplacementError("search_text must not be empty.")
-    if mode == "replace" and (
-        not isinstance(replacement_text, str) or replacement_text == ""
-    ):
-        raise ReplacementError("replacement_text must not be empty.")
     if replacement_text is None:
         replacement_text = ""
+    if not isinstance(replacement_text, str):
+        raise ReplacementError("replacement_text must be a string.")
     if text_mode not in ("string", "multiline"):
         raise ReplacementError("text_mode must be string or multiline.")
 

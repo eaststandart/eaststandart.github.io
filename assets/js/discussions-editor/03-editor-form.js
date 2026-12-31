@@ -288,7 +288,7 @@ function renderEditorModeFields(mode) {
   const forms = {
     preview: commonFields,
     replace: commonFields.concat([
-      { label: "", name: "replacement_text", type: "textarea", options: { required: true, placeholder: "Введите текст для замены..." } }
+      { label: "", name: "replacement_text", type: "textarea", options: { placeholder: "Введите текст для замены..." } }
     ]),
     "build-map": commonFields,
     "read-comment": [

@@ -23,7 +23,9 @@ function collectEditorRequestParameters() {
   containers.forEach(container => container.querySelectorAll("[name]").forEach(field => {
     if (field.disabled) return;
     const value = String(field.value ?? "").trim();
-    if (value !== "") parameters[field.name] = value;
+    if (value !== "" || field.name === "replacement_text") {
+      parameters[field.name] = value;
+    }
   }));
   return parameters;
 }

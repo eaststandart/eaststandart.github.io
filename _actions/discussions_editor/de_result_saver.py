@@ -96,7 +96,7 @@ def save_result(group, mode, parameters, result, editor_dir, request_timestamp, 
             f"discussion_comment: {identifiers[1]}\n"
             f"data: {report_date}\n"
             'title: "Отчет: чтение комментария"\n'
-            f'resource: "https://github.com/{OWNER}/{REPOSITORY}/discussions/{identifiers[0]}#discussioncomment-{identifiers[1]}"\n'
+            f'resource: "https://github.com/eaststandart/eaststandart.github.io/discussions/{identifiers[0]}#discussioncomment-{identifiers[1]}"\n'
             "---\n\n"
             f"{content}"
         )

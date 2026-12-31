@@ -545,11 +545,11 @@ def run_format(teacher, token, parameters, request_timestamp):
         "## Отчёт исходного форматтера",
         "",
     ]
+    report_lines.extend([
+        "| Файл в /prepublish/ | Markdown текущий | Markdown обработаный |",
+        "|---|---|---|",
+    ])
     if file_results:
-        report_lines.extend([
-            "| Файл в /prepublish/ | Markdown текущий | Markdown обработаный |",
-            "|---|---|---|",
-        ])
         for result in sorted(
             file_results,
             key=lambda result: tuple(
@@ -561,11 +561,18 @@ def run_format(teacher, token, parameters, request_timestamp):
                 + f" | {result['current_display']} "
                 + f" | {result['after_processing']} |"
             )
-        report_lines.append("")
+    else:
+        report_lines.append(
+            "| Файлы не созданы | без изменений | без изменений |"
+        )
+    report_lines.append("")
+    if not file_results:
+        report_lines.extend([
+            "Изменений нет, подготовленный файл не создан.",
+            "",
+        ])
     if log_text:
         report_lines.extend([log_text, ""])
-    elif not file_results:
-        report_lines.extend(["Файлы для отчёта отсутствуют.", ""])
     if diagnostic_lines:
         report_lines.extend([
             "### Диагностика",

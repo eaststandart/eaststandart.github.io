@@ -534,6 +534,18 @@ def run_format(teacher, token, parameters, request_timestamp):
         "---",
         "### Детали отчёта",
         "",
+        f"- Преподаватель: {teacher}",
+        f"- Область: {scope_label}",
+        f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
+        f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
+        formatter_stats.get("Проверено комментариев", ""),
+        f"- Изменения не требуются. Файлов: {unchanged_without_file}",
+        formatter_stats.get("Комментариев с предлагаемыми изменениями", ""),
+        formatter_stats.get("Создано новых подготовленных файлов", ""),
+        formatter_stats.get("Обновлено существующих подготовленных файлов", ""),
+        formatter_stats.get("Изображений для форматирования", ""),
+        formatter_stats.get("Ссылок на видео для форматирования", ""),
+        "",
         "| Файл | Markdown текущий | Markdown обработаный |",
         "|---|---|---|",
     ]
@@ -554,21 +566,7 @@ def run_format(teacher, token, parameters, request_timestamp):
             + f" | {result['current_display']} "
             + f" | {result['after_processing']} |"
         )
-    report_lines.extend([
-        "",
-        f"- Преподаватель: {teacher}",
-        f"- Область: {scope_label}",
-        f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
-        f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
-        formatter_stats.get("Проверено комментариев", ""),
-        f"- Изменения не требуются. Файлов: {unchanged_without_file}",
-        formatter_stats.get("Комментариев с предлагаемыми изменениями", ""),
-        formatter_stats.get("Создано новых подготовленных файлов", ""),
-        formatter_stats.get("Обновлено существующих подготовленных файлов", ""),
-        formatter_stats.get("Изображений для форматирования", ""),
-        formatter_stats.get("Ссылок на видео для форматирования", ""),
-        "",
-    ])
+    report_lines.append("")
     if diagnostic_lines:
         report_lines.extend([
             "### Диагностика",

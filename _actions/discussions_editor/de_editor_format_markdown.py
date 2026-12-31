@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Получение и обработка Markdown комментариев GitHub Discussions."""
+"""
+@module  de_editor_format_markdown.py
+@about   Получение и обработка Markdown комментариев GitHub Discussions.
+@purpose Получает комментарии и выполняет обработку Markdown, изображений и видеоссылок.
+@author  EastLab
+@version 1.0.0
+"""
 
 import re
 import requests

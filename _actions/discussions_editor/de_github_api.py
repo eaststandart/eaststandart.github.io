@@ -43,6 +43,7 @@ def request(method, url, token=None, *, retry_safe=None, **kwargs):
     if retry_safe is None:
         retry_safe = method == "GET"
 
+    check_status = kwargs.pop("check_status", True)
     headers = dict(kwargs.pop("headers", {}) or {})
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -74,7 +75,9 @@ def request(method, url, token=None, *, retry_safe=None, **kwargs):
 
         if retry_safe and _is_retryable_response(response):
             if attempt >= attempts - 1:
-                response.raise_for_status()
+                if check_status:
+                    response.raise_for_status()
+                return response
             delay = RETRY_DELAYS_SECONDS[attempt]
             print(
                 f"[de_github_api] GitHub API вернул HTTP "
@@ -86,7 +89,8 @@ def request(method, url, token=None, *, retry_safe=None, **kwargs):
             time.sleep(delay)
             continue
 
-        response.raise_for_status()
+        if check_status:
+            response.raise_for_status()
         return response
 
     raise requests.RequestException("Не удалось выполнить запрос к GitHub API.")

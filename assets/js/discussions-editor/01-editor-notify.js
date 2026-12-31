@@ -108,8 +108,40 @@ function setEditorFormLock(isLocked) {
   setEditorOperationLock(window.editorFormLocked);
 }
 
+// Очищает все поля и внутреннее состояние выбранного режима.
+function clearEditorModeInputs() {
+  const readCommentCheckbox = document.getElementById("editor-field-format-read-comment");
+  if (readCommentCheckbox?.checked && typeof setEditorReadCommentMode === "function") {
+    setEditorReadCommentMode(false);
+  }
+
+  [
+    document.getElementById("editor-reference-container"),
+    document.getElementById("request-form-container")
+  ].filter(Boolean).forEach(container => {
+    container.querySelectorAll("input, select, textarea").forEach(field => {
+      if (field.type === "checkbox" || field.type === "radio") {
+        field.checked = false;
+      } else if (field.tagName === "SELECT") {
+        field.selectedIndex = 0;
+        field.classList.add("is-placeholder");
+      } else {
+        field.value = "";
+      }
+    });
+  });
+
+  selectedEditorPublishManifest = null;
+  selectedEditorFormatManifest = null;
+  selectedEditorFormatTargetIncluded = false;
+  editorPublishBaselinePublished = false;
+  editorPublishBotBeforeDelete = null;
+  if (typeof removeEditorContentBlock === "function") removeEditorContentBlock();
+}
+
 // Сбрасывает выбор и параметры после успешно отправленного запроса.
 function resetEditorForm() {
+  clearEditorModeInputs();
   selectedEditorGroup = "";
   selectedEditorMode = "";
   restoreEditorSubmitButton();
@@ -124,48 +156,41 @@ function resetEditorForm() {
     modeSelect.selectedIndex = 0;
     modeSelect.classList.add("is-placeholder");
     modeSelect.disabled = true;
-    if (window.editorFormLocked && modeSelect.hasAttribute("data-lock-disabled")) {
-      modeSelect.dataset.lockDisabled = "1";
-    }
   }
 
   const requestContainer = document.getElementById("request-form-container");
   if (requestContainer) requestContainer.innerHTML = "";
 
   const submitButton = document.getElementById("submit-btn");
-  if (submitButton) {
-    submitButton.disabled = true;
-    if (window.editorFormLocked && submitButton.hasAttribute("data-lock-disabled")) {
-      submitButton.dataset.lockDisabled = "1";
-    }
-  }
+  if (submitButton) submitButton.disabled = true;
 }
 
-// Завершает успешную отправку: показывает уведомление, сбрасывает форму и возвращает статус преподавателя.
+// Завершает успешную отправку: очищает параметры, сохраняет выбранный режим и возвращает статус преподавателя.
 async function finishEditorFormOperation(preserveSelection = false) {
   const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
   await wait(2000);
 
   const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  const completedMode = selectedEditorMode;
+
+  setEditorFormLock(false);
+
   if (preserveSelection) {
-    const completedMode = selectedEditorMode;
+    clearEditorModeInputs();
     if (completedMode && typeof renderEditorModeFields === "function") {
       renderEditorModeFields(completedMode);
     }
     if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
-    setEditorFormLock(false);
     updateEditorSubmitAvailability();
     return;
   }
 
-  const completedMode = selectedEditorMode;
   resetEditorForm();
   await wait(2000);
 
   if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
 
-  setEditorFormLock(false);
   if (typeof initDiscussionsEditor === "function") initDiscussionsEditor();
 
   const modeSelect = document.getElementById("editor-mode");

@@ -350,7 +350,18 @@ function renderEditorModeFields(mode) {
   [requestForm, referenceForm].forEach(container => {
     container.querySelectorAll("input, select, textarea").forEach(field => {
       field.addEventListener("input", updateEditorSubmitAvailability);
-      field.addEventListener("change", updateEditorSubmitAvailability);
+      field.addEventListener("change", () => {
+        updateEditorSubmitAvailability();
+        if (
+          field.id === "editor-field-value" &&
+          selectedEditorGroup === "replacer" &&
+          field.value &&
+          document.querySelector("#notification .notify-flex-content span")?.textContent === "Поиск не выбран"
+        ) {
+          const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+          if (teacher) showNotify("Преподаватель: " + teacher, "info");
+        }
+      });
     });
   });
   updateEditorSubmitAvailability();
@@ -1169,7 +1180,11 @@ function updateEditorSubmitAvailability() {
   if (!button || !form || selectedEditorMode === "publish") return;
 
   const referenceForm = document.getElementById("editor-reference-container");
-  const invalidField = form.querySelector(":invalid") || referenceForm.querySelector(":invalid");
+  const searchField = selectedEditorGroup === "replacer"
+    ? document.getElementById("editor-field-value")
+    : null;
+  const invalidField = Array.from(form.querySelectorAll(":invalid"))
+    .find(field => field !== searchField) || referenceForm.querySelector(":invalid");
   const discussionField = referenceForm.querySelector('[name="discussion_number"]');
   const commentField = referenceForm.querySelector('[name="comment_id"]');
   const invalidReference = commentField && commentField.value.trim() &&

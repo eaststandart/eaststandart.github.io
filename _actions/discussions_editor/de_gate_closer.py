@@ -31,8 +31,8 @@ REQUEST_NAME_PATTERN = re.compile(
 )
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 RESULT_PATH_PATTERN = re.compile(
-    r"^_discussions/(?:replacer/replacer-(?:build-map|preview|replace)(?:-\d+){0,2}|"
-    r"editor/editor-(?:read-comment-\d+-\d+|format(?:-\d+){0,2}))-\d+-[A-Za-z0-9-]+\.md$"
+    r"^_discussions/report/(?:replacer-(?:build-map|preview|replace)(?:-\d+){0,2}|"
+    r"editor-(?:read-comment-\d+-\d+|format(?:-\d+){0,2}))-\d+-[A-Za-z0-9-]+\.md$"
 )
 REQUEST_TIMEOUT = 30
 logger = logging.getLogger(__name__)
@@ -200,7 +200,7 @@ def close_gate(
                     raise GateCloserError(f"Некорректный исходный SHA файла {prepared_file.name}.")
 
                 current_url = (
-                    f"{API_BASE}/contents/_discussions/editor/prepublish/"
+                    f"{API_BASE}/contents/_discussions/prepublish/"
                     f"{quote(prepared_file.name, safe='')}?ref={parent_sha}"
                 )
                 try:
@@ -239,7 +239,7 @@ def close_gate(
                         f"GitHub не вернул SHA файла {prepared_file.name}."
                     )
                 tree_entries.append({
-                    "path": f"_discussions/editor/prepublish/{prepared_file.name}",
+                    "path": f"_discussions/prepublish/{prepared_file.name}",
                     "mode": "100644",
                     "type": "blob",
                     "sha": prepared_blob,

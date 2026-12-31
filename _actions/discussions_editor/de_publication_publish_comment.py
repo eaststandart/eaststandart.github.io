@@ -187,7 +187,7 @@ def update_comment(token, node_id, body):
 
 
 def archive_manifest(filename, output_sha, content, token):
-    destination = f"_discussions/editor/published/{filename}"
+    destination = f"_discussions/published/{filename}"
     ref = api_request("GET", f"{SOURCE_API}/git/ref/heads/{BRANCH}", token).json()
     parent_sha = ref["object"]["sha"]
     commit = api_request("GET", f"{SOURCE_API}/git/commits/{parent_sha}", token).json()
@@ -263,7 +263,7 @@ def publish_manifest(filename):
 
     if source_response.status_code == 404:
         archive_url = (
-            f"{SOURCE_API}/contents/_discussions/editor/published/"
+            f"{SOURCE_API}/contents/_discussions/published/"
             f"{quote(filename, safe='')}?ref={BRANCH}"
         )
         archived = requests.get(
@@ -277,7 +277,7 @@ def publish_manifest(filename):
         )
         if archived.status_code == 200:
             print(f"[de_publication_publish_comment] Манифест {filename} уже находится в published; повторный запуск завершён без изменений.")
-            return f"_discussions/editor/published/{filename}"
+            return f"_discussions/published/{filename}"
         raise PublishError(
             f"Манифест {filename} отсутствует в _output и не найден в published."
         )

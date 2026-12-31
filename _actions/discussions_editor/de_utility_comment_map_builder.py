@@ -535,6 +535,36 @@ def build_occurrence_map(
                     )
 
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    if "\n" in search_text:
+        fence = "`" * max(
+            3,
+            max(
+                (len(match) for match in re.findall(r"`+", search_text)),
+                default=0,
+            ) + 1,
+        )
+        search_text_header = [
+            "- Поисковый текст:",
+            fence,
+            search_text,
+            fence,
+            "- Условия поиска: без учёта регистра; учитываются и вхождения внутри других слов.",
+        ]
+    else:
+        delimiter = "`" * max(
+            1,
+            max(
+                (len(match) for match in re.findall(r"`+", search_text)),
+                default=0,
+            ) + 1,
+        )
+        search_text_header = [
+            (
+                f"- Поисковый текст: {delimiter}{markdown_cell(search_text)}"
+                f"{delimiter} (без учёта регистра; учитываются и вхождения "
+                "внутри других слов)"
+            )
+        ]
     header = [
         "# Карта совпадений в GitHub Discussions",
         "",
@@ -548,10 +578,7 @@ def build_occurrence_map(
             )
         ),
         f"- Формат поиска: {text_mode}",
-        (
-            f"- Поисковый текст: {markdown_cell(search_text)} "
-            "(без учёта регистра; учитываются и вхождения внутри других слов)"
-        ),
+        *search_text_header,
         f"- Сформировано: {generated_at}",
         f"- Проверено дискуссий: {discussion_count}",
         f"- Проверено комментариев: {comment_count}",

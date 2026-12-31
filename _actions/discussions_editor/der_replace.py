@@ -282,7 +282,7 @@ def write_all_preview_report(results, search_text, text_mode):
     lines = [
         "---",
         f"repo: {REPOSITORY}",
-        'title: "Отчет: предварительный просмотр замены",'
+        'title: "Отчет: предварительный просмотр замены"',
         f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "---",
         "### Детали отчёта",
@@ -361,7 +361,7 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
     lines = [
         "---",
         f"repo: {REPOSITORY}",
-        'title: "Отчет: замена текста",'
+        'title: "Отчет: замена текста"',
         f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "---",
         "### Детали отчёта",

@@ -396,7 +396,7 @@ def matching_rows(
                 comment_url=url or "",
             )
         rows.append(
-            "| {discussion} | {kind} | {excerpt} |".format(
+            "| {discussion} | {kind} | 1 | {excerpt} | — |".format(
                 discussion=discussion_link,
                 kind=markdown_cell(object_type),
                 excerpt=markdown_cell(excerpt),
@@ -566,9 +566,13 @@ def build_occurrence_map(
             )
         ]
     header = [
-        "# Карта совпадений в GitHub Discussions",
+        "---",
+        f"repo: {OWNER}/{REPOSITORY}",
+        "title: Отчёт о построении карты совпадений",
+        f"data: {generated_at}",
+        "---",
+        "### Параметры отчёта",
         "",
-        f"- Репозиторий: {OWNER}/{REPOSITORY}",
         (
             "- Область поиска: "
             + (
@@ -579,21 +583,19 @@ def build_occurrence_map(
         ),
         f"- Формат поиска: {text_mode}",
         *search_text_header,
-        f"- Сформировано: {generated_at}",
         f"- Проверено дискуссий: {discussion_count}",
         f"- Проверено комментариев: {comment_count}",
         f"- Проверено ответов: {reply_count}",
         f"- Найдено вхождений: {len(rows)}",
         "",
-        "",
-        "| Дискуссия | Найдено в | Фрагмент текста |",
-        "|---|---|---|",
+        "| Дискуссия | Найдено в | Совпадений | Фрагмент текста | После обработки |",
+        "|---|---|---:|---|---|",
     ]
     content = "\n".join(
         header
         + (
             rows
-            or ["| — | Совпадений не найдено | — |"]
+            or ["| — | Совпадений не найдено | 0 | — | — |"]
         )
     ) + "\n"
 

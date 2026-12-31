@@ -549,7 +549,7 @@ def run_format(teacher, token, parameters, request_timestamp):
         f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
         f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
         f"- Новых или обновлённых файлов: {len(changed_files)}",
-        f"- Файлов не создано, так как изменения не требуются: {unchanged_without_file}",
+        f"- Изменения не требуются. Файлов: {unchanged_without_file}",
         "- Комментарии GitHub не публиковались.",
         "",
         "## Отчёт исходного форматтера",

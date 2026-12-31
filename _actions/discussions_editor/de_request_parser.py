@@ -32,7 +32,7 @@ MODE_GROUPS = {
     "preview": "replacer",
     "replace": "replacer",
     "build-map": "utility",
-    "read-comment": "utility",
+    "read-comment": ("utility", "replacer"),
     "format": "editor",
     "publish": "editor",
 }
@@ -151,7 +151,8 @@ def collect_request():
     mode = request.get("mode")
     if not isinstance(group, str) or not isinstance(mode, str):
         raise RequestDataError("Запрос должен содержать group и mode.")
-    if MODE_GROUPS.get(mode) != group:
+    allowed_groups = MODE_GROUPS.get(mode)
+    if group not in (allowed_groups if isinstance(allowed_groups, tuple) else (allowed_groups,)):
         raise RequestDataError(
             f"Режим {mode!r} не относится к группе {group!r}."
         )

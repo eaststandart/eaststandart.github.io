@@ -421,6 +421,11 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
         })
         return "updated"
     if updated == item["body"]:
+        file_results.append({
+            "path": f"Комментарий {number}-{comment_id}",
+            "current_display": "",
+            "after_processing": "",
+        })
         return "unchanged"
     path.write_text("\n".join(lines), encoding="utf-8")
     print(f"Created: {path}")
@@ -532,6 +537,10 @@ def run_format(teacher, token, parameters, request_timestamp):
     ]
     log_text = translate_formatter_log("\n".join(formatter_lines))
     fence = chr(96) * 3
+    unchanged_without_file = sum(
+        1 for result in file_results
+        if result["path"].startswith("Комментарий ")
+    )
     report_lines = [
         "# Форматирование комментариев",
         "",
@@ -540,32 +549,14 @@ def run_format(teacher, token, parameters, request_timestamp):
         f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
         f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
         f"- Новых или обновлённых файлов: {len(changed_files)}",
+        f"- Изменения не требуются. Файлов: {unchanged_without_file}",
         "- Комментарии GitHub не публиковались.",
         "",
         "## Отчёт исходного форматтера",
         "",
     ]
-    if file_results:
-        report_lines.extend([
-            "| Файл в /prepublish/ | Markdown текущий | Markdown обработаный |",
-            "|---|---|---|",
-        ])
-        for result in sorted(
-            file_results,
-            key=lambda result: tuple(
-                map(int, re.search(r"discussion-(\d+)-(\d+)-", result["path"]).groups())
-            ),
-        ):
-            report_lines.append(
-                f"| " + chr(96) + result["path"].rsplit("/", 1)[-1] + chr(96)
-                + f" | {result['current_display']} "
-                + f" | {result['after_processing']} |"
-            )
-        report_lines.append("")
     if log_text:
         report_lines.extend([log_text, ""])
-    elif not file_results:
-        report_lines.extend(["Файлы для отчёта отсутствуют.", ""])
     if diagnostic_lines:
         report_lines.extend([
             "### Диагностика",

@@ -11,10 +11,11 @@
 import contextlib
 import os
 import re
+import de_github_api
 import sys
 from datetime import datetime, timezone
 
-import requests
+import de_github_api
 
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
@@ -38,11 +39,8 @@ def graphql_request(token, query, variables):
         "User-Agent": "GitHub-Discussion-Phrase-Replacer",
     }
     try:
-        response = requests.post(
-            GRAPHQL_URL,
-            json={"query": query, "variables": variables},
-            headers=headers,
-            timeout=REQUEST_TIMEOUT,
+        response = de_github_api.graphql_response(
+            token, query, variables, "GitHub-Discussion-Phrase-Replacer"
         )
         response.raise_for_status()
     except requests.RequestException as error:

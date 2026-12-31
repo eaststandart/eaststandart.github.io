@@ -417,7 +417,7 @@ def current_display_matches(existing, body):
     section_pattern = re.compile(
         r"(### Текущее отображение[ \t]*\n[ \t]*\n)"
         r"(.*?)"
-        r"(\n[ \t]*\n### После обработки)",
+        r"(\n[ \t]*\n### (?:Markdown обработаный|После обработки))",
         re.S,
     )
     match = section_pattern.search(existing)

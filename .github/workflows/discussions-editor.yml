@@ -10,7 +10,7 @@ name: EastLab Discussions Editor Receiver
 
 on:
   repository_dispatch:
-    types: [editor-notify, editor-publish-notify]
+    types: [editor-notify]
 
 permissions:
   contents: write
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   process-json-request:
-    if: github.event_name == 'repository_dispatch' && github.event.action == 'editor-notify'
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'editor-notify' && contains(github.event.client_payload, 'request_file')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -65,7 +65,7 @@ jobs:
         run: python _actions/discussions_editor/de_gate_closer.py
 
   publish-editor-comment:
-    if: github.event_name == 'repository_dispatch' && github.event.action == 'editor-publish-notify'
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'editor-notify' && contains(github.event.client_payload, 'manifest_file')
     runs-on: ubuntu-latest
     permissions:
       contents: read

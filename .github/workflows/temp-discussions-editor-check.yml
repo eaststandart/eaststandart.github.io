@@ -1,4 +1,4 @@
-name: Temporary Discussions Editor Checks (triggered by file update)
+name: Temporary Discussions Editor Checks (corrected paths)
 
 on:
   push:
@@ -34,9 +34,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check Python syntax
+      - name: Check site Python syntax
         working-directory: site
-        run: python -m py_compile _actions/discussions_editor/*.py processor/_actions/discussions_editor_dispatcher.py
+        run: python -m py_compile _actions/discussions_editor/*.py
+      - name: Check processor Python syntax
+        working-directory: processor
+        run: python -m py_compile _actions/discussions_editor_dispatcher.py
       - name: Check JavaScript syntax
         working-directory: site
         run: |

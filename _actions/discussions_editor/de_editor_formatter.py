@@ -415,7 +415,7 @@ def markdown_code_block(value):
 def current_display_matches(existing, body):
     """Сравнивает отображение комментария без учёта завершающих переводов строк."""
     section_pattern = re.compile(
-        r"(### Текущее отображение[ \t]*\n[ \t]*\n)"
+        r"(### (?:Markdown текущий|Текущее отображение)[ \t]*\n[ \t]*\n)"
         r"(.*?)"
         r"(\n[ \t]*\n### (?:Markdown обработаный|После обработки))",
         re.S,
@@ -440,9 +440,9 @@ def current_display_matches(existing, body):
 
 def update_current_display(existing, body):
     section_pattern = re.compile(
-        r"(### Текущее отображение[ \t]*\n[ \t]*\n)"
+        r"(### (?:Markdown текущий|Текущее отображение)[ \t]*\n[ \t]*\n)"
         r"(.*?)"
-        r"(\n[ \t]*\n### После обработки)",
+        r"(\n[ \t]*\n### (?:Markdown обработаный|После обработки))",
         re.S,
     )
     match = section_pattern.search(existing)

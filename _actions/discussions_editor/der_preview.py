@@ -257,7 +257,7 @@ def report_code_lines(value):
     return lines
 
 
-def write_all_preview_report(results, search_text, text_mode):
+def write_all_preview_report(results, search_text, replacement_text, text_mode):
     total_objects = 0
     total_occurrences = 0
     discussions_with_matches = 0
@@ -293,6 +293,12 @@ def write_all_preview_report(results, search_text, text_mode):
         "  ```text",
         *[f"  {line}" for line in report_code_lines(normalized_search)],
         "  ```",
+        *([f"- Текст для замены: {replacement_text_label(replacement_text)}"] if replacement_text == "" else [
+            "- Текст для замены:",
+            "  ```text",
+            *[f"  {line}" for line in report_code_lines(replacement_text)],
+            "  ```",
+        ]),
         f"- Проверено дискуссий: {len(results)}",
         f"- Дискуссий с совпадениями: {discussions_with_matches}",
         f"- Объектов с совпадениями: {total_objects}",
@@ -305,13 +311,15 @@ def write_all_preview_report(results, search_text, text_mode):
     for discussion, matched in matched_by_discussion:
         for item in matched:
             count = count_matches(item["body"], search_text, text_mode)
+            before, after = replacement_contexts(
+                item["body"], search_text, replacement_text, text_mode
+            )
             lines.append(
-                "| {discussion} | {found_in} | {excerpt} | Не изменялось |".format(
+                "| {discussion} | {found_in} | {before} | {after} |".format(
                     discussion=discussion_cell(discussion["number"], item),
                     found_in=found_in_cell(item, count),
-                    excerpt=markdown_cell(
-                        excerpt_for(item["body"], search_text, text_mode)
-                    ),
+                    before=markdown_cell(before),
+                    after=markdown_cell(after),
                 )
             )
 
@@ -447,7 +455,7 @@ def process_all(token, search_text, replacement_text, apply, text_mode):
             replacements += count
 
     if not apply:
-        write_all_preview_report(results, search_text, text_mode)
+        write_all_preview_report(results, search_text, replacement_text, text_mode)
         return
 
     remaining = 0
@@ -520,7 +528,16 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Объектов с совпадениями: {len(matched)}",
         f"- Совпадений до операции: {total_matches}",
     ]
-    if mode != "preview":
+    if mode == "preview":
+        lines.extend([
+            *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
+                "- Текст для замены:",
+                "  ```text",
+                *[f"  {line}" for line in report_code_lines(REPLACEMENT_PHRASE)],
+                "  ```",
+            ]),
+        ])
+    else:
         lines.extend([
             *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
                 "- Текст для замены:",
@@ -539,19 +556,10 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
     if matched:
         for item in matched:
             count = count_matches(item["body"], TARGET_PHRASE, text_mode)
-            if mode == "preview":
-                lines.append(
-                    "| {discussion} | {found_in} | {excerpt} | Не изменялось (предварительный просмотр) |".format(
-                        discussion=discussion_cell(number, item),
-                        found_in=found_in_cell(item, count),
-                        excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE, text_mode)),
-                    )
-                )
-            else:
-                before, after = replacement_contexts(
+            before, after = replacement_contexts(
                     item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
                 )
-                lines.append(
+            lines.append(
                     "| {discussion} | {found_in} | {before} | {after} |".format(
                         discussion=discussion_cell(number, item),
                         found_in=found_in_cell(item, count),
@@ -730,6 +738,7 @@ def _run_operation(
 def run_preview(
     token,
     search_text,
+    replacement_text=None,
     text_mode="string",
     discussion_number=None,
     comment_id=None,
@@ -739,6 +748,7 @@ def run_preview(
         mode="preview",
         token=token,
         search_text=search_text,
+        replacement_text=replacement_text,
         text_mode=text_mode,
         discussion_number=discussion_number,
         comment_id=comment_id,

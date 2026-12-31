@@ -14,13 +14,13 @@ import os
 import sys
 from pathlib import Path
 
-import de_editor_read_comment
-import de_editor_format_comment
-import de_replacer_preview
-import de_replacer_replace
+import dee_read_comment
+import dee_format_comment
+import der_preview
+import der_replace
 import de_request_parser
 import de_result_saver
-import de_replacer_comment_map_builder
+import der_mapper
 
 
 LOGGER_NAME = "discussions_editor"
@@ -112,9 +112,9 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
         )
 
         if operation == "replacer" and mode == "build-map":
-            result = de_replacer_comment_map_builder.run_build_map(mode, token, **parameters)
+            result = der_mapper.run_build_map(mode, token, **parameters)
         elif operation == "replacer" and mode == "preview":
-            result = de_replacer_preview.run_preview(
+            result = der_preview.run_preview(
                 token=token,
                 search_text=parameters.get("search_text"),
                 text_mode=parameters.get("text_mode", "string"),
@@ -122,7 +122,7 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
                 comment_id=parameters.get("comment_id"),
             )
         elif operation == "replacer" and mode == "replace":
-            result = de_replacer_replace.run_replace(
+            result = der_replace.run_replace(
                 token=token,
                 search_text=parameters.get("search_text"),
                 replacement_text=parameters.get("replacement_text"),
@@ -131,32 +131,32 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
                 comment_id=parameters.get("comment_id"),
             )
         elif mode == "read-comment":
-            result = de_editor_read_comment.run_read_comment(token, **parameters)
+            result = dee_read_comment.run_read_comment(token, **parameters)
         else:
-            result = de_editor_format_comment.run_format(
+            result = dee_format_comment.run_format(
                 teacher,
                 token.strip(),
                 parameters,
                 request_timestamp,
             )
 
-    except de_replacer_comment_map_builder.ReplacerMapError as error:
+    except der_mapper.ReplacerMapError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error
-    except de_replacer_preview.ReplacementError as error:
+    except der_preview.ReplacementError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error
-    except de_replacer_replace.ReplacementError as error:
+    except der_replace.ReplacementError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error
-    except de_editor_format_comment.EditorError as error:
+    except dee_format_comment.EditorError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error
-    except de_editor_read_comment.EditorError as error:
+    except dee_read_comment.EditorError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error

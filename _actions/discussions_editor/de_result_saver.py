@@ -90,11 +90,11 @@ def save_result(group, mode, parameters, result, editor_dir, request_timestamp, 
         ]
         report_date = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
         content = (
-            "---\\n"
-            "repo: eaststandart.github.io\\n"
-            'title: "Отчет: чтение комментария"\\n'
-            f"data: {report_date}\\n"
-            "---\\n\\n"
+            "---\n"
+            "repo: eaststandart.github.io\n"
+            'title: "Отчет: чтение комментария"\n'
+            f"data: {report_date}\n"
+            "---\n\n"
             f"{content}"
         )
     elif group == "replacer":

@@ -12,6 +12,7 @@ import contextlib
 import os
 import re
 import de_github_api
+import requests
 import sys
 from datetime import datetime, timezone
 

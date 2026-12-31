@@ -32,7 +32,7 @@ EDITOR_DIR = Path("_actions/discussions_editor")
 RESULT_DIR = Path("_editor")
 
 REPLACER_PARAMETERS = {
-    "build-map": {
+    "mapper": {
         "search_text": "--search-text",
         "text_mode": "--text-mode",
         "discussion_number": "--discussion-number",
@@ -112,8 +112,8 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
             mode,
         )
 
-        if operation == "replacer" and mode == "build-map":
-            result = der_mapper.run_build_map(mode, token, **parameters)
+        if operation == "replacer" and mode == "mapper":
+            result = der_mapper.run_mapper(mode, token, **parameters)
         elif operation == "replacer" and mode == "preview":
             result = der_preview.run_preview(
                 token=token,

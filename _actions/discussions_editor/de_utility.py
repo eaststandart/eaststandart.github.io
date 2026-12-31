@@ -148,7 +148,6 @@ def build_argument_parser():
         default=None,
     )
     parser.add_argument("--discussion-number", type=positive_integer)
-    parser.add_argument("--comment-id", type=positive_integer)
     return parser
 
 

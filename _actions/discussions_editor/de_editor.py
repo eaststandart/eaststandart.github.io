@@ -625,7 +625,7 @@ def run_read_comment(token, discussion_number, comment_id):
         if isinstance(value, bool) or not re.fullmatch(r"\d+", str(value)):
             raise EditorError(f"{name} must be a positive integer.")
         number = int(value)
-        if number < 1:
+        if str(value).strip() != str(number) or number < 1:
             raise EditorError(f"{name} must be a positive integer.")
         identifiers[name] = number
 

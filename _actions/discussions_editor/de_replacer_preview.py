@@ -492,7 +492,6 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         ])
     lines.extend([
         "",
-        "Заголовок дискуссии не проверялся и не изменялся. Другие варианты написания EastLab не затрагивались.",
         "",
     ])
     if mode == "preview":

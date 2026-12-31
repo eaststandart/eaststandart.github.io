@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  de_comment_reader.py
-@about   Чтение основного комментария GitHub Discussion.
-@purpose Получает исходный Markdown комментария и его метаданные по номеру Discussion и числовому ID комментария.
+@module  de_editor_read_comment.py
+@about   Самостоятельный модуль режима Editor / read-comment.
+@purpose Проверяет параметры запроса, получает Markdown комментария GitHub Discussion и формирует результат для редактора.
 @author  EastLab
 @version 1.0.0
 """

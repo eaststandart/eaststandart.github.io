@@ -294,6 +294,7 @@ def write_all_preview_report(results, search_text, text_mode):
         "  ```text",
         *[f"  {line}" for line in report_code_lines(normalized_search)],
         "  ```",
+        "- Условия поиска: с учётом регистра.",
         f"- Проверено дискуссий: {len(results)}",
         f"- Дискуссий с совпадениями: {discussions_with_matches}",
         f"- Объектов с совпадениями: {total_objects}",

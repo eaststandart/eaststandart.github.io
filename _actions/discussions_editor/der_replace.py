@@ -544,7 +544,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
     lines = [
         "---",
         f"repo: {REPOSITORY}",
-        f"title: Отчёт о {'предварительном просмотре замены' if mode == 'preview' else 'замене текста'}",
+        f'title: "Отчет: {"предварительный просмотр замены" if mode == "preview" else "замена текста"}"',
         f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "---",
         "### Детали отчёта",

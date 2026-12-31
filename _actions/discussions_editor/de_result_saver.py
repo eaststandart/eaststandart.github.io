@@ -16,7 +16,7 @@ from pathlib import Path
 
 
 RESULT_FILES = {
-    ("replacer", "build-map"): "discussion-map.md",
+    ("replacer", "mapper"): "discussion-map.md",
     ("editor", "read-comment"): "discussion-comment.md",
     ("replacer", "preview"): "replacer-report.md",
     ("replacer", "replace"): "replacer-report.md",
@@ -100,7 +100,7 @@ def save_result(group, mode, parameters, result, editor_dir, request_timestamp, 
             identifiers.append(
                 str(_positive_integer(comment_id, "comment_id"))
             )
-    elif mode == "build-map" and discussion_number is not None:
+    elif mode == "mapper" and discussion_number is not None:
         identifiers.append(
             str(_positive_integer(discussion_number, "discussion_number"))
         )

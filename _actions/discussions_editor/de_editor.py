@@ -567,7 +567,7 @@ def run_format(teacher, token, parameters, request_timestamp):
             map(
                 int,
                 re.search(
-                    r"discussion-(\\d+)-(\\d+)",
+                    r"discussion-(\d+)-(\d+)",
                     result["path"],
                 ).groups(),
             )
@@ -593,7 +593,6 @@ def run_format(teacher, token, parameters, request_timestamp):
         formatter_stats.get("Ссылок на видео для форматирования", ""),
         "",
     ])
-    report_lines = [line for line in report_lines if line != "" or True]
     if diagnostic_lines:
         report_lines.extend([
             "### Диагностика",

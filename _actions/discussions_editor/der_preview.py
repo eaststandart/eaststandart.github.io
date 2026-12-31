@@ -300,15 +300,6 @@ def write_all_preview_report(results, search_text, text_mode):
     ]
 
     for discussion, matched in matched_by_discussion:
-        if not matched:
-            lines.append(
-                "| [{number}]({url}) | Совпадений не найдено | — | — |".format(
-                    number=discussion["number"],
-                    url=discussion.get("url", ""),
-                )
-            )
-            continue
-
         for item in matched:
             count = count_matches(item["body"], search_text, text_mode)
             lines.append(

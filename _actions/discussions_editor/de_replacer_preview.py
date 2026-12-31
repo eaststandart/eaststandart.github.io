@@ -249,60 +249,69 @@ def replace_matches(body, search_text, replacement_text, text_mode):
 
 
 def write_all_preview_report(results, search_text, text_mode):
+    total_objects = 0
+    total_occurrences = 0
+    discussions_with_matches = 0
+    matched_by_discussion = []
+
+    for discussion, targets in results:
+        matched = [
+            item for item in targets
+            if count_matches(item["body"], search_text, text_mode)
+        ]
+        occurrences = sum(
+            count_matches(item["body"], search_text, text_mode)
+            for item in matched
+        )
+        matched_by_discussion.append((discussion, matched))
+        total_objects += len(matched)
+        total_occurrences += occurrences
+        if matched:
+            discussions_with_matches += 1
+
+    normalized_search = search_text.replace("\r\n", "\n").replace("\r", "\n")
     lines = [
         "# Отчёт о замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
         "- Режим: предварительный просмотр",
         "- Область: все открытые и закрытые дискуссии",
-        f"- Искомый текст: {markdown_cell(search_text)}",
-        "- Текст для замены: не задаётся в режиме предварительного просмотра",
+        "- Искомый текст:",
+        "  ```text",
+        *[f"  {line}" for line in normalized_search.split("\n")],
+        "  ```",
         f"- Проверено дискуссий: {len(results)}",
+        f"- Дискуссий с совпадениями: {discussions_with_matches}",
+        f"- Объектов с совпадениями: {total_objects}",
+        f"- Точных совпадений: {total_occurrences}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
-        "**Режим только для чтения. Замены не выполнялись.**",
-        "",
+        "| Дискуссия | Найдено в | Как было | Как стало |",
+        "|---|---|---|---|",
     ]
-    total_objects = 0
-    total_occurrences = 0
-    discussions_with_matches = 0
-    for discussion, targets in results:
-        matched = [item for item in targets if count_matches(item["body"], search_text, text_mode)]
-        occurrences = sum(count_matches(item["body"], search_text, text_mode) for item in matched)
-        total_objects += len(matched)
-        total_occurrences += occurrences
-        if matched:
-            discussions_with_matches += 1
-        lines.extend([
-            f"- Объектов с совпадениями: {len(matched)}",
-            f"- Точных совпадений: {occurrences}",
-            "",
-            "| Дискуссия | Найдено в | Как было | Как стало |",
-            "|---|---|---|---|",
-        ])
-        for item in matched:
-            count = count_matches(item["body"], search_text, text_mode)
-            lines.append(
-                "| {discussion} | {found_in} | {excerpt} | {after} |".format(
-                    discussion=discussion_cell(discussion["number"], item),
-                    found_in=found_in_cell(item, count),
-                    excerpt=markdown_cell(excerpt_for(item["body"], search_text, text_mode)),
-                    after="Не изменялось (предварительный просмотр)",
-                )
-            )
+
+    for discussion, matched in matched_by_discussion:
         if not matched:
             lines.append(
-                "| [{number}]({url}) | Совпадений не найдено / 0 | — | — |".format(
+                "| [{number}]({url}) | Совпадений не найдено | — | — |".format(
                     number=discussion["number"],
                     url=discussion.get("url", ""),
                 )
             )
-        lines.append("")
-    lines[7:7] = [
-        f"- Дискуссий с совпадениями: {discussions_with_matches}",
-        f"- Всего объектов с совпадениями: {total_objects}",
-        f"- Всего точных совпадений: {total_occurrences}",
-    ]
+            continue
+
+        for item in matched:
+            count = count_matches(item["body"], search_text, text_mode)
+            lines.append(
+                "| {discussion} | {found_in} | {excerpt} | Не изменялось |".format(
+                    discussion=discussion_cell(discussion["number"], item),
+                    found_in=found_in_cell(item, count),
+                    excerpt=markdown_cell(
+                        excerpt_for(item["body"], search_text, text_mode)
+                    ),
+                )
+            )
+
     os.makedirs("discussion-output", exist_ok=True)
     with open(REPORT_FILE, "w", encoding="utf-8") as report:
         report.write("\n".join(lines) + "\n")
@@ -320,25 +329,36 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
         "- Режим: замена",
         "- Область: все открытые и закрытые дискуссии",
-        f"- Искомый текст: {markdown_cell(search_text)}",
-        f"- Текст для замены: {replacement_text_label(replacement_text)}",
+        "- Искомый текст:",
+        "  ```text",
+        *[f"  {line}" for line in search_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
+        "  ```",
+        *([f"- Текст для замены: {replacement_text_label(replacement_text)}"] if replacement_text == "" else [
+            "- Текст для замены:",
+            "  ```text",
+            *[f"  {line}" for line in replacement_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
+            "  ```",
+        ]),
         f"- Проверено дискуссий: {len(results)}",
         f"- Выполнено замен: {replacements}",
-        f"- Осталось старых совпадений после повторной проверки: {remaining}",
-        f"- Проверка: {'успешна' if remaining == 0 else 'НЕ ПРОЙДЕНА'}",
+        f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
         "Заменялся только указанный текст в основном сообщении, комментариях и ответах.",
         "",
     ]
-    for discussion, targets in results:
-        changed = [item for item in targets if count_matches(item["body"], search_text, text_mode)]
-        if not changed:
-            continue
+    if replacements:
         lines.extend([
             "| Дискуссия | Найдено в | Как было | Как стало |",
             "|---|---|---|---|",
         ])
+    for discussion, targets in results:
+        changed = [
+            item for item in targets
+            if count_matches(item["body"], search_text, text_mode)
+        ]
+        if not changed:
+            continue
         for item in changed:
             count = count_matches(item["body"], search_text, text_mode)
             before, after = replacement_contexts(
@@ -352,7 +372,6 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
                     after=markdown_cell(after),
                 )
             )
-        lines.append("")
     os.makedirs("discussion-output", exist_ok=True)
     with open(REPORT_FILE, "w", encoding="utf-8") as report:
         report.write("\n".join(lines) + "\n")
@@ -491,30 +510,22 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Объектов с совпадениями: {len(matched)}",
         f"- Совпадений до операции: {total_matches}",
     ]
-    if mode == "preview":
-        lines.append("- Текст для замены: не задаётся в режиме предварительного просмотра")
-        lines.append("- Изменения не выполнялись.")
-    else:
+    if mode != "preview":
         lines.extend([
-            f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}",
+            *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
+                "- Текст для замены:",
+                "  ```text",
+                *[f"  {line}" for line in REPLACEMENT_PHRASE.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
+                "  ```",
+            ]),
             f"- Выполнено замен: {replacements}",
-            f"- Осталось старых совпадений после повторной проверки: {remaining}",
-            f"- Проверка: {'успешна' if remaining == 0 else 'НЕ ПРОЙДЕНА'}",
+            f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
         ])
     lines.extend([
         "",
-        "",
+        "| Дискуссия | Найдено в | Как было | Как стало |",
+        "|---|---|---|---|",
     ])
-    if mode == "preview":
-        lines.extend([
-            "| Дискуссия | Найдено в | Как было | Как стало |",
-            "|---|---|---|---|",
-        ])
-    else:
-        lines.extend([
-            "| Дискуссия | Найдено в | Как было | Как стало |",
-            "|---|---|---|---|",
-        ])
     if matched:
         for item in matched:
             count = count_matches(item["body"], TARGET_PHRASE, text_mode)
@@ -539,22 +550,13 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
                     )
                 )
     else:
-        if mode == "preview":
-            lines.append(
-                "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено / 0 | — | — |".format(
-                    number=number,
-                    owner=OWNER,
-                    repository=REPOSITORY,
-                )
+        lines.append(
+            "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено | — | — |".format(
+                number=number,
+                owner=OWNER,
+                repository=REPOSITORY,
             )
-        else:
-            lines.append(
-                "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено / 0 | — | — |".format(
-                    number=number,
-                    owner=OWNER,
-                    repository=REPOSITORY,
-                )
-            )
+        )
 
     os.makedirs("discussion-output", exist_ok=True)
     with open(REPORT_FILE, "w", encoding="utf-8") as report:

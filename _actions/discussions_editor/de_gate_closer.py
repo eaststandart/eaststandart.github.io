@@ -26,12 +26,12 @@ BRANCH = "main"
 EDITOR_DIR = Path("_editor")
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(
-    r"^request-(replacer|editor)-(preview|replace|build-map|read-comment|format)-"
+    r"^request-(replacer|editor)-(preview|replace|mapper|read-comment|format)-"
     r"(?:(\d+)-)?(?:(\d+)-)?(\d+)-([A-Za-z0-9-]+)\.json$"
 )
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 RESULT_PATH_PATTERN = re.compile(
-    r"^_discussions/report/(?:replacer-(?:build-map|preview|replace)(?:-\d+){0,2}|"
+    r"^_discussions/report/(?:replacer-(?:mapper|preview|replace)(?:-\d+){0,2}|"
     r"editor-(?:read-comment-\d+-\d+|format(?:-\d+){0,2}))-\d+-[A-Za-z0-9-]+\.md$"
 )
 REQUEST_TIMEOUT = 30

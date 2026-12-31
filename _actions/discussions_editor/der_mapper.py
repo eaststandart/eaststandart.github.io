@@ -23,12 +23,12 @@ class ReplacerMapError(Exception):
 
 
 def _validate_parameters(mode, parameters):
-    if mode == "build-map":
+    if mode == "mapper":
         allowed = {"search_text", "text_mode", "discussion_number"}
         required = {"search_text"}
     else:
         raise ReplacerMapError(
-            "Unsupported Replacer mode. Expected build-map."
+            "Unsupported Replacer mode. Expected mapper."
         )
 
     unknown = set(parameters) - allowed
@@ -47,7 +47,7 @@ def _validate_parameters(mode, parameters):
             f"Required parameters are missing for {mode}: {names}."
         )
 
-    if mode == "build-map":
+    if mode == "mapper":
         text_mode = parameters.get("text_mode") or "string"
         if text_mode not in ("string", "multiline"):
             raise ReplacerMapError(
@@ -84,7 +84,7 @@ def _validate_positive_integer(name, value):
     return converted
 
 
-def run_build_map(mode, token, **parameters):
+def run_mapper(mode, token, **parameters):
     """
     Run one Replacer operation.
 
@@ -97,7 +97,7 @@ def run_build_map(mode, token, **parameters):
     validated = _validate_parameters(mode, parameters)
 
     try:
-        if mode == "build-map":
+        if mode == "mapper":
             content, stats = build_occurrence_map(
                 token=token,
                 search_text=validated["search_text"],
@@ -138,7 +138,7 @@ def build_argument_parser():
     parser.add_argument(
         "--mode",
         required=True,
-        choices=("build-map",),
+        choices=("mapper",),
     )
     parser.add_argument("--search-text")
     parser.add_argument(
@@ -167,7 +167,7 @@ def main(argv=None):
     }
 
     try:
-        result = run_build_map(args.mode, token, **parameters)
+        result = run_mapper(args.mode, token, **parameters)
     except ReplacerMapError as error:
         print(f"Replacer error: {error}", file=sys.stderr)
         return 1
@@ -554,7 +554,7 @@ def build_occurrence_map(
     header = [
         "---",
         f"repo: {REPOSITORY}",
-        'title: "Отчет: построение карты совпадений",'
+        'title: "Отчет: построение карты совпадений"',
         f"data: {generated_at}",
         "---",
         "### Детали отчёта",

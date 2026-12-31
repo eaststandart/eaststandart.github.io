@@ -340,7 +340,7 @@ function appendEditorReplacerFlags() {
 function renderEditorModeFields(mode) {
   restoreEditorSubmitButton();
   document.querySelector("#editor-parameters-block .section-title-clean").textContent =
-    ["preview", "replace", "build-map"].includes(mode)
+    ["preview", "replace", "mapper"].includes(mode)
       ? "2. Ввод текста"
       : "2. Параметры режима";
   const commonFields = [
@@ -353,7 +353,7 @@ function renderEditorModeFields(mode) {
     replace: commonFields.concat([
       { label: "", name: "replacement_text", type: "textarea", options: { placeholder: "Введите текст для замены..." } }
     ]),
-    "build-map": commonFields,
+    "mapper": commonFields,
     "read-comment": [
       { type: "discussion-reference", options: { required: true } }
     ],
@@ -375,7 +375,7 @@ function renderEditorModeFields(mode) {
   const referenceOptions = (forms[mode] || []).find(field => field.type === "discussion-reference")?.options || {};
   configureEditorDiscussionReferenceField(mode === "publish"
     ? { dateField: true, readOnly: true }
-    : mode === "build-map"
+    : mode === "mapper"
       ? { ...referenceOptions, commentReadOnly: true }
       : referenceOptions);
 
@@ -399,7 +399,7 @@ function renderEditorModeFields(mode) {
     appendEditorFormatFlags();
   }
 
-  if (["preview", "replace", "build-map"].includes(mode)) {
+  if (["preview", "replace", "mapper"].includes(mode)) {
     const searchTextField = document.getElementById("editor-field-search_text");
     searchTextField.required = true;
   }

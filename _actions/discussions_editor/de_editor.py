@@ -631,7 +631,7 @@ def run_read_comment(token, discussion_number, comment_id):
 
     try:
         content, metadata = read_one_comment(
-            token=token,
+            token=token.strip(),
             discussion_number=identifiers["discussion_number"],
             comment_id=identifiers["comment_id"],
         )

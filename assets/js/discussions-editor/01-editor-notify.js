@@ -149,6 +149,10 @@ async function finishEditorFormOperation(preserveSelection = false) {
 
   const teacher = localStorage.getItem("github_discussions_editor_logged_user");
   if (preserveSelection) {
+    const completedMode = selectedEditorMode;
+    if (completedMode && typeof renderEditorModeFields === "function") {
+      renderEditorModeFields(completedMode);
+    }
     if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
     setEditorFormLock(false);
     updateEditorSubmitAvailability();

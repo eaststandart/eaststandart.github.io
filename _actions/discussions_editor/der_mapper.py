@@ -396,7 +396,7 @@ def matching_rows(
                 comment_url=url or "",
             )
         rows.append(
-            "| {discussion} | {kind} | 1 | {excerpt} | — |".format(
+            "| {discussion} | {kind} | {excerpt} |".format(
                 discussion=discussion_link,
                 kind=markdown_cell(object_type),
                 excerpt=markdown_cell(excerpt),
@@ -588,14 +588,14 @@ def build_occurrence_map(
         f"- Проверено ответов: {reply_count}",
         f"- Найдено вхождений: {len(rows)}",
         "",
-        "| Дискуссия | Найдено в | Совпадений | Фрагмент текста | После обработки |",
-        "|---|---|---:|---|---|",
+        "| Дискуссия | Найдено в | Фрагмент текста |",
+        "|---|---|---|",
     ]
     content = "\n".join(
         header
         + (
             rows
-            or ["| — | Совпадений не найдено | 0 | — | — |"]
+            or ["| — | Совпадений не найдено | — |"]
         )
     ) + "\n"
 

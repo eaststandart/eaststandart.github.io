@@ -15,7 +15,8 @@ import sys
 from pathlib import Path
 
 import de_editor
-import de_replacer
+import de_replacer_preview
+import de_replacer_replace
 import de_request_parser
 import de_result_saver
 import de_utility_comment_map_builder
@@ -117,9 +118,16 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
 
         if operation == "utility":
             result = de_utility_comment_map_builder.run_utility(mode, token, **parameters)
-        elif operation == "replacer":
-            result = de_replacer.run_replacer(
-                mode=mode,
+        elif operation == "replacer" and mode == "preview":
+            result = de_replacer_preview.run_preview(
+                token=token,
+                search_text=parameters.get("search_text"),
+                text_mode=parameters.get("text_mode", "string"),
+                discussion_number=parameters.get("discussion_number"),
+                comment_id=parameters.get("comment_id"),
+            )
+        elif operation == "replacer" and mode == "replace":
+            result = de_replacer_replace.run_replace(
                 token=token,
                 search_text=parameters.get("search_text"),
                 replacement_text=parameters.get("replacement_text"),
@@ -141,7 +149,11 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error
-    except de_replacer.ReplacementError as error:
+    except de_replacer_preview.ReplacementError as error:
+        raise DispatcherError(
+            f"Операция {group}/{mode} завершилась с ошибкой: {error}"
+        ) from error
+    except de_replacer_replace.ReplacementError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error

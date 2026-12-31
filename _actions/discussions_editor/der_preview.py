@@ -280,9 +280,13 @@ def write_all_preview_report(results, search_text, text_mode):
 
     normalized_search = REPORT_SEARCH_TEXT.replace("\r\n", "\n").replace("\r", "\n")
     lines = [
-        "# Отчёт о замене в GitHub Discussions",
+        "---",
+        f"repo: {OWNER}/{REPOSITORY}",
+        "title: Отчёт о предварительном просмотре замены",
+        f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        "---",
+        "### Параметры отчёта",
         "",
-        f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
         "- Режим: предварительный просмотр",
         "- Область: все открытые и закрытые дискуссии",
         "- Искомый текст:",
@@ -293,19 +297,19 @@ def write_all_preview_report(results, search_text, text_mode):
         f"- Дискуссий с совпадениями: {discussions_with_matches}",
         f"- Объектов с совпадениями: {total_objects}",
         f"- Точных совпадений: {total_occurrences}",
-        f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
-        "| Дискуссия | Найдено в | Как было | Как стало |",
-        "|---|---|---|---|",
+        "| Дискуссия | Найдено в | Совпадений | Фрагмент текста | После обработки |",
+        "|---|---|---:|---|---|",
     ]
 
     for discussion, matched in matched_by_discussion:
         for item in matched:
             count = count_matches(item["body"], search_text, text_mode)
             lines.append(
-                "| {discussion} | {found_in} | {excerpt} | Не изменялось |".format(
+                "| {discussion} | {kind} | {count} | {excerpt} | Не изменялось |".format(
                     discussion=discussion_cell(discussion["number"], item),
-                    found_in=found_in_cell(item, count),
+                    kind=markdown_cell(item["kind"]),
+                    count=count,
                     excerpt=markdown_cell(
                         excerpt_for(item["body"], search_text, text_mode)
                     ),
@@ -324,9 +328,13 @@ def write_all_preview_report(results, search_text, text_mode):
 
 def write_all_apply_report(results, search_text, replacement_text, replacements, remaining, text_mode):
     lines = [
-        "# Отчёт о замене в GitHub Discussions",
+        "---",
+        f"repo: {OWNER}/{REPOSITORY}",
+        "title: Отчёт о замене текста",
+        f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        "---",
+        "### Параметры отчёта",
         "",
-        f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
         "- Режим: замена",
         "- Область: все открытые и закрытые дискуссии",
         "- Искомый текст:",
@@ -342,15 +350,14 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         f"- Проверено дискуссий: {len(results)}",
         f"- Выполнено замен: {replacements}",
         f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
-        f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
         "Заменялся только указанный текст в основном сообщении, комментариях и ответах.",
         "",
     ]
     if replacements:
         lines.extend([
-            "| Дискуссия | Найдено в | Как было | Как стало |",
-            "|---|---|---|---|",
+            "| Дискуссия | Найдено в | Совпадений | До обработки | После обработки |",
+            "|---|---|---:|---|---|",
         ])
     for discussion, targets in results:
         changed = [
@@ -365,9 +372,10 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
                 item["body"], search_text, replacement_text, text_mode
             )
             lines.append(
-                "| {discussion} | {found_in} | {before} | {after} |".format(
+                "| {discussion} | {kind} | {count} | {before} | {after} |".format(
                     discussion=discussion_cell(discussion["number"], item),
-                    found_in=found_in_cell(item, count),
+                    kind=markdown_cell(item["kind"]),
+                    count=count,
                     before=markdown_cell(before),
                     after=markdown_cell(after),
                 )
@@ -498,11 +506,15 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
     matched = [item for item in targets if count_matches(item["body"], TARGET_PHRASE, text_mode)]
     total_matches = sum(count_matches(item["body"], TARGET_PHRASE, text_mode) for item in matched)
     lines = [
-        "# Отчёт о замене в GitHub Discussions",
+        "---",
+        f"repo: {OWNER}/{REPOSITORY}",
+        f"title: Отчёт о {'предварительном просмотре замены' if mode == 'preview' else 'замене текста'}",
+        f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        "---",
+        "### Параметры отчёта",
         "",
         f"- Дискуссия: [#{number}](https://github.com/{OWNER}/{REPOSITORY}/discussions/{number})",
         f"- Режим: {'предварительный просмотр' if mode == 'preview' else 'замена'}",
-        f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "- Искомый текст:",
         "  ```text",
         *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
@@ -523,17 +535,18 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         ])
     lines.extend([
         "",
-        "| Дискуссия | Найдено в | Как было | Как стало |",
-        "|---|---|---|---|",
+        "| Дискуссия | Найдено в | Совпадений | До обработки | После обработки |",
+        "|---|---|---:|---|---|",
     ])
     if matched:
         for item in matched:
             count = count_matches(item["body"], TARGET_PHRASE, text_mode)
             if mode == "preview":
                 lines.append(
-                    "| {discussion} | {found_in} | {excerpt} | Не изменялось (предварительный просмотр) |".format(
+                    "| {discussion} | {kind} | {count} | {excerpt} | Не изменялось |".format(
                         discussion=discussion_cell(number, item),
-                        found_in=found_in_cell(item, count),
+                        kind=markdown_cell(item["kind"]),
+                        count=count,
                         excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE, text_mode)),
                     )
                 )
@@ -542,9 +555,10 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
                     item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
                 )
                 lines.append(
-                    "| {discussion} | {found_in} | {before} | {after} |".format(
+                    "| {discussion} | {kind} | {count} | {before} | {after} |".format(
                         discussion=discussion_cell(number, item),
-                        found_in=found_in_cell(item, count),
+                        kind=markdown_cell(item["kind"]),
+                        count=count,
                         before=markdown_cell(before),
                         after=markdown_cell(after),
                     )

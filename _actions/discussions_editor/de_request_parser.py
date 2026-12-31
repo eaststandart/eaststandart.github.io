@@ -32,7 +32,7 @@ MODE_GROUPS = {
     "preview": "replacer",
     "replace": "replacer",
     "build-map": "utility",
-    "read-comment": ("utility", "replacer"),
+    "read-comment": "editor",
     "format": "editor",
     "publish": "editor",
 }

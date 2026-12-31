@@ -24,7 +24,7 @@ MODE_GROUPS = {
     "preview": "replacer",
     "replace": "replacer",
     "build-map": "utility",
-    "read-comment": "utility",
+    "read-comment": ("utility", "replacer"),
     "format": "editor",
     "publish": "editor",
 }
@@ -40,12 +40,13 @@ def run_request(group, mode, token, **parameters):
     expected_group = MODE_GROUPS.get(mode)
     if expected_group is None:
         raise DiscussionsEditorError(f"Unsupported mode: {mode}.")
-    if group != expected_group:
+    allowed_groups = expected_group if isinstance(expected_group, tuple) else (expected_group,)
+    if group not in allowed_groups:
         raise DiscussionsEditorError(
-            f"Mode {mode} belongs to group {expected_group}, not {group}."
+            f"Mode {mode} does not belong to group {group}."
         )
 
-    if group == "utility":
+    if group == "utility" or (group == "replacer" and mode == "read-comment"):
         try:
             return run_utility(mode, token, **parameters)
         except UtilityError as error:

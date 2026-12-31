@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -87,6 +88,15 @@ def save_result(group, mode, parameters, result, editor_dir, request_timestamp, 
             str(_positive_integer(discussion_number, "discussion_number")),
             str(_positive_integer(comment_id, "comment_id")),
         ]
+        report_date = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        content = (
+            "---\\n"
+            "repo: eaststandart.github.io\\n"
+            'title: "Отчет: чтение комментария"\\n'
+            f"data: {report_date}\\n"
+            "---\\n\\n"
+            f"{content}"
+        )
     elif group == "replacer":
         if comment_id is not None and discussion_number is None:
             raise ResultSaveError(

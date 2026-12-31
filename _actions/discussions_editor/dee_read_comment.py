@@ -11,7 +11,6 @@
 import re
 import de_github_api
 
-import de_github_api
 
 
 GRAPHQL_URL = "https://api.github.com/graphql"

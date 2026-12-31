@@ -17,10 +17,6 @@ from de_comment_map_builder import (
     DiscussionMapError,
     build_occurrence_map,
 )
-from de_comment_reader import (
-    DiscussionCommentError,
-    read_one_comment,
-)
 
 
 class UtilityError(Exception):
@@ -31,12 +27,9 @@ def _validate_parameters(mode, parameters):
     if mode == "build-map":
         allowed = {"search_text", "text_mode", "discussion_number"}
         required = {"search_text"}
-    elif mode == "read-comment":
-        allowed = {"discussion_number", "comment_id"}
-        required = {"discussion_number", "comment_id"}
     else:
         raise UtilityError(
-            "Unsupported Utility mode. Expected build-map or read-comment."
+            "Unsupported Utility mode. Expected build-map."
         )
 
     unknown = set(parameters) - allowed
@@ -76,16 +69,6 @@ def _validate_parameters(mode, parameters):
             "discussion_number": discussion_number,
         }
 
-    discussion_number = _validate_positive_integer(
-        "discussion_number", parameters.get("discussion_number")
-    )
-    comment_id = _validate_positive_integer(
-        "comment_id", parameters.get("comment_id")
-    )
-    return {
-        "discussion_number": discussion_number,
-        "comment_id": comment_id,
-    }
 
 
 def _validate_positive_integer(name, value):
@@ -129,19 +112,9 @@ def run_utility(mode, token, **parameters):
                 "metadata": stats,
             }
 
-        content, metadata = read_one_comment(
-            token=token,
-            discussion_number=validated["discussion_number"],
-            comment_id=validated["comment_id"],
-        )
-        return {
-            "mode": mode,
-            "filename": "discussion-comment.md",
-            "content": content,
-            "metadata": metadata,
-        }
+        raise UtilityError("Unsupported Utility mode.")
 
-    except (DiscussionMapError, DiscussionCommentError) as error:
+    except DiscussionMapError as error:
         raise UtilityError(str(error)) from error
 
 
@@ -166,7 +139,7 @@ def build_argument_parser():
     parser.add_argument(
         "--mode",
         required=True,
-        choices=("build-map", "read-comment"),
+        choices=("build-map",),
     )
     parser.add_argument("--search-text")
     parser.add_argument(

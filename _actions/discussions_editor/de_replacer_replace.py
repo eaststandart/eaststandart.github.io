@@ -248,6 +248,14 @@ def replace_matches(body, search_text, replacement_text, text_mode):
     return pattern.subn(lambda _: replacement_text, body)
 
 
+def report_code_lines(value):
+    normalized = value.replace("\r\n", "\n").replace("\r", "\n")
+    lines = normalized.split("\n")
+    if normalized.endswith("\n"):
+        lines.pop()
+    return lines
+
+
 def write_all_preview_report(results, search_text, text_mode):
     total_objects = 0
     total_occurrences = 0
@@ -278,7 +286,7 @@ def write_all_preview_report(results, search_text, text_mode):
         "- Область: все открытые и закрытые дискуссии",
         "- Искомый текст:",
         "  ```text",
-        *[f"  {line}" for line in normalized_search.split("\n")],
+        **[f"  {line}" for line in report_code_lines(normalized_search)],
         "  ```",
         f"- Проверено дискуссий: {len(results)}",
         f"- Дискуссий с совпадениями: {discussions_with_matches}",
@@ -331,12 +339,12 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         "- Область: все открытые и закрытые дискуссии",
         "- Искомый текст:",
         "  ```text",
-        *[f"  {line}" for line in search_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
+        **[f"  {line}" for line in report_code_lines(search_text)],
         "  ```",
         *([f"- Текст для замены: {replacement_text_label(replacement_text)}"] if replacement_text == "" else [
             "- Текст для замены:",
             "  ```text",
-            *[f"  {line}" for line in replacement_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
+            **[f"  {line}" for line in report_code_lines(replacement_text)],
             "  ```",
         ]),
         f"- Проверено дискуссий: {len(results)}",
@@ -505,7 +513,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "- Искомый текст:",
         "  ```text",
-        *[f"  {line}" for line in TARGET_PHRASE.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
+        **[f"  {line}" for line in report_code_lines(TARGET_PHRASE)],
         "  ```",
         f"- Объектов с совпадениями: {len(matched)}",
         f"- Совпадений до операции: {total_matches}",
@@ -515,7 +523,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
             *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
                 "- Текст для замены:",
                 "  ```text",
-                *[f"  {line}" for line in REPLACEMENT_PHRASE.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
+                **[f"  {line}" for line in report_code_lines(REPLACEMENT_PHRASE)],
                 "  ```",
             ]),
             f"- Выполнено замен: {replacements}",

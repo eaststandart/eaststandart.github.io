@@ -298,8 +298,8 @@ def write_all_preview_report(results, search_text, text_mode):
         f"- Объектов с совпадениями: {total_objects}",
         f"- Точных совпадений: {total_occurrences}",
         "",
-        "| Дискуссия | Найдено в | Совпадений | Фрагмент текста | После обработки |",
-        "|---|---|---:|---|---|",
+        "| Дискуссия | Найдено в | Как было | Как стало |",
+        "|---|---|---|---|",
     ]
 
     for discussion, matched in matched_by_discussion:
@@ -315,10 +315,9 @@ def write_all_preview_report(results, search_text, text_mode):
         for item in matched:
             count = count_matches(item["body"], search_text, text_mode)
             lines.append(
-                "| {discussion} | {kind} | {count} | {excerpt} | Не изменялось |".format(
+                "| {discussion} | {found_in} | {excerpt} | Не изменялось |".format(
                     discussion=discussion_cell(discussion["number"], item),
-                    kind=markdown_cell(item["kind"]),
-                    count=count,
+                    found_in=found_in_cell(item, count),
                     excerpt=markdown_cell(
                         excerpt_for(item["body"], search_text, text_mode)
                     ),
@@ -365,8 +364,8 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
     ]
     if replacements:
         lines.extend([
-            "| Дискуссия | Найдено в | Совпадений | До обработки | После обработки |",
-            "|---|---|---:|---|---|",
+            "| Дискуссия | Найдено в | Как было | Как стало |",
+            "|---|---|---|---|",
         ])
     for discussion, targets in results:
         changed = [
@@ -381,10 +380,9 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
                 item["body"], search_text, replacement_text, text_mode
             )
             lines.append(
-                "| {discussion} | {kind} | {count} | {before} | {after} |".format(
+                "| {discussion} | {found_in} | {before} | {after} |".format(
                     discussion=discussion_cell(discussion["number"], item),
-                    kind=markdown_cell(item["kind"]),
-                    count=count,
+                    found_in=found_in_cell(item, count),
                     before=markdown_cell(before),
                     after=markdown_cell(after),
                 )
@@ -544,18 +542,17 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         ])
     lines.extend([
         "",
-        "| Дискуссия | Найдено в | Совпадений | До обработки | После обработки |",
-        "|---|---|---:|---|---|",
+        "| Дискуссия | Найдено в | Как было | Как стало |",
+        "|---|---|---|---|",
     ])
     if matched:
         for item in matched:
             count = count_matches(item["body"], TARGET_PHRASE, text_mode)
             if mode == "preview":
                 lines.append(
-                    "| {discussion} | {kind} | {count} | {excerpt} | Не изменялось |".format(
+                    "| {discussion} | {found_in} | {excerpt} | Не изменялось (предварительный просмотр) |".format(
                         discussion=discussion_cell(number, item),
-                        kind=markdown_cell(item["kind"]),
-                        count=count,
+                        found_in=found_in_cell(item, count),
                         excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE, text_mode)),
                     )
                 )
@@ -564,10 +561,9 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
                     item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
                 )
                 lines.append(
-                    "| {discussion} | {kind} | {count} | {before} | {after} |".format(
+                    "| {discussion} | {found_in} | {before} | {after} |".format(
                         discussion=discussion_cell(number, item),
-                        kind=markdown_cell(item["kind"]),
-                        count=count,
+                        found_in=found_in_cell(item, count),
                         before=markdown_cell(before),
                         after=markdown_cell(after),
                     )

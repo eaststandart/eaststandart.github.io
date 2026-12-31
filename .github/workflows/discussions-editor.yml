@@ -64,7 +64,7 @@ jobs:
           RESULT_PATH: ${{ steps.editor-dispatcher.outputs.result_path }}
         run: python _actions/discussions_editor/de_gate_closer.py
 
-  publish-editor-comment:
+  publish-publication-comment:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'editor-notify' && github.event.client_payload.manifest_file != ''
     runs-on: ubuntu-latest
     permissions:
@@ -89,4 +89,4 @@ jobs:
           REQUEST_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MY_ADMIN_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-        run: python _actions/discussions_editor/de_editor_publish_comment.py
+        run: python _actions/discussions_editor/de_publication_publish_comment.py

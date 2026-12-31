@@ -11,6 +11,7 @@
 import argparse
 import base64
 import contextlib
+from datetime import datetime, timezone
 import hashlib
 import io
 import re
@@ -564,7 +565,12 @@ def run_format(teacher, token, parameters, request_timestamp):
         if not result["path"].startswith("Комментарий ")
     ]
     report_lines = [
-        "# Форматирование комментариев",
+        "---",
+        "repo: eaststandart.github.io",
+        'title: "Отчет: форматирование комментариев"',
+        f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        "---",
+        "### Детали отчёта",
         "",
         "| Файл | Markdown текущий | Markdown обработаный |",
         "|---|---|---|",

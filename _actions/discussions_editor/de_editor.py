@@ -569,7 +569,7 @@ def run_format(teacher, token, parameters, request_timestamp):
             map(
                 int,
                 re.search(
-                    r"(?:discussion-|Комментарий )(\\d+)-(\\d+)",
+                    r"discussion-(\d+)-(\d+)",
                     result["path"],
                 ).groups(),
             )

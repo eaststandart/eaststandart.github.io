@@ -559,6 +559,14 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         "  ```text",
         *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
         "  ```",
+    ]
+    lines.extend([
+        *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
+            "- Текст для замены:",
+            "  ```text",
+            *[f"  {line}" for line in report_code_lines(REPLACEMENT_PHRASE)],
+            "  ```",
+        ]),
         "- Условия поиска: с учётом регистра.",
         f"- Проверено дискуссий: 1",
         f"- Проверено комментариев: {sum(1 for item in targets if item['kind'] == 'Комментарий')}",
@@ -566,24 +574,9 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Дискуссий с совпадениями: {1 if matched else 0}",
         f"- Объектов с совпадениями: {len(matched)}",
         f"- Найдено вхождений: {total_matches}",
-    ]
-    if mode == "preview":
+    ])
+    if mode != "preview":
         lines.extend([
-            *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
-                "- Текст для замены:",
-                "  ```text",
-                *[f"  {line}" for line in report_code_lines(REPLACEMENT_PHRASE)],
-                "  ```",
-            ]),
-        ])
-    else:
-        lines.extend([
-            *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
-                "- Текст для замены:",
-                "  ```text",
-                *[f"  {line}" for line in report_code_lines(REPLACEMENT_PHRASE)],
-                "  ```",
-            ]),
             f"- Выполнено замен: {replacements}",
             f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
         ])

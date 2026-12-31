@@ -11,7 +11,6 @@ const editorModeDefinitions = {
     { value: "build-map", label: "[utility] построить карту" }
   ],
   replacer: [
-    { value: "preview", label: "[replacer] просмотр замены" },
     { value: "replace", label: "[replacer] замена текста" }
   ],
   editor: [

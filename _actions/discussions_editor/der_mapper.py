@@ -535,36 +535,22 @@ def build_occurrence_map(
                     )
 
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    if "\n" in search_text:
-        fence = "`" * max(
-            3,
-            max(
-                (len(match) for match in re.findall(r"`+", search_text)),
-                default=0,
-            ) + 1,
-        )
-        search_text_header = [
-            "- Поисковый текст:",
-            f"{fence}text",
-            search_text,
-            fence,
-            "- Условия поиска: без учёта регистра; учитываются и вхождения внутри других слов.",
-        ]
-    else:
-        delimiter = "`" * max(
-            1,
-            max(
-                (len(match) for match in re.findall(r"`+", search_text)),
-                default=0,
-            ) + 1,
-        )
-        search_text_header = [
-            (
-                f"- Поисковый текст: {delimiter}{markdown_cell(search_text)}"
-                f"{delimiter} (без учёта регистра; учитываются и вхождения "
-                "внутри других слов)"
-            )
-        ]
+    normalized_search = search_text.replace("\r\n", "\n").replace("\r", "\n")
+    search_text_header = [
+        "- Поисковый текст:",
+        "```text",
+        *[f"  {line}" for line in normalized_search.split("\n")],
+        "```",
+        "- Условия поиска: без учёта регистра; учитываются и вхождения внутри других слов.",
+    ]
+    matched_discussions = {
+        row.split("|", 3)[1].strip()
+        for row in rows
+    }
+    matched_objects = {
+        (row.split("|", 3)[1].strip(), row.split("|", 3)[2].strip())
+        for row in rows
+    }
     header = [
         "---",
         f"repo: {REPOSITORY}",
@@ -573,6 +559,7 @@ def build_occurrence_map(
         "---",
         "### Параметры отчёта",
         "",
+        "- Режим: построение карты совпадений",
         (
             "- Область поиска: "
             + (
@@ -586,6 +573,8 @@ def build_occurrence_map(
         f"- Проверено дискуссий: {discussion_count}",
         f"- Проверено комментариев: {comment_count}",
         f"- Проверено ответов: {reply_count}",
+        f"- Дискуссий с совпадениями: {len(matched_discussions)}",
+        f"- Объектов с совпадениями: {len(matched_objects)}",
         f"- Найдено вхождений: {len(rows)}",
         "",
         "| Дискуссия | Найдено в | Фрагмент текста |",

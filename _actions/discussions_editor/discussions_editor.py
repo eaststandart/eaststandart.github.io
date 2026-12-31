@@ -5,18 +5,20 @@
 @about   Модуль диспетчера обработки запросов Редактора дискуссий на стороне сайта.
 @purpose Получает JSON-запрос из отдельного репозитория через GitHub REST API, запускает соответствующую подсистему Редактора и сохраняет результат для GitHub Actions Artifact.
 @author  EastLab
-@version 1.2.0
+@version 1.3.0
 """
 
 import json
 import logging
 import os
-import subprocess
 import sys
 from pathlib import Path
 
+import de_editor
+import de_replacer
 import de_request_parser
 import de_result_saver
+import de_utility
 
 
 LOGGER_NAME = "discussions_editor"
@@ -79,19 +81,19 @@ def configure_logging():
 
 
 def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
-    """Передаёт запрос специализированной подсистеме Редактора."""
+    """Направляет запрос непосредственно в рабочий модуль выбранной операции."""
     if group == "utility" and mode in UTILITY_PARAMETERS:
-        dispatcher_script = "de_utility_dispatcher.py"
         allowed = UTILITY_PARAMETERS[mode]
+        operation = "utility"
     elif group == "replacer" and mode == "read-comment":
-        dispatcher_script = "de_utility_dispatcher.py"
         allowed = UTILITY_PARAMETERS[mode]
+        operation = "utility"
     elif group == "replacer" and mode in REPLACER_PARAMETERS:
-        dispatcher_script = "de_replacer_dispatcher.py"
         allowed = REPLACER_PARAMETERS[mode]
+        operation = "replacer"
     elif group == "editor" and mode in EDITOR_PARAMETERS:
-        dispatcher_script = "de_editor_dispatcher.py"
         allowed = EDITOR_PARAMETERS[mode]
+        operation = "editor"
     else:
         raise DispatcherError(
             f"Подсистема {group}/{mode} пока не подключена. "
@@ -105,54 +107,53 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
             + ", ".join(sorted(unknown))
         )
 
-    command = [
-        sys.executable,
-        dispatcher_script,
-        "--group",
-        group,
-        "--mode",
-        mode,
-    ]
-    if group == "editor":
-        command.extend(["--teacher", teacher])
-        if mode == "format":
-            command.extend(["--timestamp", str(request_timestamp)])
-    for key, option in allowed.items():
-        value = parameters.get(key)
-        if value is not None:
-            command.extend([option, str(value)])
-
-    environment = os.environ.copy()
-    environment["GITHUB_TOKEN"] = os.environ.get("GITHUB_TOKEN", "")
-
-    logger.info(
-        "Запуск подсистемы Редактора: группа=%s, режим=%s.",
-        group,
-        mode,
-    )
+    original_directory = Path.cwd()
     try:
-        completed = subprocess.run(
-            command,
-            cwd=EDITOR_DIR,
-            env=environment,
-            check=True,
-            capture_output=True,
-            text=True,
+        os.chdir(EDITOR_DIR)
+        token = os.environ.get("GITHUB_TOKEN", "")
+
+        logger.info(
+            "Запуск операции: группа=%s, режим=%s.",
+            group,
+            mode,
         )
-    except subprocess.CalledProcessError as error:
-        details = error.stderr.strip() or error.stdout.strip()
-        raise DispatcherError(
-            f"Операция {group}/{mode} завершилась с ошибкой: {details}"
-        ) from error
 
-    try:
-        result = json.loads(completed.stdout)
-    except json.JSONDecodeError as error:
-        raise DispatcherError(
-            "Подсистема Редактора вернула некорректный JSON."
-        ) from error
+        if operation == "utility":
+            result = de_utility.run_utility(mode, token, **parameters)
+        elif operation == "replacer":
+            result = de_replacer.run_replacer(
+                mode=mode,
+                token=token,
+                search_text=parameters.get("search_text"),
+                replacement_text=parameters.get("replacement_text"),
+                text_mode=parameters.get("text_mode", "string"),
+                discussion_number=parameters.get("discussion_number"),
+                comment_id=parameters.get("comment_id"),
+            )
+        else:
+            result = de_editor.run_format(
+                teacher,
+                token.strip(),
+                parameters,
+                request_timestamp,
+            )
 
-    logger.info("Подсистема Редактора завершила режим %s.", mode)
+    except de_utility.UtilityError as error:
+        raise DispatcherError(
+            f"Операция {group}/{mode} завершилась с ошибкой: {error}"
+        ) from error
+    except de_replacer.ReplacementError as error:
+        raise DispatcherError(
+            f"Операция {group}/{mode} завершилась с ошибкой: {error}"
+        ) from error
+    except de_editor.EditorError as error:
+        raise DispatcherError(
+            f"Операция {group}/{mode} завершилась с ошибкой: {error}"
+        ) from error
+    finally:
+        os.chdir(original_directory)
+
+    logger.info("Операция %s завершена.", mode)
     return result
 
 
@@ -192,11 +193,11 @@ def run_dispatcher():
     output_path = os.environ.get("GITHUB_OUTPUT")
     if output_path:
         with open(output_path, "a", encoding="utf-8") as output:
-            output.write(f"request_file={request_data['request_file']}\n")
-            output.write(f"request_sha={request_data['request_sha']}\n")
-            output.write(f"result_path={saved['destination']}\n")
-            output.write(f"artifact_name={saved['artifact_name']}\n")
-            output.write(f"artifact_path={saved['artifact_path']}\n")
+            output.write(f"request_file={request_data['request_file']}\\n")
+            output.write(f"request_sha={request_data['request_sha']}\\n")
+            output.write(f"result_path={saved['destination']}\\n")
+            output.write(f"artifact_name={saved['artifact_name']}\\n")
+            output.write(f"artifact_path={saved['artifact_path']}\\n")
 
     logger.info(
         "Обработка запроса завершена. Artifact: %s. "

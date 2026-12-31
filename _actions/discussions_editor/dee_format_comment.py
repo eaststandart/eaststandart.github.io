@@ -566,15 +566,6 @@ def run_format(teacher, token, parameters, request_timestamp):
             + f" | {result['after_processing']} |"
         )
     report_lines.append("")
-    if diagnostic_lines:
-        report_lines.extend([
-            "### Диагностика",
-            "",
-            fence + "text",
-            "\n".join(diagnostic_lines),
-            fence,
-            "",
-        ])
     return {
         "mode": "format",
         "filename": "editor-format-report.md",

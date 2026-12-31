@@ -327,8 +327,8 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         "  ```text",
         *[f"  {line}" for line in search_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
         "  ```",
-        "- Текст для замены:",
         *([f"- Текст для замены: {replacement_text_label(replacement_text)}"] if replacement_text == "" else [
+            "- Текст для замены:",
             "  ```text",
             *[f"  {line}" for line in replacement_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
             "  ```",
@@ -507,8 +507,8 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         lines.append("- Изменения не выполнялись.")
     else:
         lines.extend([
-            "- Текст для замены:",
             *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
+                "- Текст для замены:",
                 "  ```text",
                 *[f"  {line}" for line in REPLACEMENT_PHRASE.replace("\r\n", "\n").replace("\r", "\n").split("\n")],
                 "  ```",

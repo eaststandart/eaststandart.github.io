@@ -23,7 +23,7 @@ REPOSITORY = "eastlab-discussions-editor"
 BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(
-    r"^request-(replacer|editor)-(preview|replace|build-map|read-comment|format)-"
+    r"^request-(replacer|editor)-(preview|replace|mapper|read-comment|format)-"
     r"(?:(\d+)-)?(?:(\d+)-)?(\d+)-([A-Za-z0-9-]+)\.json$"
 )
 REQUEST_TIMEOUT = 30
@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 MODE_GROUPS = {
     "preview": "replacer",
     "replace": "replacer",
-    "build-map": "replacer",
+    "mapper": "replacer",
     "read-comment": "editor",
     "format": "editor",
 }
@@ -199,7 +199,7 @@ def collect_request():
             for key in ("discussion_number", "comment_id")
             if parameters.get(key) not in (None, "")
         ]
-    elif mode == "build-map":
+    elif mode == "mapper":
         expected_identifiers = (
             [str(parameters["discussion_number"])]
             if parameters.get("discussion_number") not in (None, "")

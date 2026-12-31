@@ -359,7 +359,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
     if path.exists():
         existing = path.read_text(encoding="utf-8")
         after_heading = re.search(
-            r"(?m)^### После обработки[ \\t]*$",
+            r"(?m)^### (?:Markdown обработаный|После обработки)[ \\t]*$",
             existing,
         )
         if not after_heading:

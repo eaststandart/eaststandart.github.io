@@ -274,6 +274,60 @@ function appendEditorFields(fields) {
   });
 }
 
+function appendEditorReplacerFlags() {
+  const parametersBlock = document.getElementById("editor-parameters-block");
+  const submitBlock = document.getElementById("editor-submit-block");
+  const submitButton = document.getElementById("submit-btn");
+  if (!parametersBlock || !submitBlock || !submitButton) return;
+
+  const block = document.createElement("div");
+  block.id = "editor-replacer-block";
+  block.className = "block margin-top-15 publish-block";
+
+  const option = document.createElement("div");
+  option.className = "publish-option";
+
+  [
+    { id: "editor-field-replacer-preview", label: "👀", title: "Просмотр замены" },
+    { id: "editor-field-replacer-map", label: "🗺️", title: "Построить карту" }
+  ].forEach(item => {
+    const flag = document.createElement("span");
+    flag.className = "publish-draft-option";
+    flag.title = item.title;
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.id = item.id;
+    flag.appendChild(checkbox);
+
+    const label = document.createElement("span");
+    label.textContent = item.label;
+    flag.appendChild(label);
+
+    option.appendChild(flag);
+  });
+
+  block.appendChild(option);
+
+  const previewCheckbox = document.getElementById("editor-field-replacer-preview") ||
+    option.querySelector("#editor-field-replacer-preview");
+  const replacementField = document.getElementById("editor-field-replacement_text");
+  if (previewCheckbox && replacementField) {
+    previewCheckbox.addEventListener("change", () => {
+      replacementField.disabled = previewCheckbox.checked;
+      updateEditorSubmitAvailability();
+    });
+  }
+
+  submitButton.className = "btn";
+  submitButton.textContent = "📤 Отправить запрос";
+  submitButton.classList.add("is-publish-requested");
+  submitBlock.classList.add("hidden");
+
+  parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
+  block.appendChild(submitButton);
+}
+
 function renderEditorModeFields(mode) {
   restoreEditorSubmitButton();
   document.querySelector("#editor-parameters-block .section-title-clean").textContent =
@@ -328,6 +382,8 @@ function renderEditorModeFields(mode) {
     return;
   }
   appendEditorFields(forms[mode] || []);
+
+  if (mode === "replace") appendEditorReplacerFlags();
 
   if (mode === "format") {
     appendEditorFormatManifestField();
@@ -965,7 +1021,15 @@ function restoreEditorSubmitButton() {
   const submitBlock = document.getElementById("editor-submit-block");
   const publishBlock = document.getElementById("editor-publish-block");
   const formatBlock = document.getElementById("editor-format-block");
+  const replacerBlock = document.getElementById("editor-replacer-block");
   const submitButton = document.getElementById("submit-btn");
+
+  if (replacerBlock) {
+    if (submitButton && replacerBlock.contains(submitButton)) {
+      replacerBlock.removeChild(submitButton);
+    }
+    replacerBlock.remove();
+  }
 
   if (formatBlock) {
     if (submitButton && formatBlock.contains(submitButton)) {

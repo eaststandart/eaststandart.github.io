@@ -22,6 +22,7 @@ REPOSITORY = "eaststandart.github.io"
 TARGET_PHRASE = "*Проверил и отправил преподаватель: **EastLab***"
 REPLACEMENT_PHRASE = "*Проверил и отправил преподаватель: **EastLab***"
 REPORT_FILE = ".replacer-report.md"
+REPORT_SEARCH_TEXT = ""
 REQUEST_TIMEOUT = 30
 
 
@@ -277,7 +278,7 @@ def write_all_preview_report(results, search_text, text_mode):
         if matched:
             discussions_with_matches += 1
 
-    normalized_search = search_text.replace("\r\n", "\n").replace("\r", "\n")
+    normalized_search = REPORT_SEARCH_TEXT.replace("\r\n", "\n").replace("\r", "\n")
     lines = [
         "# Отчёт о замене в GitHub Discussions",
         "",
@@ -339,7 +340,7 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         "- Область: все открытые и закрытые дискуссии",
         "- Искомый текст:",
         "  ```text",
-        *[f"  {line}" for line in report_code_lines(search_text)],
+        *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
         "  ```",
         *([f"- Текст для замены: {replacement_text_label(replacement_text)}"] if replacement_text == "" else [
             "- Текст для замены:",
@@ -513,7 +514,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "- Искомый текст:",
         "  ```text",
-        *[f"  {line}" for line in report_code_lines(TARGET_PHRASE)],
+        *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
         "  ```",
         f"- Объектов с совпадениями: {len(matched)}",
         f"- Совпадений до операции: {total_matches}",
@@ -644,7 +645,7 @@ def _run_operation(
     comment_id=None,
 ):
     """Выполняет Replacer и возвращает Markdown-отчёт без записи в _data."""
-    global TARGET_PHRASE, REPLACEMENT_PHRASE, REPORT_FILE
+    global TARGET_PHRASE, REPLACEMENT_PHRASE, REPORT_FILE, REPORT_SEARCH_TEXT
 
     if mode not in ("preview", "replace"):
         raise ReplacementError("Unsupported Replacer mode.")
@@ -669,6 +670,8 @@ def _run_operation(
             raise ReplacementError(
                 "discussion_number is required when comment_id is used."
             )
+
+    REPORT_SEARCH_TEXT = search_text
 
     if text_mode == "multiline":
         search_text = (

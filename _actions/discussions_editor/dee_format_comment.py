@@ -21,6 +21,7 @@ import time
 from pathlib import Path
 
 import requests
+import de_github_api
 import yaml
 
 import dee_format_markdown as formatter
@@ -45,60 +46,21 @@ def api_get(url):
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "EastLab-Discussions-Editor",
     }
-    retry_delays = (5, 15, 30)
-    max_attempts = len(retry_delays) + 1
+    try:
+        response = de_github_api.request(
+            "GET", url, headers=headers, check_status=False
+        )
+    except requests.RequestException as error:
+        raise EditorError(f"Ошибка GitHub API GET: {error}") from error
 
-    for attempt in range(max_attempts):
-        try:
-            response = requests.get(url, headers=headers, timeout=TIMEOUT)
-        except (requests.Timeout, requests.ConnectionError) as error:
-            if attempt == max_attempts - 1:
-                raise EditorError(
-                    f"Сетевая ошибка после {max_attempts} попыток: {error}"
-                ) from error
-            delay = retry_delays[attempt]
-            print(
-                f"[dee_format_comment] Временная сетевая ошибка GET {url}: {error}. "
-                f"Повтор {attempt + 2}/{max_attempts} через {delay} сек.",
-                file=sys.stderr,
-            )
-            time.sleep(delay)
-            continue
+    if response.status_code < 200 or response.status_code >= 300:
+        detail = response.text[:500]
+        response.close()
+        raise EditorError(
+            f"GitHub API GET {url} вернул HTTP {response.status_code}: {detail}"
+        )
+    return response
 
-        status = response.status_code
-        retryable = status == 429 or 500 <= status <= 599
-
-        if status == 403 and response.headers.get("X-RateLimit-Remaining") == "0":
-            retryable = True
-
-        if retryable:
-            if attempt == max_attempts - 1:
-                detail = response.text[:500]
-                response.close()
-                raise EditorError(
-                    f"GitHub API вернул HTTP {status} после "
-                    f"{max_attempts} попыток: {detail}"
-                )
-            delay = retry_delays[attempt]
-            print(
-                f"[dee_format_comment] GitHub API вернул HTTP {status} для {url}. "
-                f"Повтор {attempt + 2}/{max_attempts} через {delay} сек.",
-                file=sys.stderr,
-            )
-            response.close()
-            time.sleep(delay)
-            continue
-
-        if status < 200 or status >= 300:
-            detail = response.text[:500]
-            response.close()
-            raise EditorError(
-                f"GitHub API GET {url} вернул HTTP {status}: {detail}"
-            )
-
-        return response
-
-    raise EditorError("Не удалось выполнить запрос к GitHub API.")
 
 def load_teacher_config(teacher):
     if not isinstance(teacher, str) or not re.fullmatch(r"[A-Za-z0-9-]+", teacher):

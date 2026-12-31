@@ -9,8 +9,9 @@
 """
 
 import re
-
+import de_github_api
 import requests
+
 
 
 GRAPHQL_URL = "https://api.github.com/graphql"
@@ -35,11 +36,8 @@ def graphql_request(token, query, variables):
         "User-Agent": "EastLab-Discussion-Comment-Reader",
     }
     try:
-        response = requests.post(
-            GRAPHQL_URL,
-            json={"query": query, "variables": variables},
-            headers=headers,
-            timeout=REQUEST_TIMEOUT,
+        response = de_github_api.graphql_response(
+            token, query, variables, "EastLab-Discussion-Comment-Reader"
         )
         response.raise_for_status()
     except requests.RequestException as error:

@@ -9,6 +9,7 @@
 """
 
 import re
+import de_github_api
 import requests
 
 GRAPHQL_URL = "https://api.github.com/graphql"
@@ -29,9 +30,8 @@ def graphql(token, query, variables):
         "User-Agent": "GitHub-Discussion-Formatter",
     }
     try:
-        response = requests.post(
-            GRAPHQL_URL, json={"query": query, "variables": variables},
-            headers=headers, timeout=TIMEOUT,
+        response = de_github_api.graphql_response(
+            token, query, variables, "GitHub-Discussion-Formatter"
         )
         response.raise_for_status()
         payload = response.json()

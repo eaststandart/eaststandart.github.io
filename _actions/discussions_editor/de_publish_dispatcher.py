@@ -120,7 +120,7 @@ def finalize_document(document):
     formatted = re.search(r"(?m)^### Markdown обработаный\s*$", document)
     if not current or not formatted or current.start() >= formatted.start():
         raise PublishError("Разделы подготовленного файла отсутствуют или расположены неверно.")
-    return document[:current.start()] + "### Markdown обработаный\n" + document[formatted.end():]
+    return document[:current.start()] + "### Markdown текущий\n" + document[formatted.end():]
 
 
 def find_comment(token, discussion_number, comment_id):

@@ -538,9 +538,9 @@ def build_occurrence_map(
     normalized_search = search_text.replace("\r\n", "\n").replace("\r", "\n")
     search_text_header = [
         "- Поисковый текст:",
-        "```text",
+        "  ```text",
         *[f"  {line}" for line in normalized_search.split("\n")],
-        "```",
+        "  ```",
         "- Условия поиска: без учёта регистра; учитываются и вхождения внутри других слов.",
     ]
     matched_discussions = {

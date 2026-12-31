@@ -16,11 +16,12 @@ from pathlib import Path
 
 
 RESULT_FILES = {
-    "build-map": ("utility", "discussion-map.md"),
-    "read-comment": ("utility", "discussion-comment.md"),
-    "preview": ("replacer", "replacer-report.md"),
-    "replace": ("replacer", "replacer-report.md"),
-    "format": ("editor", "editor-format-report.md"),
+    ("utility", "build-map"): "discussion-map.md",
+    ("utility", "read-comment"): "discussion-comment.md",
+    ("replacer", "read-comment"): "discussion-comment.md",
+    ("replacer", "preview"): "replacer-report.md",
+    ("replacer", "replace"): "replacer-report.md",
+    ("editor", "format"): "editor-format-report.md",
 }
 
 logger = logging.getLogger(__name__)
@@ -39,17 +40,18 @@ def _positive_integer(value, name):
     return number
 
 
-def save_result(mode, parameters, result, editor_dir, request_timestamp, teacher):
+def save_result(group, mode, parameters, result, editor_dir, request_timestamp, teacher):
     """Сохраняет подтверждённый результат и передаёт параметры Artifact workflow."""
     logger.info("Проверка результата режима %s.", mode)
-    if mode not in RESULT_FILES:
+    result_key = (group, mode)
+    if result_key not in RESULT_FILES:
         raise ResultSaveError(
-            f"Для режима {mode!r} не настроено сохранение результата."
+            f"Для режима {group}/{mode} не настроено сохранение результата."
         )
     if not isinstance(result, dict) or result.get("mode") != mode:
         raise ResultSaveError("Управляющий модуль вернул неожиданный результат.")
 
-    group, expected_filename = RESULT_FILES[mode]
+    expected_filename = RESULT_FILES[result_key]
     if result.get("filename") != expected_filename:
         raise ResultSaveError(
             f"Для режима {mode} получено неожиданное имя файла результата."

@@ -83,6 +83,9 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
     if group == "utility" and mode in UTILITY_PARAMETERS:
         dispatcher_script = "de_utility_dispatcher.py"
         allowed = UTILITY_PARAMETERS[mode]
+    elif group == "replacer" and mode == "read-comment":
+        dispatcher_script = "de_utility_dispatcher.py"
+        allowed = UTILITY_PARAMETERS[mode]
     elif group == "replacer" and mode in REPLACER_PARAMETERS:
         dispatcher_script = "de_replacer_dispatcher.py"
         allowed = REPLACER_PARAMETERS[mode]
@@ -177,6 +180,7 @@ def run_dispatcher():
 
     logger.info("Этап 3/3: проверка и сохранение результата.")
     saved = de_result_saver.save_result(
+        request_data["group"],
         request_data["mode"],
         request_data["parameters"],
         result,

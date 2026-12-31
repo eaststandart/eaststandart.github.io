@@ -15,7 +15,6 @@ import de_github_api
 import sys
 from datetime import datetime, timezone
 
-import de_github_api
 
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"

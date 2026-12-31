@@ -89,4 +89,4 @@ jobs:
           REQUEST_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MY_ADMIN_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-        run: python _actions/discussions_editor/de_publish_dispatcher.py
+        run: python _actions/discussions_editor/de_editor_publish_comment.py

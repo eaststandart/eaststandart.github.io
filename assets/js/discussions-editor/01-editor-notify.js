@@ -197,5 +197,10 @@ async function finishEditorFormOperation(preserveSelection = false) {
   if (completedMode && modeSelect) {
     modeSelect.value = completedMode;
     selectEditorMode(completedMode);
+    if (completedMode === "publish") {
+      const dateField = document.getElementById("editor-field-date");
+      if (dateField) dateField.value = "";
+      updateEditorPublishButton();
+    }
   }
 }

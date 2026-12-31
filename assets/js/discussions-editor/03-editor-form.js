@@ -309,6 +309,16 @@ function appendEditorReplacerFlags() {
 
   block.appendChild(option);
 
+  const previewCheckbox = document.getElementById("editor-field-replacer-preview") ||
+    option.querySelector("#editor-field-replacer-preview");
+  const replacementField = document.getElementById("editor-field-replacement_text");
+  if (previewCheckbox && replacementField) {
+    previewCheckbox.addEventListener("change", () => {
+      replacementField.disabled = previewCheckbox.checked;
+      updateEditorSubmitAvailability();
+    });
+  }
+
   submitButton.className = "btn";
   submitButton.textContent = "📤 Отправить запрос";
   submitButton.classList.add("is-publish-requested");

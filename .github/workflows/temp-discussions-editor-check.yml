@@ -1,0 +1,74 @@
+name: Temporary Discussions Editor Checks
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/temp-discussions-editor-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site
+        uses: actions/checkout@v4
+        with:
+          repository: eaststandart/eaststandart.github.io
+          ref: main
+          path: site
+      - name: Checkout processor
+        uses: actions/checkout@v4
+        with:
+          repository: eaststandart/eastlab-discussions-editor
+          ref: main
+          path: processor
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Python syntax
+        working-directory: site
+        run: python -m py_compile _actions/discussions_editor/*.py processor/_actions/discussions_editor_dispatcher.py
+      - name: Check JavaScript syntax
+        working-directory: site
+        run: |
+          for file in assets/js/discussions-editor/*.js; do
+            node --check "$file"
+          done
+      - name: Check workflow YAML
+        working-directory: site
+        run: |
+          python -m pip install pyyaml
+          python - <<'PY'
+          import yaml
+          from pathlib import Path
+          files = [
+              *Path(".github/workflows").glob("*.yml"),
+              *Path("../processor/.github/workflows").glob("*.yml"),
+          ]
+          for file in files:
+              with file.open(encoding="utf-8") as stream:
+                  yaml.safe_load(stream)
+              print(f"OK: {file}")
+          PY
+      - name: Check relative Python imports
+        working-directory: site
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          root = Path("_actions/discussions_editor")
+          for file in root.glob("*.py"):
+              tree = ast.parse(file.read_text(encoding="utf-8"), filename=str(file))
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.ImportFrom) and node.level:
+                      print(f"OK: {file}: relative import")
+          PY

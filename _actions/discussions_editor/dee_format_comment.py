@@ -538,7 +538,7 @@ def run_format(teacher, token, parameters, request_timestamp):
         f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
         f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
         f"- {formatter_stats.get('Проверено комментариев', '')}" if formatter_stats.get("Проверено комментариев") else "",
-        f"- Изменения не требуются. Файлов: {unchanged_without_file}",
+        f"- Комментариев без изменений: {unchanged_without_file}",
         f"- {formatter_stats.get('Комментариев с предлагаемыми изменениями', '')}" if formatter_stats.get("Комментариев с предлагаемыми изменениями") else "",
         f"- {formatter_stats.get('Создано новых подготовленных файлов', '')}" if formatter_stats.get("Создано новых подготовленных файлов") else "",
         f"- {formatter_stats.get('Обновлено существующих подготовленных файлов', '')}" if formatter_stats.get("Обновлено существующих подготовленных файлов") else "",

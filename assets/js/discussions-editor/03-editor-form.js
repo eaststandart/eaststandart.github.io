@@ -1183,8 +1183,10 @@ function updateEditorSubmitAvailability() {
   const searchField = selectedEditorGroup === "replacer"
     ? document.getElementById("editor-field-value")
     : null;
-  const invalidField = Array.from(form.querySelectorAll(":invalid"))
-    .find(field => field !== searchField) || referenceForm.querySelector(":invalid");
+  const invalidField = [
+    ...form.querySelectorAll(":invalid"),
+    ...referenceForm.querySelectorAll(":invalid")
+  ].find(field => field !== searchField);
   const discussionField = referenceForm.querySelector('[name="discussion_number"]');
   const commentField = referenceForm.querySelector('[name="comment_id"]');
   const invalidReference = commentField && commentField.value.trim() &&

@@ -18,7 +18,7 @@ import de_editor
 import de_replacer
 import de_request_parser
 import de_result_saver
-import de_utility
+import de_utility_comment_map_builder
 
 
 LOGGER_NAME = "discussions_editor"
@@ -116,7 +116,7 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
         )
 
         if operation == "utility":
-            result = de_utility.run_utility(mode, token, **parameters)
+            result = de_utility_comment_map_builder.run_utility(mode, token, **parameters)
         elif operation == "replacer":
             result = de_replacer.run_replacer(
                 mode=mode,
@@ -137,7 +137,7 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
                 request_timestamp,
             )
 
-    except de_utility.UtilityError as error:
+    except de_utility_comment_map_builder.UtilityError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error

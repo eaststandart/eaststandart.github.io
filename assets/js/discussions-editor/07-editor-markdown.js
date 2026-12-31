@@ -32,8 +32,8 @@ function findEditorMarkdownSection(markdown, title) {
   }
 
   const sectionStart = heading.index + heading[0].length;
-  const nextHeading = title === "Текущее отображение"
-    ? /^### После обработки[ \t]*$/m.exec(markdown.slice(sectionStart))
+  const nextHeading = title === "Markdown текущий"
+    ? /^### Markdown обработаный[ \t]*$/m.exec(markdown.slice(sectionStart))
     : null;
   const sectionEnd = nextHeading
     ? sectionStart + nextHeading.index
@@ -42,7 +42,7 @@ function findEditorMarkdownSection(markdown, title) {
   const codeBlock = section.match(/^[ \t]*```markdown[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```[ \t]*/m);
 
   if (!codeBlock) {
-    if (title === "После обработки" && !section.trim()) {
+    if (title === "Markdown обработаный" && !section.trim()) {
       return {
         content: "",
         contentStart: sectionStart,
@@ -66,7 +66,7 @@ function findEditorMarkdownSection(markdown, title) {
 }
 
 function replaceEditorFormattedContent(markdown, content) {
-  const section = findEditorMarkdownSection(markdown, "После обработки");
+  const section = findEditorMarkdownSection(markdown, "Markdown обработаный");
   const value = String(content);
 
   const newline = markdown.includes("\r\n") ? "\r\n" : "\n";

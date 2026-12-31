@@ -337,11 +337,11 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
         f'resource: "{resource}"',
         "---",
         "",
-        "### Текущее отображение",
+        "### Markdown текущий",
         "",
         formatter.markdown_code_block(item["body"]),
         "",
-        "### После обработки",
+        "### Markdown обработаный",
         "",
         formatter.markdown_code_block(updated),
         "",
@@ -359,7 +359,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
     if path.exists():
         existing = path.read_text(encoding="utf-8")
         after_heading = re.search(
-            r"(?m)^### После обработки[ \\t]*$",
+            r"(?m)^### Markdown обработаный[ \\t]*$",
             existing,
         )
         if not after_heading:
@@ -547,7 +547,7 @@ def run_format(teacher, token, parameters, request_timestamp):
     ]
     if file_results:
         report_lines.extend([
-            "| Файл в /prepublish/ | Текущее отображение | После обработки |",
+            "| Файл в /prepublish/ | Markdown текущий | Markdown обработаный |",
             "|---|---|---|",
         ])
         for result in sorted(

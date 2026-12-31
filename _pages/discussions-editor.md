@@ -1,7 +1,7 @@
 ---
-author: "EastLab"
 layout: page
 title: Редактор дискуссий
+author: "EastLab"
 permalink: /discussions-editor/
 emoji: "✒️"
 custom_css: ["/assets/css/discussions-editor.css"]

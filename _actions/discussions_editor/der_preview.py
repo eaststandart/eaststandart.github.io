@@ -257,7 +257,7 @@ def report_code_lines(value):
     return lines
 
 
-def write_all_preview_report(results, search_text, text_mode):
+def write_all_preview_report(results, search_text, replacement_text, text_mode):
     total_objects = 0
     total_occurrences = 0
     discussions_with_matches = 0
@@ -288,15 +288,25 @@ def write_all_preview_report(results, search_text, text_mode):
         "### Параметры отчёта",
         "",
         "- Режим: предварительный просмотр",
-        "- Область: все открытые и закрытые дискуссии",
-        "- Искомый текст:",
+        "- Область поиска: все открытые и закрытые дискуссии",
+        f"- Формат поиска: {text_mode}",
+        "- Поисковый текст:",
         "  ```text",
         *[f"  {line}" for line in report_code_lines(normalized_search)],
         "  ```",
+        *([f"- Текст для замены: {replacement_text_label(replacement_text)}"] if replacement_text == "" else [
+            "- Текст для замены:",
+            "  ```text",
+            *[f"  {line}" for line in report_code_lines(replacement_text)],
+            "  ```",
+        ]),
+        "- Условия поиска: с учётом регистра.",
         f"- Проверено дискуссий: {len(results)}",
+        f"- Проверено комментариев: {sum(1 for _, targets in results for item in targets if item['kind'] == 'Комментарий')}",
+        f"- Проверено ответов: {sum(1 for _, targets in results for item in targets if item['kind'] == 'Ответ')}",
         f"- Дискуссий с совпадениями: {discussions_with_matches}",
         f"- Объектов с совпадениями: {total_objects}",
-        f"- Точных совпадений: {total_occurrences}",
+        f"- Найдено вхождений: {total_occurrences}",
         "",
         "| Дискуссия | Найдено в | Как было | Как стало |",
         "|---|---|---|---|",
@@ -305,13 +315,15 @@ def write_all_preview_report(results, search_text, text_mode):
     for discussion, matched in matched_by_discussion:
         for item in matched:
             count = count_matches(item["body"], search_text, text_mode)
+            before, after = replacement_contexts(
+                item["body"], search_text, replacement_text, text_mode
+            )
             lines.append(
-                "| {discussion} | {found_in} | {excerpt} | Не изменялось |".format(
+                "| {discussion} | {found_in} | {before} | {after} |".format(
                     discussion=discussion_cell(discussion["number"], item),
                     found_in=found_in_cell(item, count),
-                    excerpt=markdown_cell(
-                        excerpt_for(item["body"], search_text, text_mode)
-                    ),
+                    before=markdown_cell(before),
+                    after=markdown_cell(after),
                 )
             )
 
@@ -326,6 +338,28 @@ def write_all_preview_report(results, search_text, text_mode):
 
 
 def write_all_apply_report(results, search_text, replacement_text, replacements, remaining, text_mode):
+    checked_comments = sum(
+        1 for _, targets in results
+        for item in targets if item["kind"] == "Комментарий"
+    )
+    checked_replies = sum(
+        1 for _, targets in results
+        for item in targets if item["kind"] == "Ответ"
+    )
+    matched_by_discussion = [
+        [
+            item for item in targets
+            if count_matches(item["body"], search_text, text_mode)
+        ]
+        for _, targets in results
+    ]
+    discussions_with_matches = sum(bool(items) for items in matched_by_discussion)
+    objects_with_matches = sum(len(items) for items in matched_by_discussion)
+    total_occurrences = sum(
+        count_matches(item["body"], search_text, text_mode)
+        for items in matched_by_discussion
+        for item in items
+    )
     lines = [
         "---",
         f"repo: {REPOSITORY}",
@@ -335,8 +369,9 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         "### Параметры отчёта",
         "",
         "- Режим: замена",
-        "- Область: все открытые и закрытые дискуссии",
-        "- Искомый текст:",
+        "- Область поиска: все открытые и закрытые дискуссии",
+        f"- Формат поиска: {text_mode}",
+        "- Поисковый текст:",
         "  ```text",
         *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
         "  ```",
@@ -346,7 +381,13 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
             *[f"  {line}" for line in report_code_lines(replacement_text)],
             "  ```",
         ]),
+        "- Условия поиска: с учётом регистра.",
         f"- Проверено дискуссий: {len(results)}",
+        f"- Проверено комментариев: {checked_comments}",
+        f"- Проверено ответов: {checked_replies}",
+        f"- Дискуссий с совпадениями: {discussions_with_matches}",
+        f"- Объектов с совпадениями: {objects_with_matches}",
+        f"- Найдено вхождений: {total_occurrences}",
         f"- Выполнено замен: {replacements}",
         f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
         "",
@@ -447,7 +488,7 @@ def process_all(token, search_text, replacement_text, apply, text_mode):
             replacements += count
 
     if not apply:
-        write_all_preview_report(results, search_text, text_mode)
+        write_all_preview_report(results, search_text, replacement_text, text_mode)
         return
 
     remaining = 0
@@ -511,16 +552,31 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         "---",
         "### Параметры отчёта",
         "",
-        f"- Дискуссия: [#{number}](https://github.com/{OWNER}/{REPOSITORY}/discussions/{number})",
         f"- Режим: {'предварительный просмотр' if mode == 'preview' else 'замена'}",
-        "- Искомый текст:",
+        f"- Область поиска: дискуссия #{number}",
+        f"- Формат поиска: {text_mode}",
+        "- Поисковый текст:",
         "  ```text",
         *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
         "  ```",
+        "- Условия поиска: с учётом регистра.",
+        f"- Проверено дискуссий: 1",
+        f"- Проверено комментариев: {sum(1 for item in targets if item['kind'] == 'Комментарий')}",
+        f"- Проверено ответов: {sum(1 for item in targets if item['kind'] == 'Ответ')}",
+        f"- Дискуссий с совпадениями: {1 if matched else 0}",
         f"- Объектов с совпадениями: {len(matched)}",
-        f"- Совпадений до операции: {total_matches}",
+        f"- Найдено вхождений: {total_matches}",
     ]
-    if mode != "preview":
+    if mode == "preview":
+        lines.extend([
+            *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
+                "- Текст для замены:",
+                "  ```text",
+                *[f"  {line}" for line in report_code_lines(REPLACEMENT_PHRASE)],
+                "  ```",
+            ]),
+        ])
+    else:
         lines.extend([
             *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
                 "- Текст для замены:",
@@ -539,26 +595,17 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
     if matched:
         for item in matched:
             count = count_matches(item["body"], TARGET_PHRASE, text_mode)
-            if mode == "preview":
-                lines.append(
-                    "| {discussion} | {found_in} | {excerpt} | Не изменялось (предварительный просмотр) |".format(
-                        discussion=discussion_cell(number, item),
-                        found_in=found_in_cell(item, count),
-                        excerpt=markdown_cell(excerpt_for(item["body"], TARGET_PHRASE, text_mode)),
-                    )
+            before, after = replacement_contexts(
+                item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
+            )
+            lines.append(
+                "| {discussion} | {found_in} | {before} | {after} |".format(
+                    discussion=discussion_cell(number, item),
+                    found_in=found_in_cell(item, count),
+                    before=markdown_cell(before),
+                    after=markdown_cell(after),
                 )
-            else:
-                before, after = replacement_contexts(
-                    item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
-                )
-                lines.append(
-                    "| {discussion} | {found_in} | {before} | {after} |".format(
-                        discussion=discussion_cell(number, item),
-                        found_in=found_in_cell(item, count),
-                        before=markdown_cell(before),
-                        after=markdown_cell(after),
-                    )
-                )
+            )
     else:
         lines.append(
             "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено | — | — |".format(
@@ -730,6 +777,7 @@ def _run_operation(
 def run_preview(
     token,
     search_text,
+    replacement_text=None,
     text_mode="string",
     discussion_number=None,
     comment_id=None,
@@ -739,6 +787,7 @@ def run_preview(
         mode="preview",
         token=token,
         search_text=search_text,
+        replacement_text=replacement_text,
         text_mode=text_mode,
         discussion_number=discussion_number,
         comment_id=comment_id,

@@ -288,15 +288,17 @@ def write_all_preview_report(results, search_text, text_mode):
         "### Параметры отчёта",
         "",
         "- Режим: предварительный просмотр",
-        "- Область: все открытые и закрытые дискуссии",
-        "- Искомый текст:",
+        "- Область поиска: все открытые и закрытые дискуссии",
+        f"- Формат поиска: {text_mode}",
+        "- Поисковый текст:",
         "  ```text",
         *[f"  {line}" for line in report_code_lines(normalized_search)],
         "  ```",
+        "- Условия поиска: с учётом регистра.",
         f"- Проверено дискуссий: {len(results)}",
         f"- Дискуссий с совпадениями: {discussions_with_matches}",
         f"- Объектов с совпадениями: {total_objects}",
-        f"- Точных совпадений: {total_occurrences}",
+        f"- Найдено вхождений: {total_occurrences}",
         "",
         "| Дискуссия | Найдено в | Как было | Как стало |",
         "|---|---|---|---|",
@@ -335,6 +337,28 @@ def write_all_preview_report(results, search_text, text_mode):
 
 
 def write_all_apply_report(results, search_text, replacement_text, replacements, remaining, text_mode):
+    checked_comments = sum(
+        1 for _, targets in results
+        for item in targets if item["kind"] == "Комментарий"
+    )
+    checked_replies = sum(
+        1 for _, targets in results
+        for item in targets if item["kind"] == "Ответ"
+    )
+    matched_by_discussion = [
+        [
+            item for item in targets
+            if count_matches(item["body"], search_text, text_mode)
+        ]
+        for _, targets in results
+    ]
+    discussions_with_matches = sum(bool(items) for items in matched_by_discussion)
+    objects_with_matches = sum(len(items) for items in matched_by_discussion)
+    total_occurrences = sum(
+        count_matches(item["body"], search_text, text_mode)
+        for items in matched_by_discussion
+        for item in items
+    )
     lines = [
         "---",
         f"repo: {REPOSITORY}",
@@ -344,8 +368,9 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         "### Параметры отчёта",
         "",
         "- Режим: замена",
-        "- Область: все открытые и закрытые дискуссии",
-        "- Искомый текст:",
+        "- Область поиска: все открытые и закрытые дискуссии",
+        f"- Формат поиска: {text_mode}",
+        "- Поисковый текст:",
         "  ```text",
         *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
         "  ```",
@@ -355,7 +380,13 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
             *[f"  {line}" for line in report_code_lines(replacement_text)],
             "  ```",
         ]),
+        "- Условия поиска: с учётом регистра.",
         f"- Проверено дискуссий: {len(results)}",
+        f"- Проверено комментариев: {checked_comments}",
+        f"- Проверено ответов: {checked_replies}",
+        f"- Дискуссий с совпадениями: {discussions_with_matches}",
+        f"- Объектов с совпадениями: {objects_with_matches}",
+        f"- Найдено вхождений: {total_occurrences}",
         f"- Выполнено замен: {replacements}",
         f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
         "",
@@ -520,14 +551,20 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         "---",
         "### Параметры отчёта",
         "",
-        f"- Дискуссия: [#{number}](https://github.com/{OWNER}/{REPOSITORY}/discussions/{number})",
         f"- Режим: {'предварительный просмотр' if mode == 'preview' else 'замена'}",
-        "- Искомый текст:",
+        f"- Область поиска: дискуссия #{number}",
+        f"- Формат поиска: {text_mode}",
+        "- Поисковый текст:",
         "  ```text",
         *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
         "  ```",
+        "- Условия поиска: с учётом регистра.",
+        f"- Проверено дискуссий: 1",
+        f"- Проверено комментариев: {sum(1 for item in targets if item['kind'] == 'Комментарий')}",
+        f"- Проверено ответов: {sum(1 for item in targets if item['kind'] == 'Ответ')}",
+        f"- Дискуссий с совпадениями: {1 if matched else 0}",
         f"- Объектов с совпадениями: {len(matched)}",
-        f"- Совпадений до операции: {total_matches}",
+        f"- Найдено вхождений: {total_matches}",
     ]
     if mode != "preview":
         lines.extend([

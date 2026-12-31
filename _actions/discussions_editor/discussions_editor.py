@@ -39,6 +39,7 @@ REPLACER_PARAMETERS = {
     },
     "preview": {
         "search_text": "--search-text",
+        "replacement_text": "--replacement-text",
         "text_mode": "--text-mode",
         "discussion_number": "--discussion-number",
         "comment_id": "--comment-id",
@@ -117,6 +118,7 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
             result = der_preview.run_preview(
                 token=token,
                 search_text=parameters.get("search_text"),
+                replacement_text=parameters.get("replacement_text"),
                 text_mode=parameters.get("text_mode", "string"),
                 discussion_number=parameters.get("discussion_number"),
                 comment_id=parameters.get("comment_id"),

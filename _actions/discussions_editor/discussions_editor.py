@@ -35,10 +35,6 @@ UTILITY_PARAMETERS = {
         "text_mode": "--text-mode",
         "discussion_number": "--discussion-number",
     },
-    "read-comment": {
-        "discussion_number": "--discussion-number",
-        "comment_id": "--comment-id",
-    },
 }
 
 REPLACER_PARAMETERS = {
@@ -58,6 +54,10 @@ REPLACER_PARAMETERS = {
 }
 
 EDITOR_PARAMETERS = {
+    "read-comment": {
+        "discussion_number": "--discussion-number",
+        "comment_id": "--comment-id",
+    },
     "format": {
         "scope": "--scope",
         "discussion_number": "--discussion-number",
@@ -83,9 +83,6 @@ def configure_logging():
 def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
     """Направляет запрос непосредственно в рабочий модуль выбранной операции."""
     if group == "utility" and mode in UTILITY_PARAMETERS:
-        allowed = UTILITY_PARAMETERS[mode]
-        operation = "utility"
-    elif group == "replacer" and mode == "read-comment":
         allowed = UTILITY_PARAMETERS[mode]
         operation = "utility"
     elif group == "replacer" and mode in REPLACER_PARAMETERS:
@@ -130,6 +127,8 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
                 discussion_number=parameters.get("discussion_number"),
                 comment_id=parameters.get("comment_id"),
             )
+        elif mode == "read-comment":
+            result = de_editor.run_read_comment(token, **parameters)
         else:
             result = de_editor.run_format(
                 teacher,

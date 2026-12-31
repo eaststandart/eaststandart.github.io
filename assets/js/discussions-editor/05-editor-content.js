@@ -103,7 +103,7 @@ function loadEditorFormatContent(markdown) {
   const current = findEditorMarkdownSection(markdown, "Markdown текущий");
   const currentField = document.getElementById("editor-content-current");
   if (!currentField) {
-    throw new Error("Не удалось открыть текущее отображение комментария.");
+    throw new Error("Не удалось открыть текущий Markdown комментария.");
   }
   currentField.value = current.content;
   currentField.disabled = false;

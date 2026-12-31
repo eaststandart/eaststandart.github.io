@@ -567,7 +567,7 @@ def build_occurrence_map(
         ]
     header = [
         "---",
-        f"repo: {OWNER}/{REPOSITORY}",
+        f"repo: {REPOSITORY}",
         "title: Отчёт о построении карты совпадений",
         f"data: {generated_at}",
         "---",

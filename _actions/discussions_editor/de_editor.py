@@ -493,7 +493,6 @@ def run_format(teacher, token, parameters, request_timestamp):
             selected_comment = int(comment_id)
 
     directory, originals, original_shas = load_preparation_files(teacher)
-    specific_comment_target = discussion is not None and selected_comment is not None
     file_results = []
     formatter.CHANGE_DIR = WORK_DIR
     formatter.create_change_file = lambda item, updated: editor_create_change_file(
@@ -542,10 +541,6 @@ def run_format(teacher, token, parameters, request_timestamp):
         1 for result in file_results
         if result["path"].startswith("Комментарий ")
     )
-    table_results = [
-        result for result in file_results
-        if specific_comment_target or not result["path"].startswith("Комментарий ")
-    ]
     report_lines = [
         "# Форматирование комментариев",
         "",
@@ -554,37 +549,12 @@ def run_format(teacher, token, parameters, request_timestamp):
         f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
         f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
         f"- Новых или обновлённых файлов: {len(changed_files)}",
-        *([] if specific_comment_target else [
-            f"- Файлов не создано, так как изменения не требуются: {unchanged_without_file}",
-        ]),
+        f"- Изменения не требуются. Файлов: {unchanged_without_file}",
         "- Комментарии GitHub не публиковались.",
         "",
         "## Отчёт исходного форматтера",
         "",
     ]
-    report_lines.extend([
-        "| Файл | Markdown текущий | Markdown обработаный |",
-        "|---|---|---|",
-    ])
-    if table_results:
-        for result in sorted(
-            table_results,
-            key=lambda result: tuple(
-                map(
-                    int,
-                    re.search(
-                        r"(?:discussion-|Комментарий )(\d+)-(\d+)",
-                        result["path"],
-                    ).groups(),
-                )
-            ),
-        ):
-            report_lines.append(
-                f"| " + chr(96) + result["path"].rsplit("/", 1)[-1] + chr(96)
-                + f" | {result['current_display']} "
-                + f" | {result['after_processing']} |"
-            )
-    report_lines.append("")
     if log_text:
         report_lines.extend([log_text, ""])
     if diagnostic_lines:

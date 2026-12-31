@@ -269,7 +269,7 @@ def write_all_preview_report(results, search_text, text_mode):
         if matched:
             discussions_with_matches += 1
 
-    normalized_search = search_text.replace("\\r\\n", "\\n").replace("\\r", "\\n")
+    normalized_search = search_text.replace("\r\n", "\n").replace("\r", "\n")
     lines = [
         "# Отчёт о замене в GitHub Discussions",
         "",
@@ -278,7 +278,7 @@ def write_all_preview_report(results, search_text, text_mode):
         "- Область: все открытые и закрытые дискуссии",
         "- Искомый текст:",
         "  ```text",
-        *[f"  {line}" for line in normalized_search.split("\\n")],
+        *[f"  {line}" for line in normalized_search.split("\n")],
         "  ```",
         f"- Проверено дискуссий: {len(results)}",
         f"- Дискуссий с совпадениями: {discussions_with_matches}",
@@ -314,7 +314,7 @@ def write_all_preview_report(results, search_text, text_mode):
 
     os.makedirs("discussion-output", exist_ok=True)
     with open(REPORT_FILE, "w", encoding="utf-8") as report:
-        report.write("\\n".join(lines) + "\\n")
+        report.write("\n".join(lines) + "\n")
     print(
         f"Checked discussions: {len(results)}; matching discussions: "
         f"{discussions_with_matches}; matching objects: {total_objects}; "

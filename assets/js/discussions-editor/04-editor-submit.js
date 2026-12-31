@@ -126,7 +126,13 @@ async function submitEditorRequest() {
   }
   const parameters = collectEditorRequestParameters();
   const requestGroup = selectedEditorGroup;
-  const requestMode = readCommentRequested ? "read-comment" : selectedEditorMode;
+  const previewRequested = selectedEditorGroup === "replacer" &&
+    document.getElementById("editor-field-replacer-preview")?.checked === true;
+  const requestMode = readCommentRequested
+    ? "read-comment"
+    : previewRequested
+      ? "preview"
+      : selectedEditorMode;
   if (parameters.comment_id && (!parameters.discussion_number || !/^\d+$/.test(parameters.discussion_number))) {
     showNotify("Укажите номер обсуждения", "error");
     return;

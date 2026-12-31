@@ -85,7 +85,13 @@ def parse_frontmatter(document):
 
 
 def extract_section_body(document, heading):
-    heading_match = re.search(rf"(?m)^### {re.escape(heading)}\s*$", document)
+    heading_aliases = {
+        "Markdown текущий": ("Markdown текущий", "Текущее отображение"),
+        "Markdown обработаный": ("Markdown обработаный", "После обработки"),
+    }
+    names = heading_aliases.get(heading, (heading,))
+    heading_pattern = r"(?m)^### (?:" + "|".join(map(re.escape, names)) + r")\s*$"
+    heading_match = re.search(heading_pattern, document)
     if not heading_match:
         raise PublishError(f"В манифесте отсутствует раздел «{heading}».")
     tail = document[heading_match.end():]
@@ -115,11 +121,11 @@ def replace_frontmatter_value(document, key, value):
 
 
 def finalize_document(document):
-    current = re.search(r"(?m)^### Текущее отображение\s*$", document)
-    formatted = re.search(r"(?m)^### После обработки\s*$", document)
+    current = re.search(r"(?m)^### (?:Markdown текущий|Текущее отображение)\s*$", document)
+    formatted = re.search(r"(?m)^### (?:Markdown обработаный|После обработки)\s*$", document)
     if not current or not formatted or current.start() >= formatted.start():
         raise PublishError("Разделы подготовленного файла отсутствуют или расположены неверно.")
-    return document[:current.start()] + "### Текущее отображение\n" + document[formatted.end():]
+    return document[:current.start()] + "### Markdown обработаный\n" + document[formatted.end():]
 
 
 def find_comment(token, discussion_number, comment_id):

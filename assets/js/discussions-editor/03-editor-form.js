@@ -8,13 +8,13 @@
 
 const editorModeDefinitions = {
   replacer: [
-    { value: "replace", label: "[replacer] замена текста" }
+    { value: "replace", label: "замена текста" }
   ],
   editor: [
-    { value: "format", label: "[editor] обработка комментариев" }
+    { value: "format", label: "обработка комментариев" }
   ],
   publication: [
-    { value: "publish", label: "[publication] публикация комментария" }
+    { value: "publish", label: "публикация комментария" }
   ]
 };
 

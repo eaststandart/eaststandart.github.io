@@ -16,7 +16,6 @@ import de_github_api
 import sys
 from datetime import datetime, timezone
 
-import de_github_api
 
 
 class ReplacerMapError(Exception):

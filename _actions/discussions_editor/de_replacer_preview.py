@@ -341,16 +341,17 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         ]),
         f"- Проверено дискуссий: {len(results)}",
         f"- Выполнено замен: {replacements}",
-        f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else f'осталось совпадений — {remaining}'}",
+        f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
         "Заменялся только указанный текст в основном сообщении, комментариях и ответах.",
         "",
     ]
-    lines.extend([
-        "| Дискуссия | Найдено в | Как было | Как стало |",
-        "|---|---|---|---|",
-    ])
+    if replacements:
+        lines.extend([
+            "| Дискуссия | Найдено в | Как было | Как стало |",
+            "|---|---|---|---|",
+        ])
     for discussion, targets in results:
         changed = [
             item for item in targets
@@ -510,10 +511,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Объектов с совпадениями: {len(matched)}",
         f"- Совпадений до операции: {total_matches}",
     ]
-    if mode == "preview":
-        lines.append("- Текст для замены: не задаётся в режиме предварительного просмотра")
-        lines.append("- Изменения не выполнялись.")
-    else:
+    if mode != "preview":
         lines.extend([
             *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
                 "- Текст для замены:",
@@ -522,7 +520,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
                 "  ```",
             ]),
             f"- Выполнено замен: {replacements}",
-            f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else f'осталось совпадений — {remaining}'}",
+            f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
         ])
     lines.extend([
         "",

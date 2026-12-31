@@ -51,6 +51,7 @@ def request(method, url, token=None, *, retry_safe=None, **kwargs):
     headers.setdefault("X-GitHub-Api-Version", "2022-11-28")
     headers.setdefault("User-Agent", "EastLab-Discussions-Editor")
 
+    timeout = kwargs.pop("timeout", REQUEST_TIMEOUT)
     attempts = MAX_ATTEMPTS if retry_safe else 1
     for attempt in range(attempts):
         try:
@@ -58,10 +59,10 @@ def request(method, url, token=None, *, retry_safe=None, **kwargs):
                 method,
                 url,
                 headers=headers,
-                timeout=kwargs.pop("timeout", REQUEST_TIMEOUT),
+                timeout=timeout,
                 **kwargs,
             )
-        except (requests.Timeout, requests.ConnectionError) as error:
+        except requests.RequestException as error:
             if attempt >= attempts - 1:
                 raise
             delay = RETRY_DELAYS_SECONDS[attempt]

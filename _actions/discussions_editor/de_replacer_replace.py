@@ -253,7 +253,9 @@ def write_all_preview_report(results, search_text, text_mode):
         "# Отчёт о замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
-        "- Область проверки: все открытые и закрытые дискуссии",
+        "- Режим: предварительный просмотр",
+        "- Режим: замена",
+        "- Область: все открытые и закрытые дискуссии",
         f"- Искомый текст: {markdown_cell(search_text)}",
         "- Текст для замены: не задаётся в режиме предварительного просмотра",
         f"- Проверено дискуссий: {len(results)}",
@@ -276,7 +278,7 @@ def write_all_preview_report(results, search_text, text_mode):
             f"- Объектов с совпадениями: {len(matched)}",
             f"- Точных совпадений: {occurrences}",
             "",
-            "| Дискуссия | Найдено в | Фрагмент до | Фрагмент после |",
+            "| Дискуссия | Найдено в | Как было | Как стало |",
             "|---|---|---|---|",
         ])
         for item in matched:
@@ -480,7 +482,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         "# Отчёт о замене в GitHub Discussions",
         "",
         f"- Дискуссия: [#{number}](https://github.com/{OWNER}/{REPOSITORY}/discussions/{number})",
-        f"- Режим: {mode}",
+        f"- Режим: {'предварительный просмотр' if mode == 'preview' else 'замена'}",
         f"- Сформировано: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "- Искомый текст:",
         "  ```text",

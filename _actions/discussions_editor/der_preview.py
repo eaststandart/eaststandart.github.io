@@ -557,16 +557,16 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         for item in matched:
             count = count_matches(item["body"], TARGET_PHRASE, text_mode)
             before, after = replacement_contexts(
-                    item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
-                )
+                item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
+            )
             lines.append(
-                    "| {discussion} | {found_in} | {before} | {after} |".format(
-                        discussion=discussion_cell(number, item),
-                        found_in=found_in_cell(item, count),
-                        before=markdown_cell(before),
-                        after=markdown_cell(after),
-                    )
+                "| {discussion} | {found_in} | {before} | {after} |".format(
+                    discussion=discussion_cell(number, item),
+                    found_in=found_in_cell(item, count),
+                    before=markdown_cell(before),
+                    after=markdown_cell(after),
                 )
+            )
     else:
         lines.append(
             "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено | — | — |".format(

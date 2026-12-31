@@ -534,7 +534,6 @@ def run_format(teacher, token, parameters, request_timestamp):
         "---",
         "### Детали отчёта",
         "",
-        f"- Преподаватель: {teacher}",
         f"- Область: {scope_label}",
         f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
         f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",

@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Подсистема форматирования комментариев GitHub Discussions."""
+"""
+@module  de_editor_format_comment.py
+@about   Управление форматированием комментариев Editor.
+@purpose Проверяет параметры и настройки, управляет подготовленными файлами и формирует отчёт форматирования.
+@author  EastLab
+@version 1.0.0
+"""
 
 import argparse
 import base64
@@ -16,7 +22,7 @@ from pathlib import Path
 import requests
 import yaml
 
-import de_editor_formatter as formatter
+import de_editor_format_markdown as formatter
 
 OWNER = "eaststandart"
 SOURCE_REPOSITORY = "eastlab-discussions-editor"
@@ -51,7 +57,7 @@ def api_get(url):
                 ) from error
             delay = retry_delays[attempt]
             print(
-                f"[de_editor] Временная сетевая ошибка GET {url}: {error}. "
+                f"[de_editor_format_comment] Временная сетевая ошибка GET {url}: {error}. "
                 f"Повтор {attempt + 2}/{max_attempts} через {delay} сек.",
                 file=sys.stderr,
             )
@@ -74,7 +80,7 @@ def api_get(url):
                 )
             delay = retry_delays[attempt]
             print(
-                f"[de_editor] GitHub API вернул HTTP {status} для {url}. "
+                f"[de_editor_format_comment] GitHub API вернул HTTP {status} для {url}. "
                 f"Повтор {attempt + 2}/{max_attempts} через {delay} сек.",
                 file=sys.stderr,
             )
@@ -133,7 +139,7 @@ def load_preparation_files(teacher):
         )
     ]
     print(
-        f"[de_editor] Preparation listing: entries={len(entries)}, "
+        f"[de_editor_format_comment] Preparation listing: entries={len(entries)}, "
         f"teacher={teacher}, matching_files={len(matching_entries)}",
         file=sys.stderr,
     )
@@ -168,7 +174,7 @@ def load_preparation_files(teacher):
         ).hexdigest()
         sha_matches = downloaded_blob_sha == file_sha
         print(
-            f"[de_editor] Downloaded {name}: "
+            f"[de_editor_format_comment] Downloaded {name}: "
             f"listed_sha={file_sha}, downloaded_blob_sha={downloaded_blob_sha}, "
             f"sha_match={sha_matches}, listed_size={entry.get('size')}, "
             f"downloaded_bytes={len(raw_content)}",
@@ -346,13 +352,13 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
         formatter.markdown_code_block(updated),
         "",
     ]
-    directory = formatter.CHANGE_DIR / "_prepublish"
+    directory = WORK_DIR / "_prepublish"
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"discussion-{number}-{comment_id}-{teacher}.md"
     source_hash = hashlib.sha256(item["body"].encode("utf-8")).hexdigest()
     formatted_hash = hashlib.sha256(updated.encode("utf-8")).hexdigest()
     print(
-        f"[de_editor] Format target #{number}/{comment_id}: "
+        f"[de_editor_format_comment] Format target #{number}/{comment_id}: "
         f"source_sha256={source_hash}, formatted_sha256={formatted_hash}, "
         f"proposed_change={updated != item['body']}"
     )
@@ -369,7 +375,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
         else:
             section_state = "heading_filled"
         print(
-            f"[de_editor] Existing file {path.name}: "
+            f"[de_editor_format_comment] Existing file {path.name}: "
             f"chars={len(existing)}, after_processing={section_state}"
         )
 
@@ -378,7 +384,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
             current_display_status = "пересоздано"
             after_processing_status = "пересоздано"
             print(
-                f"[de_editor] Recreate decision for {path.name}: "
+                f"[de_editor_format_comment] Recreate decision for {path.name}: "
                 f"reason={section_state}"
             )
             print(f"Recreated: {path}")
@@ -387,7 +393,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
                 existing, item["body"]
             )
             print(
-                f"[de_editor] Current display comparison for {path.name}: "
+                f"[de_editor_format_comment] Current display comparison for {path.name}: "
                 f"matches={display_matches}"
             )
             if display_matches:
@@ -492,10 +498,6 @@ def run_format(teacher, token, parameters, request_timestamp):
 
     directory, originals, original_shas = load_preparation_files(teacher)
     file_results = []
-    formatter.CHANGE_DIR = WORK_DIR
-    formatter.create_change_file = lambda item, updated: editor_create_change_file(
-        item, updated, teacher, request_timestamp, file_results
-    )
     args = argparse.Namespace(
         target_comment=targets or [],
         discussion=discussion,
@@ -506,7 +508,13 @@ def run_format(teacher, token, parameters, request_timestamp):
     log_stream = io.StringIO()
     try:
         with contextlib.redirect_stdout(log_stream):
-            formatter.create_change_files(token, args)
+            formatter.create_change_files(
+                token,
+                args,
+                lambda item, updated: editor_create_change_file(
+                    item, updated, teacher, request_timestamp, file_results
+                ),
+            )
     except formatter.FormatError as error:
         raise EditorError(str(error)) from error
 
@@ -520,7 +528,7 @@ def run_format(teacher, token, parameters, request_timestamp):
 
     log_lines = log_stream.getvalue().strip().splitlines()
     diagnostic_lines = [
-        line for line in log_lines if line.startswith("[de_editor]")
+        line for line in log_lines if line.startswith("[de_editor_format_comment]")
     ]
     file_log_prefixes = (
         "Created: ",
@@ -530,7 +538,7 @@ def run_format(teacher, token, parameters, request_timestamp):
     )
     formatter_lines = [
         line for line in log_lines
-        if not line.startswith("[de_editor]")
+        if not line.startswith("[de_editor_format_comment]")
         and not line.startswith(file_log_prefixes)
     ]
     log_text = translate_formatter_log("\n".join(formatter_lines))

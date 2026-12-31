@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  de_replacer.py
-@about   Управляющий модуль подсистемы Replacer.
-@purpose Выполняет предварительный просмотр или замену текста в GitHub Discussions и возвращает Markdown-отчёт.
+@module  de_replacer_preview.py
+@about   Предварительный просмотр совпадений в GitHub Discussions.
+@purpose Проверяет совпадения в GitHub Discussions и формирует Markdown-отчёт без изменения содержимого.
 @author  EastLab
 @version 1.0.0
 """
@@ -614,7 +614,7 @@ def _positive_integer(name, value):
     return number
 
 
-def run_replacer(
+def _run_operation(
     mode,
     token,
     search_text,
@@ -703,3 +703,21 @@ def run_replacer(
             "comment_id": comment_id,
         },
     }
+
+
+def run_preview(
+    token,
+    search_text,
+    text_mode="string",
+    discussion_number=None,
+    comment_id=None,
+):
+    """Выполняет только предварительный просмотр совпадений."""
+    return _run_operation(
+        mode="preview",
+        token=token,
+        search_text=search_text,
+        text_mode=text_mode,
+        discussion_number=discussion_number,
+        comment_id=comment_id,
+    )

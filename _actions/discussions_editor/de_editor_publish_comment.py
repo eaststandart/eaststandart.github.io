@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Публикация подготовленного изменения существующего комментария GitHub Discussions."""
+"""
+@module  de_editor_publish_comment.py
+@about   Самостоятельный модуль публикации подготовленного комментария GitHub Discussion.
+@purpose Проверяет манифест подготовленного файла, публикует изменение комментария и переносит файл в published.
+@author  EastLab
+@version 1.0.0
+"""
 
 import base64
 import json
@@ -270,7 +276,7 @@ def publish_manifest(filename):
             timeout=TIMEOUT,
         )
         if archived.status_code == 200:
-            print(f"[de_publish_dispatcher] Манифест {filename} уже находится в published; повторный запуск завершён без изменений.")
+            print(f"[de_editor_publish_comment] Манифест {filename} уже находится в published; повторный запуск завершён без изменений.")
             return f"_discussions/editor/published/{filename}"
         raise PublishError(
             f"Манифест {filename} отсутствует в _output и не найден в published."
@@ -328,9 +334,9 @@ def publish_manifest(filename):
 
     if current_body == expected_normalized:
         update_comment(token, current["id"], new_body)
-        print(f"[de_publish_dispatcher] Обновлён комментарий #{discussion_number}/{comment_id}.")
+        print(f"[de_editor_publish_comment] Обновлён комментарий #{discussion_number}/{comment_id}.")
     elif current_body == new_normalized:
-        print(f"[de_publish_dispatcher] Комментарий #{discussion_number}/{comment_id} уже обновлён; повторное изменение пропущено.")
+        print(f"[de_editor_publish_comment] Комментарий #{discussion_number}/{comment_id} уже обновлён; повторное изменение пропущено.")
     else:
         raise PublishError("Текст комментария изменился после подготовки; публикация отменена.")
 
@@ -340,7 +346,7 @@ def publish_manifest(filename):
         published_document, "date", actual_publish_date
     )
     archive_path = archive_manifest(filename, output_sha, published_document, admin_token)
-    print(f"[de_publish_dispatcher] Манифест перемещён в {archive_path}.")
+    print(f"[de_editor_publish_comment] Манифест перемещён в {archive_path}.")
     return archive_path
 
 
@@ -351,12 +357,12 @@ def main():
         raise PublishError("REQUEST_PAYLOAD содержит некорректный JSON.") from error
     filename = payload.get("manifest_file") if isinstance(payload, dict) else None
     result = publish_manifest(filename)
-    print(f"[de_publish_dispatcher] Публикация завершена: {result}.")
+    print(f"[de_editor_publish_comment] Публикация завершена: {result}.")
 
 
 if __name__ == "__main__":
     try:
         main()
     except (PublishError, OSError, ValueError, KeyError) as error:
-        print(f"[de_publish_dispatcher] Ошибка: {error}", file=sys.stderr)
+        print(f"[de_editor_publish_comment] Ошибка: {error}", file=sys.stderr)
         raise SystemExit(1)

@@ -5,18 +5,22 @@
 @about   Модуль диспетчера обработки запросов Редактора дискуссий на стороне сайта.
 @purpose Получает JSON-запрос из отдельного репозитория через GitHub REST API, запускает соответствующую подсистему Редактора и сохраняет результат для GitHub Actions Artifact.
 @author  EastLab
-@version 1.2.0
+@version 1.3.0
 """
 
 import json
 import logging
 import os
-import subprocess
 import sys
 from pathlib import Path
 
+import de_editor_read_comment
+import de_editor_format_comment
+import de_replacer_preview
+import de_replacer_replace
 import de_request_parser
 import de_result_saver
+import de_utility_comment_map_builder
 
 
 LOGGER_NAME = "discussions_editor"
@@ -32,10 +36,6 @@ UTILITY_PARAMETERS = {
         "search_text": "--search-text",
         "text_mode": "--text-mode",
         "discussion_number": "--discussion-number",
-    },
-    "read-comment": {
-        "discussion_number": "--discussion-number",
-        "comment_id": "--comment-id",
     },
 }
 
@@ -56,6 +56,10 @@ REPLACER_PARAMETERS = {
 }
 
 EDITOR_PARAMETERS = {
+    "read-comment": {
+        "discussion_number": "--discussion-number",
+        "comment_id": "--comment-id",
+    },
     "format": {
         "scope": "--scope",
         "discussion_number": "--discussion-number",
@@ -79,19 +83,16 @@ def configure_logging():
 
 
 def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
-    """Передаёт запрос специализированной подсистеме Редактора."""
+    """Направляет запрос непосредственно в рабочий модуль выбранной операции."""
     if group == "utility" and mode in UTILITY_PARAMETERS:
-        dispatcher_script = "de_utility_dispatcher.py"
         allowed = UTILITY_PARAMETERS[mode]
-    elif group == "replacer" and mode == "read-comment":
-        dispatcher_script = "de_utility_dispatcher.py"
-        allowed = UTILITY_PARAMETERS[mode]
+        operation = "utility"
     elif group == "replacer" and mode in REPLACER_PARAMETERS:
-        dispatcher_script = "de_replacer_dispatcher.py"
         allowed = REPLACER_PARAMETERS[mode]
+        operation = "replacer"
     elif group == "editor" and mode in EDITOR_PARAMETERS:
-        dispatcher_script = "de_editor_dispatcher.py"
         allowed = EDITOR_PARAMETERS[mode]
+        operation = "editor"
     else:
         raise DispatcherError(
             f"Подсистема {group}/{mode} пока не подключена. "
@@ -105,54 +106,70 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
             + ", ".join(sorted(unknown))
         )
 
-    command = [
-        sys.executable,
-        dispatcher_script,
-        "--group",
-        group,
-        "--mode",
-        mode,
-    ]
-    if group == "editor":
-        command.extend(["--teacher", teacher])
-        if mode == "format":
-            command.extend(["--timestamp", str(request_timestamp)])
-    for key, option in allowed.items():
-        value = parameters.get(key)
-        if value is not None:
-            command.extend([option, str(value)])
-
-    environment = os.environ.copy()
-    environment["GITHUB_TOKEN"] = os.environ.get("GITHUB_TOKEN", "")
-
-    logger.info(
-        "Запуск подсистемы Редактора: группа=%s, режим=%s.",
-        group,
-        mode,
-    )
+    original_directory = Path.cwd()
     try:
-        completed = subprocess.run(
-            command,
-            cwd=EDITOR_DIR,
-            env=environment,
-            check=True,
-            capture_output=True,
-            text=True,
+        os.chdir(EDITOR_DIR)
+        token = os.environ.get("GITHUB_TOKEN", "")
+
+        logger.info(
+            "Запуск операции: группа=%s, режим=%s.",
+            group,
+            mode,
         )
-    except subprocess.CalledProcessError as error:
-        details = error.stderr.strip() or error.stdout.strip()
-        raise DispatcherError(
-            f"Операция {group}/{mode} завершилась с ошибкой: {details}"
-        ) from error
 
-    try:
-        result = json.loads(completed.stdout)
-    except json.JSONDecodeError as error:
-        raise DispatcherError(
-            "Подсистема Редактора вернула некорректный JSON."
-        ) from error
+        if operation == "utility":
+            result = de_utility_comment_map_builder.run_utility(mode, token, **parameters)
+        elif operation == "replacer" and mode == "preview":
+            result = de_replacer_preview.run_preview(
+                token=token,
+                search_text=parameters.get("search_text"),
+                text_mode=parameters.get("text_mode", "string"),
+                discussion_number=parameters.get("discussion_number"),
+                comment_id=parameters.get("comment_id"),
+            )
+        elif operation == "replacer" and mode == "replace":
+            result = de_replacer_replace.run_replace(
+                token=token,
+                search_text=parameters.get("search_text"),
+                replacement_text=parameters.get("replacement_text"),
+                text_mode=parameters.get("text_mode", "string"),
+                discussion_number=parameters.get("discussion_number"),
+                comment_id=parameters.get("comment_id"),
+            )
+        elif mode == "read-comment":
+            result = de_editor_read_comment.run_read_comment(token, **parameters)
+        else:
+            result = de_editor_format_comment.run_format(
+                teacher,
+                token.strip(),
+                parameters,
+                request_timestamp,
+            )
 
-    logger.info("Подсистема Редактора завершила режим %s.", mode)
+    except de_utility_comment_map_builder.UtilityError as error:
+        raise DispatcherError(
+            f"Операция {group}/{mode} завершилась с ошибкой: {error}"
+        ) from error
+    except de_replacer_preview.ReplacementError as error:
+        raise DispatcherError(
+            f"Операция {group}/{mode} завершилась с ошибкой: {error}"
+        ) from error
+    except de_replacer_replace.ReplacementError as error:
+        raise DispatcherError(
+            f"Операция {group}/{mode} завершилась с ошибкой: {error}"
+        ) from error
+    except de_editor_format_comment.EditorError as error:
+        raise DispatcherError(
+            f"Операция {group}/{mode} завершилась с ошибкой: {error}"
+        ) from error
+    except de_editor_read_comment.EditorError as error:
+        raise DispatcherError(
+            f"Операция {group}/{mode} завершилась с ошибкой: {error}"
+        ) from error
+    finally:
+        os.chdir(original_directory)
+
+    logger.info("Операция %s завершена.", mode)
     return result
 
 

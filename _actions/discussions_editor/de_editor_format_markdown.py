@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Функции форматирования для Discussions Editor."""
+"""
+@module  de_editor_format_markdown.py
+@about   Получение и обработка Markdown комментариев GitHub Discussions.
+@purpose Получает комментарии и выполняет обработку Markdown, изображений и видеоссылок.
+@author  EastLab
+@version 1.0.0
+"""
 
 import re
-from pathlib import Path
-
 import requests
 
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
-CHANGE_DIR = Path("_editor/working")
 TIMEOUT = 30
 VIDEO_EXTENSIONS = ("mp4", "mov", "webm", "m4v", "avi", "mkv", "ogv")
 
@@ -461,7 +464,7 @@ def update_current_display(existing, body):
     )
     return refreshed
 
-def create_change_files(token, args):
+def create_change_files(token, args, create_change_file):
     selected = collect(token, args)
     image_total = video_total = changed = created = updated_files = 0
 

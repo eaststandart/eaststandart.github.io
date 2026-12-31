@@ -202,10 +202,11 @@ def archive_manifest(filename, output_sha, content, token):
     ).json()
     if current.get("sha") != output_sha:
         raise PublishError("Манифест в _output изменился во время публикации; архивирование отменено.")
-    existing = requests.get(
+    existing = de_github_api.request(
+        "GET",
         f"{SOURCE_API}/contents/{destination}?ref={parent_sha}",
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
-        timeout=TIMEOUT,
+        token,
+        check_status=False,
     )
     if existing.status_code != 404:
         raise PublishError(f"Файл архива уже существует или недоступен: HTTP {existing.status_code}.")

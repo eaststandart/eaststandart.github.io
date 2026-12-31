@@ -93,6 +93,8 @@ def save_result(group, mode, parameters, result, editor_dir, request_timestamp, 
             "---\n"
             "repo: eaststandart.github.io\n"
             'title: "Отчет: чтение комментария"\n'
+            f"discussion_number: {identifiers[0]}\n"
+            f"discussion_comment: {identifiers[1]}\n"
             f"data: {report_date}\n"
             "---\n\n"
             f"{content}"

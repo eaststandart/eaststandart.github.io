@@ -386,7 +386,7 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         f"- Объектов с совпадениями: {objects_with_matches}",
         f"- Найдено вхождений: {total_occurrences}",
         f"- Выполнено замен: {replacements}",
-        f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
+        f"- Повторная проверка, совпадений: {remaining}",
         "",
         "Заменялся только указанный текст в основном сообщении, комментариях и ответах.",
         "",
@@ -572,7 +572,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
                 "  ```",
             ]),
             f"- Выполнено замен: {replacements}",
-            f"- Повторная проверка: {'совпадений не осталось' if remaining == 0 else 'осталось совпадений — ' + str(remaining)}",
+            f"- Повторная проверка, совпадений: {remaining}",
         ])
     lines.extend([
         "",

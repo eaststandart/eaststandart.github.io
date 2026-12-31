@@ -38,7 +38,7 @@ async function submitEditorRequest() {
   const readCommentRequested = selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
     document.getElementById("editor-field-format-read-comment")?.checked === true;
-  if (selectedEditorGroup === "editor" && selectedEditorMode === "publish") {
+  if (selectedEditorGroup === "publication" && selectedEditorMode === "publish") {
     return submitEditorPublishManifest();
   }
   if (

@@ -23,7 +23,7 @@ REPOSITORY = "eastlab-discussions-editor"
 BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(
-    r"^request-(replacer|utility|editor)-(preview|replace|build-map|read-comment|format)-"
+    r"^request-(replacer|editor)-(preview|replace|build-map|read-comment|format)-"
     r"(?:(\d+)-)?(?:(\d+)-)?(\d+)-([A-Za-z0-9-]+)\.json$"
 )
 REQUEST_TIMEOUT = 30
@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 MODE_GROUPS = {
     "preview": "replacer",
     "replace": "replacer",
-    "build-map": "utility",
+    "build-map": "replacer",
     "read-comment": "editor",
     "format": "editor",
 }

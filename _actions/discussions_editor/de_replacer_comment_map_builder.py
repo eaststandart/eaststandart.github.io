@@ -3,7 +3,7 @@
 """
 @module  de_utility_comment_map_builder.py
 @about   Построение карты совпадений в GitHub Discussions.
-@purpose Проверяет запрос Utility и строит карту вхождений текста в Discussions.
+@purpose Проверяет запрос Replacer и строит карту вхождений текста в Discussions.
 @author  EastLab
 @version 1.0.0
 """
@@ -18,8 +18,8 @@ from datetime import datetime, timezone
 import requests
 
 
-class UtilityError(Exception):
-    """Raised when a Utility request is invalid or cannot be completed."""
+class ReplacerMapError(Exception):
+    """Raised when a Replacer request is invalid or cannot be completed."""
 
 
 def _validate_parameters(mode, parameters):
@@ -27,8 +27,8 @@ def _validate_parameters(mode, parameters):
         allowed = {"search_text", "text_mode", "discussion_number"}
         required = {"search_text"}
     else:
-        raise UtilityError(
-            "Unsupported Utility mode. Expected build-map."
+        raise ReplacerMapError(
+            "Unsupported Replacer mode. Expected build-map."
         )
 
     unknown = set(parameters) - allowed
@@ -38,19 +38,19 @@ def _validate_parameters(mode, parameters):
 
     if unknown:
         names = ", ".join(sorted(unknown))
-        raise UtilityError(
+        raise ReplacerMapError(
             f"Parameters are not supported for {mode}: {names}."
         )
     if missing:
         names = ", ".join(sorted(missing))
-        raise UtilityError(
+        raise ReplacerMapError(
             f"Required parameters are missing for {mode}: {names}."
         )
 
     if mode == "build-map":
         text_mode = parameters.get("text_mode") or "string"
         if text_mode not in ("string", "multiline"):
-            raise UtilityError(
+            raise ReplacerMapError(
                 "text_mode must be string or multiline."
             )
         discussion_number = parameters.get("discussion_number")
@@ -60,7 +60,7 @@ def _validate_parameters(mode, parameters):
             )
         search_text = parameters.get("search_text")
         if not isinstance(search_text, str) or not search_text:
-            raise UtilityError("search_text must not be empty.")
+            raise ReplacerMapError("search_text must not be empty.")
 
         return {
             "search_text": search_text,
@@ -72,27 +72,27 @@ def _validate_parameters(mode, parameters):
 
 def _validate_positive_integer(name, value):
     if isinstance(value, bool):
-        raise UtilityError(f"{name} must be a positive integer.")
+        raise ReplacerMapError(f"{name} must be a positive integer.")
     try:
         converted = int(value)
     except (TypeError, ValueError) as error:
-        raise UtilityError(
+        raise ReplacerMapError(
             f"{name} must be a positive integer."
         ) from error
     if str(value).strip() != str(converted) or converted < 1:
-        raise UtilityError(f"{name} must be a positive integer.")
+        raise ReplacerMapError(f"{name} must be a positive integer.")
     return converted
 
 
-def run_utility(mode, token, **parameters):
+def run_build_map(mode, token, **parameters):
     """
-    Run one Utility operation.
+    Run one Replacer operation.
 
     Returns a dictionary containing mode, filename, content and metadata.
     This function does not write files, create artifacts or dispatch workflows.
     """
     if not isinstance(token, str) or not token.strip():
-        raise UtilityError("GitHub token is not configured.")
+        raise ReplacerMapError("GitHub token is not configured.")
 
     validated = _validate_parameters(mode, parameters)
 
@@ -111,10 +111,10 @@ def run_utility(mode, token, **parameters):
                 "metadata": stats,
             }
 
-        raise UtilityError("Unsupported Utility mode.")
+        raise ReplacerMapError("Unsupported Replacer mode.")
 
     except DiscussionMapError as error:
-        raise UtilityError(str(error)) from error
+        raise ReplacerMapError(str(error)) from error
 
 
 def positive_integer(value):
@@ -133,7 +133,7 @@ def positive_integer(value):
 
 def build_argument_parser():
     parser = argparse.ArgumentParser(
-        description="Run a GitHub Discussions Utility operation."
+        description="Run a GitHub Discussions Replacer operation."
     )
     parser.add_argument(
         "--mode",
@@ -167,9 +167,9 @@ def main(argv=None):
     }
 
     try:
-        result = run_utility(args.mode, token, **parameters)
-    except UtilityError as error:
-        print(f"Utility error: {error}", file=sys.stderr)
+        result = run_build_map(args.mode, token, **parameters)
+    except ReplacerMapError as error:
+        print(f"Replacer error: {error}", file=sys.stderr)
         return 1
 
     print(json.dumps(result, ensure_ascii=False))

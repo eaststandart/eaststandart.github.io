@@ -20,7 +20,7 @@ import de_replacer_preview
 import de_replacer_replace
 import de_request_parser
 import de_result_saver
-import de_utility_comment_map_builder
+import de_replacer_comment_map_builder
 
 
 LOGGER_NAME = "discussions_editor"
@@ -31,15 +31,12 @@ logger = logging.getLogger(LOGGER_NAME)
 EDITOR_DIR = Path("_actions/discussions_editor")
 RESULT_DIR = Path("_editor")
 
-UTILITY_PARAMETERS = {
+REPLACER_PARAMETERS = {
     "build-map": {
         "search_text": "--search-text",
         "text_mode": "--text-mode",
         "discussion_number": "--discussion-number",
     },
-}
-
-REPLACER_PARAMETERS = {
     "preview": {
         "search_text": "--search-text",
         "text_mode": "--text-mode",
@@ -84,10 +81,7 @@ def configure_logging():
 
 def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
     """Направляет запрос непосредственно в рабочий модуль выбранной операции."""
-    if group == "utility" and mode in UTILITY_PARAMETERS:
-        allowed = UTILITY_PARAMETERS[mode]
-        operation = "utility"
-    elif group == "replacer" and mode in REPLACER_PARAMETERS:
+    if group == "replacer" and mode in REPLACER_PARAMETERS:
         allowed = REPLACER_PARAMETERS[mode]
         operation = "replacer"
     elif group == "editor" and mode in EDITOR_PARAMETERS:
@@ -117,8 +111,8 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
             mode,
         )
 
-        if operation == "utility":
-            result = de_utility_comment_map_builder.run_utility(mode, token, **parameters)
+        if operation == "replacer" and mode == "build-map":
+            result = de_replacer_comment_map_builder.run_build_map(mode, token, **parameters)
         elif operation == "replacer" and mode == "preview":
             result = de_replacer_preview.run_preview(
                 token=token,
@@ -146,7 +140,7 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
                 request_timestamp,
             )
 
-    except de_utility_comment_map_builder.UtilityError as error:
+    except de_replacer_comment_map_builder.ReplacerMapError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error

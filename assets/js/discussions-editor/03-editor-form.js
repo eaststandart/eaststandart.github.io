@@ -7,9 +7,6 @@
  */
 
 const editorModeDefinitions = {
-  utility: [
-    { value: "build-map", label: "[utility] построить карту" }
-  ],
   replacer: [
     { value: "replace", label: "[replacer] замена текста" }
   ],
@@ -310,13 +307,24 @@ function appendEditorReplacerFlags() {
 
   const previewCheckbox = document.getElementById("editor-field-replacer-preview") ||
     option.querySelector("#editor-field-replacer-preview");
+  const mapCheckbox = document.getElementById("editor-field-replacer-map") ||
+    option.querySelector("#editor-field-replacer-map");
   const replacementField = document.getElementById("editor-field-replacement_text");
-  if (previewCheckbox && replacementField) {
-    previewCheckbox.addEventListener("change", () => {
-      replacementField.disabled = previewCheckbox.checked;
-      updateEditorSubmitAvailability();
-    });
-  }
+  const commentField = document.getElementById("editor-field-comment_id");
+  const updateReplacerFlags = () => {
+    if (previewCheckbox?.checked && mapCheckbox) mapCheckbox.checked = false;
+    if (mapCheckbox?.checked && previewCheckbox) previewCheckbox.checked = false;
+    const mapRequested = mapCheckbox?.checked === true;
+    const previewRequested = previewCheckbox?.checked === true;
+    if (replacementField) replacementField.disabled = mapRequested || previewRequested;
+    if (commentField) {
+      commentField.disabled = mapRequested;
+      if (mapRequested) commentField.value = "";
+    }
+    updateEditorSubmitAvailability();
+  };
+  previewCheckbox?.addEventListener("change", updateReplacerFlags);
+  mapCheckbox?.addEventListener("change", updateReplacerFlags);
 
   submitButton.className = "btn";
   submitButton.textContent = "📤 Отправить запрос";

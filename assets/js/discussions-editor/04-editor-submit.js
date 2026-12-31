@@ -128,17 +128,21 @@ async function submitEditorRequest() {
   const requestGroup = selectedEditorGroup;
   const previewRequested = selectedEditorGroup === "replacer" &&
     document.getElementById("editor-field-replacer-preview")?.checked === true;
+  const mapRequested = selectedEditorGroup === "replacer" &&
+    document.getElementById("editor-field-replacer-map")?.checked === true;
   const requestMode = readCommentRequested
     ? "read-comment"
-    : previewRequested
-      ? "preview"
-      : selectedEditorMode;
+    : mapRequested
+      ? "build-map"
+      : previewRequested
+        ? "preview"
+        : selectedEditorMode;
   if (parameters.comment_id && (!parameters.discussion_number || !/^\d+$/.test(parameters.discussion_number))) {
     showNotify("Укажите номер обсуждения", "error");
     return;
   }
   const supportedRequest =
-    ["utility", "replacer"].includes(selectedEditorGroup) ||
+    selectedEditorGroup === "replacer" ||
     (selectedEditorGroup === "editor" && selectedEditorMode === "format");
   if (!supportedRequest) {
     showNotify("Режим не поддерживается", "error");

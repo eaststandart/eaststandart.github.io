@@ -194,6 +194,16 @@ async function submitEditorRequest() {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     if (requestSent) {
+      if (readCommentRequested) {
+        const readCommentCheckbox = document.getElementById("editor-field-format-read-comment");
+        const discussionField = document.getElementById("editor-field-discussion_number");
+        const commentField = document.getElementById("editor-field-comment_id");
+        if (readCommentCheckbox) readCommentCheckbox.checked = false;
+        if (discussionField) discussionField.value = "";
+        if (commentField) commentField.value = "";
+        setEditorReadCommentMode(false);
+        updateEditorSubmitAvailability();
+      }
       await finishEditorFormOperation(
         selectedEditorGroup === "replacer" ||
         (selectedEditorGroup === "editor" && selectedEditorMode === "format")

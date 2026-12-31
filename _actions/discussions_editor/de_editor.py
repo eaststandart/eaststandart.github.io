@@ -549,12 +549,38 @@ def run_format(teacher, token, parameters, request_timestamp):
         f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
         f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
         f"- Новых или обновлённых файлов: {len(changed_files)}",
-        f"- Изменения не требуются. Файлов: {unchanged_without_file}",
+        f"- Файлов не создано, так как изменения не требуются: {unchanged_without_file}",
         "- Комментарии GitHub не публиковались.",
         "",
         "## Отчёт исходного форматтера",
         "",
     ]
+    table_results = [
+        result for result in file_results
+        if not result["path"].startswith("Комментарий ")
+    ]
+    report_lines.extend([
+        "| Файл | Markdown текущий | Markdown обработаный |",
+        "|---|---|---|",
+    ])
+    for result in sorted(
+        table_results,
+        key=lambda result: tuple(
+            map(
+                int,
+                re.search(
+                    r"(?:discussion-|Комментарий )(\\d+)-(\\d+)",
+                    result["path"],
+                ).groups(),
+            )
+        ),
+    ):
+        report_lines.append(
+            f"| " + chr(96) + result["path"].rsplit("/", 1)[-1] + chr(96)
+            + f" | {result['current_display']} "
+            + f" | {result['after_processing']} |"
+        )
+    report_lines.append("")
     if log_text:
         report_lines.extend([log_text, ""])
     if diagnostic_lines:

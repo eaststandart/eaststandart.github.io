@@ -493,6 +493,7 @@ def run_format(teacher, token, parameters, request_timestamp):
             selected_comment = int(comment_id)
 
     directory, originals, original_shas = load_preparation_files(teacher)
+    specific_comment_target = discussion is not None and selected_comment is not None
     file_results = []
     formatter.CHANGE_DIR = WORK_DIR
     formatter.create_change_file = lambda item, updated: editor_create_change_file(
@@ -537,6 +538,14 @@ def run_format(teacher, token, parameters, request_timestamp):
     ]
     log_text = translate_formatter_log("\n".join(formatter_lines))
     fence = chr(96) * 3
+    unchanged_without_file = sum(
+        1 for result in file_results
+        if result["path"].startswith("Комментарий ")
+    )
+    table_results = [
+        result for result in file_results
+        if specific_comment_target or not result["path"].startswith("Комментарий ")
+    ]
     report_lines = [
         "# Форматирование комментариев",
         "",
@@ -545,6 +554,9 @@ def run_format(teacher, token, parameters, request_timestamp):
         f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
         f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
         f"- Новых или обновлённых файлов: {len(changed_files)}",
+        *([] if specific_comment_target else [
+            f"- Файлов не создано, так как изменения не требуются: {unchanged_without_file}",
+        ]),
         "- Комментарии GitHub не публиковались.",
         "",
         "## Отчёт исходного форматтера",
@@ -554,9 +566,9 @@ def run_format(teacher, token, parameters, request_timestamp):
         "| Файл | Markdown текущий | Markdown обработаный |",
         "|---|---|---|",
     ])
-    if file_results:
+    if table_results:
         for result in sorted(
-            file_results,
+            table_results,
             key=lambda result: tuple(
                 map(
                     int,

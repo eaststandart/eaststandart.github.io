@@ -469,7 +469,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
     matched = [item for item in targets if count_matches(item["body"], TARGET_PHRASE, text_mode)]
     total_matches = sum(count_matches(item["body"], TARGET_PHRASE, text_mode) for item in matched)
     lines = [
-        "# Отчёт о точечной замене в GitHub Discussions",
+        "# Отчёт о замене в GitHub Discussions",
         "",
         f"- Дискуссия: [#{number}](https://github.com/{OWNER}/{REPOSITORY}/discussions/{number})",
         f"- Режим: {mode}",

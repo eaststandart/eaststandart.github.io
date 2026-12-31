@@ -308,8 +308,13 @@ function appendEditorReplacerFlags() {
   });
 
   block.appendChild(option);
-  parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
+
+  submitButton.className = "btn";
+  submitButton.textContent = "📤 Отправить запрос";
+  submitButton.classList.add("is-publish-requested");
   submitBlock.classList.add("hidden");
+
+  parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
   block.appendChild(submitButton);
 }
 

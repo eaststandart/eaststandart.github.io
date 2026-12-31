@@ -133,7 +133,7 @@ async function submitEditorRequest() {
   const requestMode = readCommentRequested
     ? "read-comment"
     : mapRequested
-      ? "build-map"
+      ? "mapper"
       : previewRequested
         ? "preview"
         : selectedEditorMode;
@@ -172,7 +172,7 @@ async function submitEditorRequest() {
                 ? "-"
                 : ""
             )
-          : requestMode === "build-map" && parameters.discussion_number
+          : requestMode === "mapper" && parameters.discussion_number
             ? parameters.discussion_number + "-"
             : "";
       const filename = "request-" + requestGroup + "-" +

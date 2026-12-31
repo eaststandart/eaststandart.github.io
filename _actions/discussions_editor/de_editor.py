@@ -446,8 +446,6 @@ def translate_formatter_log(log_text):
         ("Comments with proposed changes: ", "Комментариев с предлагаемыми изменениями: "),
         ("New preparation files created: ", "Создано новых подготовленных файлов: "),
         ("Existing preparation files refreshed: ", "Обновлено существующих подготовленных файлов: "),
-        ("Comments updated: 0 (preparation-only mode)",
-         "Комментариев в GitHub обновлено: 0 (режим только подготовки)"),
     )
     lines = []
     for line in log_text.splitlines():
@@ -536,33 +534,33 @@ def run_format(teacher, token, parameters, request_timestamp):
         and not line.startswith(file_log_prefixes)
     ]
     log_text = translate_formatter_log("\n".join(formatter_lines))
+    formatter_stats = {
+        line.partition(": ")[0]: line
+        for line in log_text.splitlines()
+        if ": " in line
+    }
     fence = chr(96) * 3
     unchanged_without_file = sum(
         1 for result in file_results
         if result["path"].startswith("Комментарий ")
     )
-    report_lines = [
-        "# Форматирование комментариев",
-        "",
-        f"- Преподаватель: {teacher}",
-        f"- Область: {'targets из настроек преподавателя' if scope == 'targets' else 'по указанным параметрам'}",
-        f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
-        f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
-        f"- Новых или обновлённых файлов: {len(changed_files)}",
-        f"- Изменения не требуются. Файлов: {unchanged_without_file}",
-        "- Комментарии GitHub не публиковались.",
-        "",
-        "## Отчёт исходного форматтера",
-        "",
-    ]
+    if scope == "targets":
+        scope_label = "список целей из настроек преподавателя"
+    elif discussion is not None or selected_comment is not None:
+        scope_label = "выбор по указанным параметрам"
+    else:
+        scope_label = "все дискуссии (с учётом исключений)"
+
     table_results = [
         result for result in file_results
         if not result["path"].startswith("Комментарий ")
     ]
-    report_lines.extend([
+    report_lines = [
+        "# Форматирование комментариев",
+        "",
         "| Файл | Markdown текущий | Markdown обработаный |",
         "|---|---|---|",
-    ])
+    ]
     for result in sorted(
         table_results,
         key=lambda result: tuple(
@@ -580,9 +578,21 @@ def run_format(teacher, token, parameters, request_timestamp):
             + f" | {result['current_display']} "
             + f" | {result['after_processing']} |"
         )
-    report_lines.append("")
-    if log_text:
-        report_lines.extend([log_text, ""])
+    report_lines.extend([
+        "",
+        f"- Преподаватель: {teacher}",
+        f"- Область: {scope_label}",
+        f"- Номер дискуссии: {discussion if discussion is not None else 'не указан'}",
+        f"- ID комментария: {selected_comment if selected_comment is not None else 'не указан'}",
+        formatter_stats.get("Проверено комментариев", ""),
+        f"- Изменения не требуются. Файлов: {unchanged_without_file}",
+        formatter_stats.get("Комментариев с предлагаемыми изменениями", ""),
+        formatter_stats.get("Создано новых подготовленных файлов", ""),
+        formatter_stats.get("Обновлено существующих подготовленных файлов", ""),
+        formatter_stats.get("Изображений для форматирования", ""),
+        formatter_stats.get("Ссылок на видео для форматирования", ""),
+        "",
+    ])
     if diagnostic_lines:
         report_lines.extend([
             "### Диагностика",

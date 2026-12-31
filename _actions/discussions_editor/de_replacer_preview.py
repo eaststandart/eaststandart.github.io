@@ -254,7 +254,6 @@ def write_all_preview_report(results, search_text, text_mode):
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
         "- Режим: предварительный просмотр",
-        "- Режим: замена",
         "- Область: все открытые и закрытые дискуссии",
         f"- Искомый текст: {markdown_cell(search_text)}",
         "- Текст для замены: не задаётся в режиме предварительного просмотра",
@@ -319,6 +318,7 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         "# Отчёт о замене в GitHub Discussions",
         "",
         f"- Репозиторий: [{OWNER}/{REPOSITORY}](https://github.com/{OWNER}/{REPOSITORY})",
+        "- Режим: замена",
         "- Область: все открытые и закрытые дискуссии",
         f"- Искомый текст: {markdown_cell(search_text)}",
         f"- Текст для замены: {replacement_text_label(replacement_text)}",
@@ -642,12 +642,10 @@ def _run_operation(
         raise ReplacementError("GITHUB_TOKEN is not configured.")
     if not isinstance(search_text, str) or not search_text:
         raise ReplacementError("search_text must not be empty.")
-    if mode == "replace" and (
-        not isinstance(replacement_text, str) or replacement_text == ""
-    ):
-        raise ReplacementError("replacement_text must not be empty.")
     if replacement_text is None:
         replacement_text = ""
+    if not isinstance(replacement_text, str):
+        raise ReplacementError("replacement_text must be a string.")
     if text_mode not in ("string", "multiline"):
         raise ReplacementError("text_mode must be string or multiline.")
 

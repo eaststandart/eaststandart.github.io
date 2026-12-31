@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  de_utility_comment_map_builder.py
+@module  de_replacer_comment_map_builder.py
 @about   Построение карты совпадений в GitHub Discussions.
 @purpose Проверяет запрос Replacer и строит карту вхождений текста в Discussions.
 @author  EastLab

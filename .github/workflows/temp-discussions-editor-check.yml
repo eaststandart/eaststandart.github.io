@@ -1,4 +1,4 @@
-name: Temporary Discussions Editor Checks
+name: Temporary Discussions Editor Checks (triggered by file update)
 
 on:
   push:

@@ -372,7 +372,6 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
                     after=markdown_cell(after),
                 )
             )
-        lines.append("")
     os.makedirs("discussion-output", exist_ok=True)
     with open(REPORT_FILE, "w", encoding="utf-8") as report:
         report.write("\n".join(lines) + "\n")

@@ -300,6 +300,7 @@ def write_all_preview_report(results, search_text, replacement_text, text_mode):
             *[f"  {line}" for line in report_code_lines(replacement_text)],
             "  ```",
         ]),
+        "- Условия поиска: с учётом регистра.",
         f"- Проверено дискуссий: {len(results)}",
         f"- Проверено комментариев: {sum(1 for _, targets in results for item in targets if item['kind'] == 'Комментарий')}",
         f"- Проверено ответов: {sum(1 for _, targets in results for item in targets if item['kind'] == 'Ответ')}",

@@ -318,8 +318,8 @@ def publish_manifest(filename):
     else:
         token = admin_token
 
-    expected_body = extract_section_body(document, "Текущее отображение")
-    new_body = extract_section_body(document, "После обработки")
+    expected_body = extract_section_body(document, "Markdown текущий")
+    new_body = extract_section_body(document, "Markdown обработаный")
     current = find_comment(token, int(discussion_number), int(comment_id))
     current_body = (current.get("body") or "").replace("\r\n", "\n").replace("\r", "\n")
     expected_normalized = expected_body.replace("\r\n", "\n").replace("\r", "\n")

@@ -193,11 +193,11 @@ def run_dispatcher():
     output_path = os.environ.get("GITHUB_OUTPUT")
     if output_path:
         with open(output_path, "a", encoding="utf-8") as output:
-            output.write(f"request_file={request_data['request_file']}\\n")
-            output.write(f"request_sha={request_data['request_sha']}\\n")
-            output.write(f"result_path={saved['destination']}\\n")
-            output.write(f"artifact_name={saved['artifact_name']}\\n")
-            output.write(f"artifact_path={saved['artifact_path']}\\n")
+            output.write(f"request_file={request_data['request_file']}\n")
+            output.write(f"request_sha={request_data['request_sha']}\n")
+            output.write(f"result_path={saved['destination']}\n")
+            output.write(f"artifact_name={saved['artifact_name']}\n")
+            output.write(f"artifact_path={saved['artifact_path']}\n")
 
     logger.info(
         "Обработка запроса завершена. Artifact: %s. "

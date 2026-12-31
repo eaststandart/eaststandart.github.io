@@ -44,7 +44,7 @@ def api_request(method, url, token, **kwargs):
     })
     try:
         response = de_github_api.request(
-            method, url, token, headers=headers, **kwargs
+            method, url, token, headers=headers, check_status=False, **kwargs
         )
     except requests.RequestException as error:
         raise PublishError(f"Ошибка GitHub API {method}: {error}") from error

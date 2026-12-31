@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Подсистема форматирования комментариев GitHub Discussions."""
+"""Обработчик операций группы Editor GitHub Discussions."""
 
 import argparse
 import base64

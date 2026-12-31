@@ -281,7 +281,7 @@ def write_all_preview_report(results, search_text, text_mode):
     normalized_search = REPORT_SEARCH_TEXT.replace("\r\n", "\n").replace("\r", "\n")
     lines = [
         "---",
-        f"repo: {OWNER}/{REPOSITORY}",
+        f"repo: {REPOSITORY}",
         "title: Отчёт о предварительном просмотре замены",
         f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "---",
@@ -329,7 +329,7 @@ def write_all_preview_report(results, search_text, text_mode):
 def write_all_apply_report(results, search_text, replacement_text, replacements, remaining, text_mode):
     lines = [
         "---",
-        f"repo: {OWNER}/{REPOSITORY}",
+        f"repo: {REPOSITORY}",
         "title: Отчёт о замене текста",
         f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "---",
@@ -507,7 +507,7 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
     total_matches = sum(count_matches(item["body"], TARGET_PHRASE, text_mode) for item in matched)
     lines = [
         "---",
-        f"repo: {OWNER}/{REPOSITORY}",
+        f"repo: {REPOSITORY}",
         f"title: Отчёт о {'предварительном просмотре замены' if mode == 'preview' else 'замене текста'}",
         f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "---",

@@ -17,8 +17,7 @@ from pathlib import Path
 
 RESULT_FILES = {
     ("utility", "build-map"): "discussion-map.md",
-    ("utility", "read-comment"): "discussion-comment.md",
-    ("replacer", "read-comment"): "discussion-comment.md",
+    ("editor", "read-comment"): "discussion-comment.md",
     ("replacer", "preview"): "replacer-report.md",
     ("replacer", "replace"): "replacer-report.md",
     ("editor", "format"): "editor-format-report.md",

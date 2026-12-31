@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from urllib.parse import quote
 
 import requests
+import de_github_api
 
 OWNER = "eaststandart"
 SITE_REPOSITORY = "eaststandart.github.io"
@@ -42,7 +43,9 @@ def api_request(method, url, token, **kwargs):
         "User-Agent": "EastLab-Discussions-Editor",
     })
     try:
-        response = requests.request(method, url, headers=headers, timeout=TIMEOUT, **kwargs)
+        response = de_github_api.request(
+            method, url, token, headers=headers, **kwargs
+        )
     except requests.RequestException as error:
         raise PublishError(f"Ошибка GitHub API {method}: {error}") from error
     if response.status_code < 200 or response.status_code >= 300:
@@ -53,13 +56,12 @@ def api_request(method, url, token, **kwargs):
 
 
 def graphql(token, query, variables):
-    response = api_request(
-        "POST",
-        GRAPHQL_URL,
-        token,
-        json={"query": query, "variables": variables},
-        headers={"Content-Type": "application/json"},
-    )
+    try:
+        response = de_github_api.graphql_response(
+            token, query, variables, "EastLab-Discussions-Editor"
+        )
+    except requests.RequestException as error:
+        raise PublishError(f"Ошибка GitHub GraphQL: {error}") from error
     try:
         payload = response.json()
     except ValueError as error:
@@ -249,14 +251,12 @@ def publish_manifest(filename):
 
     source_url = f"{SOURCE_API}/contents/_output/{quote(filename, safe='')}?ref={BRANCH}"
     try:
-        source_response = requests.get(
+        source_response = de_github_api.request(
+            "GET",
             source_url,
-            headers={
-                "Authorization": f"Bearer {admin_token}",
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "EastLab-Discussions-Editor",
-            },
-            timeout=TIMEOUT,
+            admin_token,
+            headers={"User-Agent": "EastLab-Discussions-Editor"},
+            check_status=False,
         )
     except requests.RequestException as error:
         raise PublishError(f"Не удалось получить манифест из _output: {error}") from error
@@ -266,14 +266,12 @@ def publish_manifest(filename):
             f"{SOURCE_API}/contents/_discussions/published/"
             f"{quote(filename, safe='')}?ref={BRANCH}"
         )
-        archived = requests.get(
+        archived = de_github_api.request(
+            "GET",
             archive_url,
-            headers={
-                "Authorization": f"Bearer {admin_token}",
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "EastLab-Discussions-Editor",
-            },
-            timeout=TIMEOUT,
+            admin_token,
+            headers={"User-Agent": "EastLab-Discussions-Editor"},
+            check_status=False,
         )
         if archived.status_code == 200:
             print(f"[dep_publish_comment] Манифест {filename} уже находится в published; повторный запуск завершён без изменений.")

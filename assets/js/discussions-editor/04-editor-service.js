@@ -30,7 +30,7 @@ async function loadEditorServiceFiles() {
   const discussionNumber = document.getElementById("editor-field-discussion_number")?.value.trim() || "";
   const commentId = document.getElementById("editor-field-comment_id")?.value.trim() || "";
   if (commentId && !discussionNumber) {
-    showNotify("Сначала укажите номер дискуссии", "error");
+    showNotify("Укажите номер дискуссии", "error");
     resetEditorServiceFileSelect();
     return;
   }

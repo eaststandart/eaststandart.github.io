@@ -1,3 +1,5 @@
+let editorPublishManifests = [];
+
 /**
  * @module  06-editor-publish-form.js
  * @about   Модуль формы режима Публикация.
@@ -34,8 +36,19 @@ function appendEditorPublishManifestField() {
 
   loadCheckbox.addEventListener("change", () => {
     if (loadCheckbox.checked) {
+      if (discussionField) discussionField.disabled = false;
+      if (commentField) commentField.disabled = false;
       loadEditorPublishManifests();
       return;
+    }
+    editorPublishManifests = [];
+    if (discussionField) {
+      discussionField.value = "";
+      discussionField.disabled = true;
+    }
+    if (commentField) {
+      commentField.value = "";
+      commentField.disabled = true;
     }
     selectedEditorPublishManifest = null;
     removeEditorContentBlock();
@@ -58,6 +71,16 @@ function appendEditorPublishManifestField() {
     updateEditorPublishButton();
   });
 
+  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+
+  const discussionField = document.getElementById("editor-field-discussion_number");
+  const commentField = document.getElementById("editor-field-comment_id");
+  [discussionField, commentField].forEach(field => {
+    field?.addEventListener("input", filterEditorPublishManifests);
+    field?.addEventListener("change", filterEditorPublishManifests);
+  });
+
   select.addEventListener("change", () => {
     select.classList.remove("is-placeholder");
     loadEditorPublishManifest(select.value);
@@ -67,6 +90,60 @@ function appendEditorPublishManifestField() {
   line.appendChild(loadLabel);
   wrapper.appendChild(line);
   document.getElementById("request-form-container").appendChild(wrapper);
+}
+
+function filterEditorPublishManifests() {
+  const select = document.getElementById("editor-field-manifest");
+  if (!select) return;
+  const discussionNumber = document.getElementById("editor-field-discussion_number")?.value.trim() || "";
+  const commentId = document.getElementById("editor-field-comment_id")?.value.trim() || "";
+  if (commentId && !discussionNumber) {
+    showNotify("Укажите номер дискуссии", "error");
+    return;
+  }
+
+  const numberPattern = discussionNumber ? new RegExp("^discussion-" + discussionNumber + "-") : null;
+  const commentPattern = discussionNumber && commentId
+    ? new RegExp("^discussion-" + discussionNumber + "-" + commentId + "(?:-|\\.md$)")
+    : null;
+  const currentPath = select.value;
+  const manifests = editorPublishManifests.filter(file =>
+    (!numberPattern || numberPattern.test(file.name)) &&
+    (!commentPattern || commentPattern.test(file.name))
+  );
+
+  select.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = manifests.length ? "Выберите комментарий ↓" : "Файлы отсутствуют";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.appendChild(placeholder);
+  manifests.forEach(file => {
+    const option = document.createElement("option");
+    option.value = file.path;
+    option.textContent = file.name;
+    option.dataset.sha = file.sha || "";
+    select.appendChild(option);
+  });
+
+  const selectionRemains = manifests.some(file => file.path === currentPath);
+  select.disabled = manifests.length === 0;
+  if (selectionRemains) select.value = currentPath;
+  select.classList.add("is-placeholder");
+
+  if (currentPath && !selectionRemains) {
+    selectedEditorPublishManifest = null;
+    removeEditorContentBlock();
+    ["published", "publish_as_bot", "delete-manifest"].forEach(name => {
+      const flag = document.getElementById("editor-field-" + name);
+      if (flag) {
+        flag.checked = false;
+        flag.disabled = true;
+      }
+    });
+    updateEditorPublishButton();
+  }
 }
 
 function appendEditorPublishFlags() {
@@ -244,33 +321,21 @@ async function loadEditorPublishManifests() {
     const teacher = localStorage.getItem("github_discussions_editor_logged_user");
     if (!teacher) throw new Error("Преподаватель не определён");
     const suffix = "-" + teacher + ".md";
-    const manifests = files.filter(file =>
+    if (!loadCheckbox.checked || document.getElementById("editor-field-manifest") !== select) return;
+    editorPublishManifests = files.filter(file =>
       file.type === "file" && file.name.endsWith(suffix)
     );
-    if (!loadCheckbox.checked || document.getElementById("editor-field-manifest") !== select) return;
-
-    select.innerHTML = "";
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = manifests.length
-      ? "Выберите комментарий ↓"
-      : "Файлы отсутствуют";
-    placeholder.disabled = true;
-    placeholder.selected = true;
-    select.appendChild(placeholder);
-
-    manifests.forEach(file => {
-      const option = document.createElement("option");
-      option.value = file.path;
-      option.textContent = file.name;
-      option.dataset.sha = file.sha || "";
-      select.appendChild(option);
-    });
-
-    select.disabled = manifests.length === 0;
-    if (manifests.length) {
-      select.classList.add("is-placeholder");
-    }
+    filterEditorPublishManifests();
+    const discussionNumber = document.getElementById("editor-field-discussion_number")?.value.trim() || "";
+    const commentId = document.getElementById("editor-field-comment_id")?.value.trim() || "";
+    const numberPattern = discussionNumber ? new RegExp("^discussion-" + discussionNumber + "-") : null;
+    const commentPattern = discussionNumber && commentId
+      ? new RegExp("^discussion-" + discussionNumber + "-" + commentId + "(?:-|\\.md$)")
+      : null;
+    const manifests = editorPublishManifests.filter(file =>
+      (!numberPattern || numberPattern.test(file.name)) &&
+      (!commentPattern || commentPattern.test(file.name))
+    );
     showNotify(manifests.length ? "Файлы загружены" : "Файлы отсутствуют", "success");
     setTimeout(() => {
       const currentMessage = document.querySelector(
@@ -283,6 +348,7 @@ async function loadEditorPublishManifests() {
     if (!loadCheckbox.checked) return;
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    if (!loadCheckbox.checked) return;
     select.innerHTML = '<option value="" selected disabled>Файлы не загружены</option>';
     select.disabled = true;
     showNotify(error.message || "Файлы не загружены", "error");

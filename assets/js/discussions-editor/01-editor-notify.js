@@ -77,7 +77,7 @@ function showNotify(text, type) {
 // Возвращает статус авторизованного преподавателя после завершения операции.
 function showEditorTeacherStatus() {
   const teacher = localStorage.getItem("github_discussions_editor_logged_user");
-  showEditorTeacherStatus();
+  if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
 }
 
 // Управляет доступностью выхода во время операций редактора.
@@ -194,7 +194,7 @@ async function finishEditorFormOperation(preserveSelection = false) {
   resetEditorForm();
   await wait(2000);
 
-  if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+  showEditorTeacherStatus();
 
   if (typeof initDiscussionsEditor === "function") initDiscussionsEditor();
 

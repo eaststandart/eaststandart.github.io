@@ -176,7 +176,7 @@ async function submitEditorFormatFolderCleanup() {
     return;
   }
 
-  const directoryPath = "_discussions/prepublish";
+  const directoryPath = "_prepublish";
   const directoryUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
     directoryPath + "?ref=main&_=" + Date.now();
   const headers = {

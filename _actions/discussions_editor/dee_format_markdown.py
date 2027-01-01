@@ -143,19 +143,41 @@ def format_videos(body):
             or re.match(r"\s*▶", match.group(1)))
         and not inside_ranges(match.start(), match.end(), details_ranges)
     ]
+    print(f"[VIDEO DEBUG] Found links: {len(found)}")
+    for index, match in enumerate(found, 1):
+        print(
+            f"[VIDEO DEBUG] Link {index}: title={match.group(1)!r}, "
+            f"url={match.group(2)!r}, span=({match.start()}, {match.end()})"
+        )
+
     if not found:
+        print("[VIDEO DEBUG] No video links found")
         return body, 0, 0
 
     groups, current, previous_end = [], [], None
-    for match in found:
+    for index, match in enumerate(found, 1):
         gap = body[previous_end:match.start()] if previous_end is not None else ""
-        if current and re.search(r"\n[ \t]*\n", gap):
+        has_separator = bool(re.search(r"\n[ \t]*\n", gap))
+        print(
+            f"[VIDEO DEBUG] Gap before link {index}: {gap!r}; "
+            f"blank_line_separator={has_separator}"
+        )
+        if current and has_separator:
             groups.append(current)
+            print(
+                f"[VIDEO DEBUG] Close group {len(groups)} "
+                f"with {len(current)} link(s)"
+            )
             current = []
         current.append(match)
         previous_end = match.end()
     if current:
         groups.append(current)
+
+    print(
+        f"[VIDEO DEBUG] Groups formed: {len(groups)}; "
+        f"sizes={[len(group) for group in groups]}"
+    )
 
     replacements = []
     for group in groups:

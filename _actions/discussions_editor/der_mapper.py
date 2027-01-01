@@ -17,11 +17,8 @@ import der_mapper_data
 import sys
 from datetime import datetime, timezone
 
-
-
 class ReplacerMapError(Exception):
     """Raised when a Replacer request is invalid or cannot be completed."""
-
 
 def _validate_parameters(mode, parameters):
     if mode == "mapper":
@@ -69,8 +66,6 @@ def _validate_parameters(mode, parameters):
             "discussion_number": discussion_number,
         }
 
-
-
 def _validate_positive_integer(name, value):
     if isinstance(value, bool):
         raise ReplacerMapError(f"{name} must be a positive integer.")
@@ -83,7 +78,6 @@ def _validate_positive_integer(name, value):
     if str(value).strip() != str(converted) or converted < 1:
         raise ReplacerMapError(f"{name} must be a positive integer.")
     return converted
-
 
 def run_mapper(mode, token, **parameters):
     """
@@ -117,7 +111,6 @@ def run_mapper(mode, token, **parameters):
     except der_mapper_data.DiscussionMapError as error:
         raise ReplacerMapError(str(error)) from error
 
-
 def positive_integer(value):
     try:
         number = int(value)
@@ -130,7 +123,6 @@ def positive_integer(value):
             "must be a positive integer"
         )
     return number
-
 
 def build_argument_parser():
     parser = argparse.ArgumentParser(
@@ -149,7 +141,6 @@ def build_argument_parser():
     )
     parser.add_argument("--discussion-number", type=positive_integer)
     return parser
-
 
 def main(argv=None):
     parser = build_argument_parser()
@@ -176,7 +167,6 @@ def main(argv=None):
     print(json.dumps(result, ensure_ascii=False))
     return 0
 
-
 def markdown_cell(value):
     return (
         str(value or "")
@@ -185,7 +175,6 @@ def markdown_cell(value):
         .replace("\n", " ")
         .strip()
     )
-
 
 def matching_rows(
     text,
@@ -234,45 +223,12 @@ def matching_rows(
         )
     return rows
 
-
-def get_discussion_for_map(token, number):
-    query = """
-    query($owner: String!, $repo: String!, $number: Int!) {
-      repository(owner: $owner, name: $repo) {
-        discussion(number: $number) {
-          number
-          title
-          body
-          url
-        }
-      }
-    }
-    """
-    data = graphql_request(
-        token,
-        query,
-        {"owner": OWNER, "repo": REPOSITORY, "number": number},
-    )
-    repository = data.get("repository")
-    discussion = (
-        repository.get("discussion")
-        if isinstance(repository, dict)
-        else None
-    )
-    if not isinstance(discussion, dict):
-        raise DiscussionMapError(
-            f"Discussion #{number} was not found or is not accessible."
-        )
-    return discussion
-
-
 def _normalize_multiline_search(search_text):
     return (
         search_text.replace("\\r\\n", "\n")
         .replace("\\n", "\n")
         .replace("\\r", "\r")
     )
-
 
 def build_occurrence_map(
     token,
@@ -373,7 +329,6 @@ def build_occurrence_map(
         text_mode,
         discussion_number,
     )
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

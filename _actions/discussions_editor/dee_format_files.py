@@ -15,10 +15,58 @@ import sys
 from pathlib import Path
 
 def markdown_code_block(value):
+    text = value or ""
+    runs = [len(match.group(0)) for match in re.finditer(r"`+", text)]
+    fence = "`" * max(3, (max(runs) + 1) if runs else 3)
+    return fence + "markdown\n" + text + "\n" + fence
 
 def current_display_matches(existing, body):
+    """Сравнивает отображение комментария без учёта завершающих переводов строк."""
+    section_pattern = re.compile(
+        r"(### Markdown текущий[ \t]*\n[ \t]*\n)"
+        r"(.*?)"
+        r"(\n[ \t]*\n### Markdown обработаный)",
+        re.S,
+    )
+    match = section_pattern.search(existing)
+    if not match:
+        raise FormatError("Cannot safely read the current-display section.")
+
+    def extract_body(block):
+        normalized = block.replace("\r\n", "\n").replace("\r", "\n")
+        code_match = re.fullmatch(
+            r"(?P<fence>\x60{3,})markdown\n(?P<body>.*)\n(?P=fence)",
+            normalized,
+            re.S,
+        )
+        return code_match.group("body").rstrip("\n") if code_match else None
+
+    current_body = extract_body(match.group(2))
+    expected_body = extract_body(markdown_code_block(body))
+    return current_body is not None and current_body == expected_body
 
 def update_current_display(existing, body):
+    section_pattern = re.compile(
+        r"(### Markdown текущий[ \t]*\n[ \t]*\n)"
+        r"(.*?)"
+        r"(\n[ \t]*\n### Markdown обработаный)",
+        re.S,
+    )
+    match = section_pattern.search(existing)
+    if not match:
+        raise FormatError("Cannot safely update the current-display section.")
+
+    refreshed = (
+        existing[:match.start(2)]
+        + markdown_code_block(body)
+        + existing[match.end(2):]
+    )
+    refreshed = re.sub(
+        r"(?m)^[ \t]*(?:current_body_ends_with_newline|formatted_body_ends_with_newline):[^\n]*\n?",
+        "",
+        refreshed,
+    )
+    return refreshed
 
 def load_preparation_files(teacher):
     import dee_format_comment as operation

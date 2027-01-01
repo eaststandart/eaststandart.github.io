@@ -12,10 +12,6 @@ import re
 import de_github_api
 import requests
 
-class FormatError(Exception):
-    pass
-
-
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
@@ -127,3 +123,64 @@ def replies(token, node_id):
     yield from connection_nodes(token, query, {"id": node_id}, ("node", "replies"))
 
 def collect(token, args):
+    targets = set(args.target_comment) if args.target_comment else None
+    excluded_comments = set(getattr(args, "excluded_comments", set()))
+    excluded_discussions = set(getattr(args, "excluded_discussions", set()))
+    ignored_targets = set()
+    ignored_selected_comment = False
+    if targets is not None:
+        ignored_targets.update(pair for pair in targets if pair[1] in excluded_comments)
+        ignored_targets.update(pair for pair in targets if pair[0] in excluded_discussions)
+        numbers = sorted({number for number, _ in targets})
+        selected_discussions = [{"number": number} for number in numbers]
+    elif args.discussion:
+        selected_discussions = [{"number": args.discussion}]
+    else:
+        selected_discussions = list(discussions(token))
+
+    result, seen = [], set()
+    for discussion in selected_discussions:
+        number = discussion["number"]
+        if number in excluded_discussions:
+            if args.comment_id is not None:
+                ignored_selected_comment = True
+            continue
+        for comment in comments(token, number):
+            nodes = [comment]
+            if comment.get("id"):
+                nodes.extend(replies(token, comment["id"]))
+            for node in nodes:
+                cid = node.get("databaseId")
+                key = (number, cid)
+                if cid in excluded_comments:
+                    if targets is not None and key in targets:
+                        ignored_targets.add(key)
+                    if args.comment_id is not None and cid == args.comment_id:
+                        ignored_selected_comment = True
+                    continue
+                if targets is not None and key not in targets:
+                    continue
+                if args.comment_id is not None and cid != args.comment_id:
+                    continue
+                if key in seen:
+                    continue
+                seen.add(key)
+                result.append({
+                    "number": number,
+                    "title": discussion.get("title", ""),
+                    "node_id": node.get("id"),
+                    "id": cid,
+                    "url": node.get("url", ""),
+                    "created_at": node.get("createdAt", ""),
+                    "body": node.get("body") or "",
+                })
+
+    missing_targets = targets - seen - ignored_targets if targets is not None else set()
+    if missing_targets:
+        missing = ", ".join(
+            f"#{number}/{cid}" for number, cid in sorted(missing_targets)
+        )
+        raise FormatError(f"Target comments not found: {missing}")
+    if args.comment_id is not None and not result and not ignored_selected_comment:
+        raise FormatError(f"Comment ID {args.comment_id} was not found.")
+    return result

@@ -179,3 +179,31 @@ def list_comment_replies(token, comment_node_id):
     )
 
 def get_discussion_for_map(token, number):
+    query = """
+    query($owner: String!, $repo: String!, $number: Int!) {
+      repository(owner: $owner, name: $repo) {
+        discussion(number: $number) {
+          number
+          title
+          body
+          url
+        }
+      }
+    }
+    """
+    data = graphql_request(
+        token,
+        query,
+        {"owner": OWNER, "repo": REPOSITORY, "number": number},
+    )
+    repository = data.get("repository")
+    discussion = (
+        repository.get("discussion")
+        if isinstance(repository, dict)
+        else None
+    )
+    if not isinstance(discussion, dict):
+        raise DiscussionMapError(
+            f"Discussion #{number} was not found or is not accessible."
+        )
+    return discussion

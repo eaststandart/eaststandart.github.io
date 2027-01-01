@@ -171,34 +171,6 @@ def collect_targets(token, discussion):
             })
     return targets
 
-    mutation = """
-    mutation($discussionId: ID!, $body: String!) {
-      updateDiscussion(input: {discussionId: $discussionId, body: $body}) {
-        discussion { id body }
-      }
-    }
-    """
-    data = graphql_request(token, mutation, {
-        "discussionId": discussion_id, "body": body,
-    })
-    result = data.get("updateDiscussion") or {}
-    if not isinstance(result.get("discussion"), dict):
-        raise ReplacementError("GitHub did not confirm the discussion update.")
-
-    mutation = """
-    mutation($commentId: ID!, $body: String!) {
-      updateDiscussionComment(input: {commentId: $commentId, body: $body}) {
-        comment { id body }
-      }
-    }
-    """
-    data = graphql_request(token, mutation, {
-        "commentId": comment_id, "body": body,
-    })
-    result = data.get("updateDiscussionComment") or {}
-    if not isinstance(result.get("comment"), dict):
-        raise ReplacementError("GitHub did not confirm the comment update.")
-
 def list_discussions(token):
     query = """
     query($owner: String!, $repo: String!, $after: String) {
@@ -284,44 +256,8 @@ def process_all(token, search_text, replacement_text, text_mode):
 
     write_all_preview_report(results, search_text, replacement_text, text_mode)
 
-    results = []
-    replacements = 0
-    for discussion_stub in list_discussions(token):
-        discussion = get_discussion(token, discussion_stub["number"])
-        targets = collect_targets(token, discussion)
-        results.append((discussion, targets))
-        if not apply:
-            continue
-        for item in targets:
-            updated_body, count = replace_matches(
-                item["body"], search_text, replacement_text, text_mode
-            )
-            if not count:
-                continue
-            if item["kind"] == "Основное сообщение":
-                update_discussion(token, item["node_id"], updated_body)
-            else:
-                update_comment(token, item["node_id"], updated_body)
-            replacements += count
 
-    if not apply:
-        write_all_preview_report(results, search_text, replacement_text, text_mode)
-        return
 
-    remaining = 0
-    for discussion_stub in list_discussions(token):
-        discussion = get_discussion(token, discussion_stub["number"])
-        remaining += sum(
-            count_matches(item["body"], search_text, text_mode)
-            for item in collect_targets(token, discussion)
-        )
-    write_all_apply_report(
-        results, search_text, replacement_text, replacements, remaining, text_mode
-    )
-    if remaining:
-        raise ReplacementError(
-            f"Mass replacement verification failed: {remaining} old occurrence(s) remain."
-        )
 
 def markdown_cell(*args, **kwargs):
     return der_preview_report.markdown_cell(*args, **kwargs)
@@ -353,51 +289,8 @@ def process(token, number, comment_id=None, text_mode="string"):
 
     write_report(number, "preview", targets, text_mode=text_mode)
 
-    discussion = get_discussion(token, number)
-    targets = collect_targets(token, discussion)
-    if comment_id is not None:
-        targets = [item for item in targets if item["database_id"] == comment_id]
-        if not targets:
-            raise ReplacementError(
-                f"Comment ID {comment_id} was not found in Discussion #{number}."
-            )
-    matched = [item for item in targets if count_matches(item["body"], TARGET_PHRASE, text_mode)]
 
-    if not apply:
-        write_report(number, "preview", targets, text_mode=text_mode)
-        return
 
-    replacements = 0
-    for item in matched:
-        updated_body, count = replace_matches(
-            item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
-        )
-        if item["kind"] == "Основное сообщение":
-            update_discussion(token, item["node_id"], updated_body)
-        else:
-            update_comment(token, item["node_id"], updated_body)
-        replacements += count
-
-    refreshed_discussion = get_discussion(token, number)
-    refreshed_targets = collect_targets(token, refreshed_discussion)
-    if comment_id is not None:
-        refreshed_targets = [
-            item for item in refreshed_targets
-            if item["database_id"] == comment_id
-        ]
-        if not refreshed_targets:
-            raise ReplacementError(
-                f"Comment ID {comment_id} was not found during verification in Discussion #{number}."
-            )
-    remaining = sum(
-        count_matches(item["body"], TARGET_PHRASE, text_mode)
-        for item in refreshed_targets
-    )
-    write_report(number, "apply", targets, replacements, remaining, text_mode)
-    if remaining:
-        raise ReplacementError(
-            f"Replacement verification failed: {remaining} old phrase occurrence(s) remain."
-        )
 
 def _positive_integer(name, value):
     if isinstance(value, bool):

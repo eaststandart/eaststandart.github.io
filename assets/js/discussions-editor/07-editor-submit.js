@@ -1,5 +1,5 @@
 /**
- * @module  04-editor-submit.js
+ * @module  07-editor-submit.js
  * @about   Модуль отправки запросов Редактора дискуссий.
  * @purpose Формирует JSON-запрос выбранного режима и сохраняет его в _input репозитория Редактора через GitHub Contents API.
  * @author  EastLab

@@ -129,7 +129,7 @@ def save_result(group, mode, parameters, result, editor_dir, request_timestamp, 
     artifact_name = "-".join(
         [group, mode, *identifiers, str(timestamp), teacher]
     )
-    destination_relative = f"_discussions/report/{artifact_name}.md"
+    destination_relative = f"_report/{artifact_name}.md"
     destination = Path(editor_dir) / destination_relative
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(content, encoding="utf-8")

@@ -27,6 +27,7 @@ async function loadEditorServiceFiles() {
   const select = document.getElementById("editor-field-service-file");
   if (!folder || !loadCheckbox?.checked || !select) return;
   removeEditorContentBlock();
+  const fullCleanup = document.getElementById("editor-field-service-cleanup")?.checked === true;
   const discussionNumber = fullCleanup ? "" : (document.getElementById("editor-field-discussion_number")?.value.trim() || "");
   const commentId = fullCleanup ? "" : (document.getElementById("editor-field-comment_id")?.value.trim() || "");
   if (!fullCleanup && commentId && !discussionNumber) {

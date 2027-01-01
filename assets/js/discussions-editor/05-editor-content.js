@@ -58,6 +58,68 @@ function removeEditorContentBlock() {
   document.getElementById("editor-content-block")?.remove();
 }
 
+function appendEditorServicePreviewBlock() {
+  const parametersBlock = document.getElementById("editor-parameters-block");
+  const serviceBlock = document.getElementById("editor-service-block");
+  if (!parametersBlock || !serviceBlock) return;
+
+  const block = document.createElement("div");
+  block.id = "editor-content-block";
+  block.className = "block margin-top-15";
+
+  const heading = document.createElement("h3");
+  heading.className = "section-title-clean";
+  heading.textContent = "3. Предпросмотр";
+  block.appendChild(heading);
+
+  block.appendChild(createEditorContentField(
+    "Содержимое файла",
+    "editor-content-service-preview",
+    true
+  ));
+
+  parametersBlock.parentNode.insertBefore(block, serviceBlock.nextSibling);
+}
+
+async function loadEditorServicePreview(path) {
+  if (!path) return;
+  removeEditorContentBlock();
+  appendEditorServicePreviewBlock();
+
+  const field = document.getElementById("editor-content-service-preview");
+  const processStartedAt = Date.now();
+  showNotify("Загрузка файла...", "success");
+
+  try {
+    const file = await fetchEditorManifestJson(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        path.split("/").map(encodeURIComponent).join("/") + "?ref=main&_=" + Date.now(),
+      {
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/vnd.github+json"
+      }
+    );
+    const markdown = decodeEditorManifestContent(file.content);
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+
+    const select = document.getElementById("editor-field-service-file");
+    if (!field || select?.value !== path || !document.getElementById("editor-content-service-preview")) return;
+    field.value = markdown;
+    field.disabled = false;
+    showNotify("Файл загружен", "success");
+  } catch (error) {
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    if (document.getElementById("editor-field-service-file")?.value !== path) return;
+    if (field) {
+      field.value = "";
+      field.disabled = true;
+    }
+    showNotify(error.message || "Файл не загружен", "error");
+  }
+}
+
 function loadEditorContentSections(markdown) {
   const current = findEditorMarkdownSection(markdown, "Markdown текущий");
   const formatted = findEditorMarkdownSection(markdown, "Markdown обработаный");

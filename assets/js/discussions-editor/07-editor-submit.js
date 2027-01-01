@@ -71,16 +71,6 @@ async function submitEditorRequest() {
   }
   const button = document.getElementById("submit-btn");
   if (!button || button.disabled || window.editorOperationLocked) return;
-  if (
-    (
-      selectedEditorGroup === "replacer" ||
-      (selectedEditorGroup === "editor" && selectedEditorMode === "format" && !readCommentRequested)
-    ) &&
-    !document.getElementById("editor-field-value")?.value
-  ) {
-    showNotify("Поиск не выбран", "error");
-    return;
-  }
   if (!accessToken) {
     showNotify("Нет активного токена", "error");
     return;

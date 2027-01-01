@@ -170,6 +170,7 @@ async function submitEditorServiceCleanup() {
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     setEditorFormLock(false);
     updateEditorSubmitAvailability();
+    showEditorTeacherStatus();
   }
 }
 

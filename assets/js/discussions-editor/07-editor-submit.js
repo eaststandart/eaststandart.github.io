@@ -35,13 +35,6 @@ function encodeEditorRequest(content) {
 }
 
 async function submitEditorRequest() {
-  if (
-    selectedEditorGroup === "service" &&
-    selectedEditorMode === "service" &&
-    document.getElementById("editor-field-service-cleanup")?.checked
-  ) {
-    return submitEditorServiceCleanup();
-  }
   if (selectedEditorGroup === "service" && selectedEditorMode === "service") {
     const fullCleanup = document.getElementById("editor-field-service-cleanup")?.checked === true;
     return submitEditorServiceCleanup(fullCleanup);

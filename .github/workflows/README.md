@@ -40,7 +40,7 @@
   * **Когда запускается:** При получении события `repository_dispatch` с типом `editor-notify` от репозитория `eaststandart/eastlab-discussions-editor`.
   * **Что делает:** Обрабатывает два самостоятельных потока. Для JSON-запроса запускает общий диспетчер `_actions/discussions_editor/discussions_editor.py`; для публикации получает `manifest_file` и запускает `_actions/discussions_editor/dep_publish_comment.py`.
   * **Последовательность обработки JSON-запроса:** Диспетчер проверяет запрос, вызывает модуль выбранной операции, формирует результат и передаёт его для загрузки как GitHub Actions Artifact. После успешной загрузки запускается `de_gate_closer.py`, который сохраняет результат в репозитории Editor и закрывает обработанный запрос.
-  * **Последовательность Publication:** Отдельный модуль проверяет подготовленный манифест, публикует комментарий, сохраняет архив и создаёт файл просмотра.
+  * **Последовательность Publication:** Отдельный модуль проверяет подготовленный манифест и обновляет существующий комментарий или ответ в Discussions сайта. Архив сохраняется в `_published/`, а файл просмотра создаётся в `_discussions/view/` репозитория `eastlab-discussions-editor`.
   * **Защита от параллельной работы:** Использует группу concurrency `discussions-editor-receiver` с параметром `cancel-in-progress: false`.
   * **Среда выполнения:** Ubuntu, Python 3.10; для JSON-потока устанавливаются `requests` и `pyyaml`, для Publication — `requests`.
   * **Права workflow:** На уровне workflow указаны `contents: write` и `discussions: write`; оба задания переопределяют права на `contents: read` и `discussions: write`. Запись в репозиторий Editor выполняется через `MY_ADMIN_TOKEN`, а не через права записи workflow в репозитории сайта.

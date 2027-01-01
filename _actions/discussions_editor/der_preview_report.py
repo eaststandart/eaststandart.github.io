@@ -13,16 +13,6 @@ from datetime import datetime, timezone
 
 
 def report_code_lines(value):
-    import der_preview as operation
-    count_matches = operation.count_matches
-    replacement_contexts = operation.replacement_contexts
-    excerpt_for = operation.excerpt_for
-    REPOSITORY = operation.REPOSITORY
-    REPORT_FILE = operation.REPORT_FILE
-    REPORT_SEARCH_TEXT = operation.REPORT_SEARCH_TEXT
-    TARGET_PHRASE = operation.TARGET_PHRASE
-    REPLACEMENT_PHRASE = operation.REPLACEMENT_PHRASE
-    OWNER = operation.OWNER
     normalized = value.replace("\r\n", "\n").replace("\r", "\n")
     lines = normalized.split("\n")
     if normalized.endswith("\n"):
@@ -33,15 +23,6 @@ def report_code_lines(value):
 
 def write_all_preview_report(results, search_text, replacement_text, text_mode):
     import der_preview as operation
-    count_matches = operation.count_matches
-    replacement_contexts = operation.replacement_contexts
-    excerpt_for = operation.excerpt_for
-    REPOSITORY = operation.REPOSITORY
-    REPORT_FILE = operation.REPORT_FILE
-    REPORT_SEARCH_TEXT = operation.REPORT_SEARCH_TEXT
-    TARGET_PHRASE = operation.TARGET_PHRASE
-    REPLACEMENT_PHRASE = operation.REPLACEMENT_PHRASE
-    OWNER = operation.OWNER
     total_objects = 0
     total_occurrences = 0
     discussions_with_matches = 0
@@ -50,10 +31,10 @@ def write_all_preview_report(results, search_text, replacement_text, text_mode):
     for discussion, targets in results:
         matched = [
             item for item in targets
-            if count_matches(item["body"], search_text, text_mode)
+            if operation.count_matches(item["body"], search_text, text_mode)
         ]
         occurrences = sum(
-            count_matches(item["body"], search_text, text_mode)
+            operation.count_matches(item["body"], search_text, text_mode)
             for item in matched
         )
         matched_by_discussion.append((discussion, matched))
@@ -62,10 +43,10 @@ def write_all_preview_report(results, search_text, replacement_text, text_mode):
         if matched:
             discussions_with_matches += 1
 
-    normalized_search = REPORT_SEARCH_TEXT.replace("\r\n", "\n").replace("\r", "\n")
+    normalized_search = operation.REPORT_SEARCH_TEXT.replace("\r\n", "\n").replace("\r", "\n")
     lines = [
         "---",
-        f"repo: {REPOSITORY}",
+        f"repo: {operation.REPOSITORY}",
         'title: "Отчет: предварительный просмотр замены"',
         f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "---",
@@ -97,8 +78,8 @@ def write_all_preview_report(results, search_text, replacement_text, text_mode):
 
     for discussion, matched in matched_by_discussion:
         for item in matched:
-            count = count_matches(item["body"], search_text, text_mode)
-            before, after = replacement_contexts(
+            count = operation.count_matches(item["body"], search_text, text_mode)
+            before, after = operation.replacement_contexts(
                 item["body"], search_text, replacement_text, text_mode
             )
             lines.append(
@@ -111,7 +92,7 @@ def write_all_preview_report(results, search_text, replacement_text, text_mode):
             )
 
     os.makedirs("discussion-output", exist_ok=True)
-    with open(REPORT_FILE, "w", encoding="utf-8") as report:
+    with open(operation.REPORT_FILE, "w", encoding="utf-8") as report:
         report.write("\n".join(lines) + "\n")
     print(
         f"Checked discussions: {len(results)}; matching discussions: "
@@ -123,15 +104,6 @@ def write_all_preview_report(results, search_text, replacement_text, text_mode):
 
 def write_all_apply_report(results, search_text, replacement_text, replacements, remaining, text_mode):
     import der_preview as operation
-    count_matches = operation.count_matches
-    replacement_contexts = operation.replacement_contexts
-    excerpt_for = operation.excerpt_for
-    REPOSITORY = operation.REPOSITORY
-    REPORT_FILE = operation.REPORT_FILE
-    REPORT_SEARCH_TEXT = operation.REPORT_SEARCH_TEXT
-    TARGET_PHRASE = operation.TARGET_PHRASE
-    REPLACEMENT_PHRASE = operation.REPLACEMENT_PHRASE
-    OWNER = operation.OWNER
     checked_comments = sum(
         1 for _, targets in results
         for item in targets if item["kind"] == "Комментарий"
@@ -143,20 +115,20 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
     matched_by_discussion = [
         [
             item for item in targets
-            if count_matches(item["body"], search_text, text_mode)
+            if operation.count_matches(item["body"], search_text, text_mode)
         ]
         for _, targets in results
     ]
     discussions_with_matches = sum(bool(items) for items in matched_by_discussion)
     objects_with_matches = sum(len(items) for items in matched_by_discussion)
     total_occurrences = sum(
-        count_matches(item["body"], search_text, text_mode)
+        operation.count_matches(item["body"], search_text, text_mode)
         for items in matched_by_discussion
         for item in items
     )
     lines = [
         "---",
-        f"repo: {REPOSITORY}",
+        f"repo: {operation.REPOSITORY}",
         'title: "Отчет: замена текста"',
         f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "---",
@@ -166,7 +138,7 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
         f"- Формат поиска: {text_mode}",
         "- Поисковый текст:",
         "  ```text",
-        *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
+        *[f"  {line}" for line in report_code_lines(operation.REPORT_SEARCH_TEXT)],
         "  ```",
         *([f"- Текст для замены: {replacement_text_label(replacement_text)}"] if replacement_text == "" else [
             "- Текст для замены:",
@@ -195,13 +167,13 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
     for discussion, targets in results:
         changed = [
             item for item in targets
-            if count_matches(item["body"], search_text, text_mode)
+            if operation.count_matches(item["body"], search_text, text_mode)
         ]
         if not changed:
             continue
         for item in changed:
-            count = count_matches(item["body"], search_text, text_mode)
-            before, after = replacement_contexts(
+            count = operation.count_matches(item["body"], search_text, text_mode)
+            before, after = operation.replacement_contexts(
                 item["body"], search_text, replacement_text, text_mode
             )
             lines.append(
@@ -213,7 +185,7 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
                 )
             )
     os.makedirs("discussion-output", exist_ok=True)
-    with open(REPORT_FILE, "w", encoding="utf-8") as report:
+    with open(operation.REPORT_FILE, "w", encoding="utf-8") as report:
         report.write("\n".join(lines) + "\n")
     print(
         f"Checked discussions: {len(results)}; replacements: {replacements}; "
@@ -224,29 +196,11 @@ def write_all_apply_report(results, search_text, replacement_text, replacements,
 
 def markdown_cell(value):
     import der_preview as operation
-    count_matches = operation.count_matches
-    replacement_contexts = operation.replacement_contexts
-    excerpt_for = operation.excerpt_for
-    REPOSITORY = operation.REPOSITORY
-    REPORT_FILE = operation.REPORT_FILE
-    REPORT_SEARCH_TEXT = operation.REPORT_SEARCH_TEXT
-    TARGET_PHRASE = operation.TARGET_PHRASE
-    REPLACEMENT_PHRASE = operation.REPLACEMENT_PHRASE
-    OWNER = operation.OWNER
     return str(value or "").replace("|", r"\|").replace("\r", " ").replace("\n", " ").strip()
 
 
 def replacement_text_label(value):
     import der_preview as operation
-    count_matches = operation.count_matches
-    replacement_contexts = operation.replacement_contexts
-    excerpt_for = operation.excerpt_for
-    REPOSITORY = operation.REPOSITORY
-    REPORT_FILE = operation.REPORT_FILE
-    REPORT_SEARCH_TEXT = operation.REPORT_SEARCH_TEXT
-    TARGET_PHRASE = operation.TARGET_PHRASE
-    REPLACEMENT_PHRASE = operation.REPLACEMENT_PHRASE
-    OWNER = operation.OWNER
     if value == "":
         return "пустая строка (совпадение удаляется)"
     return markdown_cell(value)
@@ -255,15 +209,6 @@ def replacement_text_label(value):
 
 def discussion_cell(number, item):
     import der_preview as operation
-    count_matches = operation.count_matches
-    replacement_contexts = operation.replacement_contexts
-    excerpt_for = operation.excerpt_for
-    REPOSITORY = operation.REPOSITORY
-    REPORT_FILE = operation.REPORT_FILE
-    REPORT_SEARCH_TEXT = operation.REPORT_SEARCH_TEXT
-    TARGET_PHRASE = operation.TARGET_PHRASE
-    REPLACEMENT_PHRASE = operation.REPLACEMENT_PHRASE
-    OWNER = operation.OWNER
     value = f"[{number}]({item.get('discussion_url', '')})"
     if item["database_id"] is not None:
         value += f"-[{item['database_id']}]({item['url']})"
@@ -273,35 +218,17 @@ def discussion_cell(number, item):
 
 def found_in_cell(item, count):
     import der_preview as operation
-    count_matches = operation.count_matches
-    replacement_contexts = operation.replacement_contexts
-    excerpt_for = operation.excerpt_for
-    REPOSITORY = operation.REPOSITORY
-    REPORT_FILE = operation.REPORT_FILE
-    REPORT_SEARCH_TEXT = operation.REPORT_SEARCH_TEXT
-    TARGET_PHRASE = operation.TARGET_PHRASE
-    REPLACEMENT_PHRASE = operation.REPLACEMENT_PHRASE
-    OWNER = operation.OWNER
     return f"{markdown_cell(item['kind'])} / {count}"
 
 
 
 def excerpt(body):
     import der_preview as operation
-    count_matches = operation.count_matches
-    replacement_contexts = operation.replacement_contexts
-    excerpt_for = operation.excerpt_for
-    REPOSITORY = operation.REPOSITORY
-    REPORT_FILE = operation.REPORT_FILE
-    REPORT_SEARCH_TEXT = operation.REPORT_SEARCH_TEXT
-    TARGET_PHRASE = operation.TARGET_PHRASE
-    REPLACEMENT_PHRASE = operation.REPLACEMENT_PHRASE
-    OWNER = operation.OWNER
-    position = body.find(TARGET_PHRASE)
+    position = body.find(operation.TARGET_PHRASE)
     if position < 0:
         return ""
     start = max(0, position - 65)
-    end = min(len(body), position + len(TARGET_PHRASE) + 65)
+    end = min(len(body), position + len(operation.TARGET_PHRASE) + 65)
     value = body[start:end].replace("\r", " ").replace("\n", " ")
     if start:
         value = "…" + value
@@ -313,20 +240,11 @@ def excerpt(body):
 
 def write_report(number, mode, targets, replacements=0, remaining=None, text_mode="string"):
     import der_preview as operation
-    count_matches = operation.count_matches
-    replacement_contexts = operation.replacement_contexts
-    excerpt_for = operation.excerpt_for
-    REPOSITORY = operation.REPOSITORY
-    REPORT_FILE = operation.REPORT_FILE
-    REPORT_SEARCH_TEXT = operation.REPORT_SEARCH_TEXT
-    TARGET_PHRASE = operation.TARGET_PHRASE
-    REPLACEMENT_PHRASE = operation.REPLACEMENT_PHRASE
-    OWNER = operation.OWNER
-    matched = [item for item in targets if count_matches(item["body"], TARGET_PHRASE, text_mode)]
-    total_matches = sum(count_matches(item["body"], TARGET_PHRASE, text_mode) for item in matched)
+    matched = [item for item in targets if operation.count_matches(item["body"], operation.TARGET_PHRASE, text_mode)]
+    total_matches = sum(operation.count_matches(item["body"], operation.TARGET_PHRASE, text_mode) for item in matched)
     lines = [
         "---",
-        f"repo: {REPOSITORY}",
+        f"repo: {operation.REPOSITORY}",
         f'title: "Отчет: {"предварительный просмотр замены" if mode == "preview" else "замена текста"}"',
         f"data: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "---",
@@ -336,14 +254,14 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         f"- Формат поиска: {text_mode}",
         "- Поисковый текст:",
         "  ```text",
-        *[f"  {line}" for line in report_code_lines(REPORT_SEARCH_TEXT)],
+        *[f"  {line}" for line in report_code_lines(operation.REPORT_SEARCH_TEXT)],
         "  ```",
     ]
     lines.extend([
-        *([f"- Текст для замены: {replacement_text_label(REPLACEMENT_PHRASE)}"] if REPLACEMENT_PHRASE == "" else [
+        *([f"- Текст для замены: {replacement_text_label(operation.REPLACEMENT_PHRASE)}"] if operation.REPLACEMENT_PHRASE == "" else [
             "- Текст для замены:",
             "  ```text",
-            *[f"  {line}" for line in report_code_lines(REPLACEMENT_PHRASE)],
+            *[f"  {line}" for line in report_code_lines(operation.REPLACEMENT_PHRASE)],
             "  ```",
         ]),
         "- Условия поиска: с учётом регистра.",
@@ -366,9 +284,9 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
     ])
     if matched:
         for item in matched:
-            count = count_matches(item["body"], TARGET_PHRASE, text_mode)
-            before, after = replacement_contexts(
-                item["body"], TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode
+            count = operation.count_matches(item["body"], operation.TARGET_PHRASE, text_mode)
+            before, after = operation.replacement_contexts(
+                item["body"], operation.TARGET_PHRASE, operation.REPLACEMENT_PHRASE, text_mode
             )
             lines.append(
                 "| {discussion} | {found_in} | {before} | {after} |".format(
@@ -382,15 +300,15 @@ def write_report(number, mode, targets, replacements=0, remaining=None, text_mod
         lines.append(
             "| [{number}](https://github.com/{owner}/{repository}/discussions/{number}) | Совпадений не найдено | — | — |".format(
                 number=number,
-                owner=OWNER,
-                repository=REPOSITORY,
+                owner=operation.OWNER,
+                repository=operation.REPOSITORY,
             )
         )
 
     os.makedirs("discussion-output", exist_ok=True)
-    with open(REPORT_FILE, "w", encoding="utf-8") as report:
+    with open(operation.REPORT_FILE, "w", encoding="utf-8") as report:
         report.write("\n".join(lines) + "\n")
-    print(f"Report saved to: {REPORT_FILE}")
+    print(f"Report saved to: {operation.REPORT_FILE}")
     print(f"Matching objects: {len(matched)}; exact occurrences: {total_matches}")
 
 

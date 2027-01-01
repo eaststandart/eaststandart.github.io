@@ -258,6 +258,7 @@ function appendEditorServiceFlags() {
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.id = "editor-field-service-cleanup";
+  checkbox.addEventListener("change", updateEditorSubmitAvailability);
   cleanupOption.appendChild(checkbox);
 
   const label = document.createElement("span");

@@ -35,6 +35,13 @@ function encodeEditorRequest(content) {
 }
 
 async function submitEditorRequest() {
+  if (
+    selectedEditorGroup === "service" &&
+    selectedEditorMode === "service" &&
+    document.getElementById("editor-field-service-cleanup")?.checked
+  ) {
+    return submitEditorServiceCleanup();
+  }
   if (selectedEditorMode === "service") {
     showNotify("Режим пока не реализован", "error");
     return;

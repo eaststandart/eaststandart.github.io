@@ -23,6 +23,7 @@ import yaml
 import dee_format_markdown as formatter
 import dee_format_files
 import dee_format_report
+import dee_format_report_links
 
 OWNER = "eaststandart"
 SOURCE_REPOSITORY = "eastlab-discussions-editor"
@@ -197,14 +198,6 @@ def run_format(teacher, token, parameters, request_timestamp):
     except formatter.FormatError as error:
         raise EditorError(str(error)) from error
 
-    changed_files = {}
-    changed_file_shas = {}
-    for path in sorted(directory.glob(f"discussion-*-{teacher}.md")):
-        content = path.read_text(encoding="utf-8")
-        if originals.get(path.name) != content:
-            changed_files[path.name] = content
-            changed_file_shas[path.name] = original_shas.get(path.name)
-
     log_lines = log_stream.getvalue().strip().splitlines()
     video_debug_lines = [
         line for line in log_lines if line.startswith("[VIDEO DEBUG]")
@@ -234,6 +227,39 @@ def run_format(teacher, token, parameters, request_timestamp):
         file_results,
         dee_format_report.translate_formatter_log(log_text),
     )
+
+    report_identifiers = []
+    if scope == "custom":
+        if discussion is not None:
+            report_identifiers.append(str(discussion))
+        if selected_comment is not None:
+            report_identifiers.append(str(selected_comment))
+    report_filename = "-".join(
+        ["editor", "format", *report_identifiers, str(request_timestamp), teacher]
+    ) + ".md"
+    try:
+        updated_report_links = dee_format_report_links.update_report_links(
+            directory,
+            file_results,
+            report_filename,
+            teacher,
+        )
+    except dee_format_report_links.FormatReportLinksError as error:
+        raise EditorError(str(error)) from error
+    if updated_report_links:
+        print(
+            "Ссылки на отчёт обновлены: "
+            + ", ".join(sorted(updated_report_links))
+        )
+
+    changed_files = {}
+    changed_file_shas = {}
+    for path in sorted(directory.glob(f"discussion-*-{teacher}.md")):
+        content = path.read_text(encoding="utf-8")
+        if originals.get(path.name) != content:
+            changed_files[path.name] = content
+            changed_file_shas[path.name] = original_shas.get(path.name)
+
     return {
         "mode": "format",
         "filename": "editor-format-report.md",

@@ -3,7 +3,7 @@
 """
 @module  de_result_saver.py
 @about   Модуль сохранения результатов подсистем Редактора.
-@purpose Проверяет результат управляющего модуля, сохраняет его в _discussions и подготавливает GitHub Actions Artifact.
+@purpose Проверяет результат управляющего модуля, сохраняет его в _report и подготавливает GitHub Actions Artifact.
 @author  EastLab
 @version 1.2.0
 """

@@ -19,6 +19,8 @@ def load_preparation_files(teacher):
     import dee_format_comment as operation
     EditorError = operation.EditorError
     api_get = operation.api_get
+    API_BASE = operation.API_BASE
+    BRANCH = operation.BRANCH
     PREPUBLISH_PATH = operation.PREPUBLISH_PATH
     WORK_DIR = operation.WORK_DIR
     response = api_get(f"{API_BASE}/contents/{PREPUBLISH_PATH}?ref={BRANCH}")

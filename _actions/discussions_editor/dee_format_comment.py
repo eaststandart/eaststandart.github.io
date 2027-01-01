@@ -221,14 +221,15 @@ def run_format(teacher, token, parameters, request_timestamp):
         and not line.startswith(file_log_prefixes)
     ]
     log_text = "\n".join(formatter_lines)
-    formatter_stats = {
-     report_content = dee_format_report.build_report(
+    report_content = dee_format_report.build_report(
         scope,
         discussion,
         selected_comment,
         file_results,
-        log_text,
-    )de": "format",
+        dee_format_report.translate_formatter_log(log_text),
+    )
+    return {
+        "mode": "format",
         "filename": "editor-format-report.md",
         "content": report_content,
         "prepared_files": changed_files,

@@ -55,8 +55,8 @@ def update_report_links(directory, file_results, report_filename, teacher):
 
         content = path.read_text(encoding="utf-8")
         block_pattern = re.compile(
-            r"(?m)^> \[!notes\]- \*\*Отчет\*\*[ \t]*\r?\n"
-            r"> !\[\[\.\./report/[^|\]\r\n]+(?:\|[^\]\r\n]+)?\]\][ \t]*"
+            r"(?m)^(> \[!notes\]- \*\*Отчет\*\*[ \t]*\r?\n> )"
+            r"!\[\[\.\./report/[^|\]\r\n]+(?:\|[^\]\r\n]+)?\]\]([ \t]*)$"
         )
         matches = list(block_pattern.finditer(content))
         if len(matches) > 1:
@@ -66,7 +66,13 @@ def update_report_links(directory, file_results, report_filename, teacher):
 
         if matches:
             match = matches[0]
-            refreshed = content[:match.start()] + report_block + content[match.end():]
+            refreshed = (
+                content[:match.start()]
+                + match.group(1)
+                + f"![[../report/{report_name}|{report_name}]]"
+                + match.group(2)
+                + content[match.end():]
+            )
         else:
             front_matter = re.match(
                 r"\A---[ \t]*\r?\n.*?\r?\n---[ \t]*(?:\r?\n)?",

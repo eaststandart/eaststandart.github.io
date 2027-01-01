@@ -157,7 +157,7 @@ def format_videos(body):
     groups, current, previous_end = [], [], None
     for index, match in enumerate(found, 1):
         gap = body[previous_end:match.start()] if previous_end is not None else ""
-        has_separator = bool(re.search(r"\n[ \t]*\n", gap))
+        has_separator = bool(re.search(r"\r?\n[^\r\n]*\r?\n", gap))
         print(
             f"[VIDEO DEBUG] Gap before link {index}: {gap!r}; "
             f"blank_line_separator={has_separator}"

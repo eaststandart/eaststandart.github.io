@@ -82,6 +82,7 @@ def update_report_links(directory, file_results, report_filename, teacher):
             separator = newline if remainder.startswith(("\n", "\r\n")) else newline * 2
             refreshed = (
                 content[:front_matter.end()]
+                + newline
                 + report_block.replace("\n", newline)
                 + separator
                 + remainder

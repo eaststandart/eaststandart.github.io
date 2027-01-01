@@ -39,7 +39,7 @@ async function loadEditorServiceFiles() {
   const processStartedAt = Date.now();
   showNotify("Загрузка файлов...", "success");
   try {
-    const directoryPath = "_discussions/" + folder;
+    const directoryPath = "_" + folder;
     const entries = await fetchEditorManifestJson(
       "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
         directoryPath + "?ref=main&_=" + Date.now(),

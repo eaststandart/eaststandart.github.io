@@ -345,6 +345,12 @@ function renderEditorModeFields(mode) {
   }
   appendEditorFields(forms[mode] || []);
 
+  if (["preview", "replace", "mapper"].includes(mode)) {
+    const textModeField = document.getElementById("editor-field-value");
+    textModeField.addEventListener("change", updateEditorReplacerFields);
+    updateEditorReplacerFields();
+  }
+
   if (mode === "service") {
     const folderField = document.getElementById("editor-field-value");
     const folderPlaceholder = folderField.querySelector("option[value='']");
@@ -406,18 +412,6 @@ function renderEditorModeFields(mode) {
       field.addEventListener("input", updateEditorSubmitAvailability);
       field.addEventListener("change", () => {
         updateEditorSubmitAvailability();
-        if (
-          field.id === "editor-field-value" &&
-          (
-            selectedEditorGroup === "replacer" ||
-            (selectedEditorGroup === "editor" && selectedEditorMode === "format")
-          ) &&
-          field.value &&
-          document.querySelector("#notification .notify-flex-content span")?.textContent === "Поиск не выбран"
-        ) {
-          const teacher = localStorage.getItem("github_discussions_editor_logged_user");
-          if (teacher) showNotify("Преподаватель: " + teacher, "info");
-        }
       });
     });
   });
@@ -475,6 +469,27 @@ function setEditorReadCommentMode(enabled) {
   updateEditorSubmitAvailability();
 }
 
+function updateEditorReplacerFields() {
+  const selector = document.getElementById("editor-field-value");
+  const hasTextMode = Boolean(selector?.value);
+  const mapRequested = document.getElementById("editor-field-replacer-map")?.checked === true;
+  const discussionField = document.getElementById("editor-field-discussion_number");
+  const commentField = document.getElementById("editor-field-comment_id");
+  const searchField = document.getElementById("editor-field-search_text");
+  const replacementField = document.getElementById("editor-field-replacement_text");
+
+  if (discussionField) discussionField.disabled = !hasTextMode || mapRequested;
+  if (commentField) commentField.disabled = !hasTextMode || mapRequested;
+  if (searchField) searchField.disabled = !hasTextMode;
+  if (replacementField) replacementField.disabled = !hasTextMode || mapRequested;
+
+  ["editor-field-replacer-preview", "editor-field-replacer-map"].forEach(id => {
+    const checkbox = document.getElementById(id);
+    if (checkbox) checkbox.disabled = !hasTextMode;
+  });
+  updateEditorSubmitAvailability();
+}
+
 function updateEditorSubmitAvailability() {
   const button = document.getElementById("submit-btn");
   const form = document.getElementById("request-form-container");
@@ -504,10 +519,14 @@ function updateEditorSubmitAvailability() {
     cleanupCheckbox?.checked === true;
   const formatTargetUnavailable = selectedEditorMode === "format" &&
     !readCommentRequested && formatCheckbox?.checked && !selectedEditorFormatManifest;
-  button.disabled = !cleanupRequested && (
+  const selectionRequired = selectedEditorGroup === "replacer" ||
+    (selectedEditorGroup === "editor" && selectedEditorMode === "format");
+  const selectionMissing = selectionRequired &&
+    !document.getElementById("editor-field-value")?.value;
+  button.disabled = Boolean(selectionMissing) || (!cleanupRequested && (
     !selectedEditorGroup || !selectedEditorMode ||
     Boolean(invalidField) || Boolean(invalidReference) || Boolean(formatTargetUnavailable)
-  );
+  ));
 }
 
 function appendEditorReplacerFlags() {
@@ -556,12 +575,8 @@ function appendEditorReplacerFlags() {
     if (mapCheckbox?.checked && previewCheckbox) previewCheckbox.checked = false;
     const mapRequested = mapCheckbox?.checked === true;
     const previewRequested = previewCheckbox?.checked === true;
-    if (replacementField) replacementField.disabled = mapRequested;
-    if (commentField) {
-      commentField.disabled = mapRequested;
-      if (mapRequested) commentField.value = "";
-    }
-    updateEditorSubmitAvailability();
+    if (mapRequested && commentField) commentField.value = "";
+    updateEditorReplacerFields();
   };
   previewCheckbox?.addEventListener("change", updateReplacerFlags);
   mapCheckbox?.addEventListener("change", updateReplacerFlags);

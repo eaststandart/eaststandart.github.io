@@ -114,6 +114,14 @@ async function loadEditorServicePreview(path) {
     field.value = markdown;
     field.disabled = false;
     showNotify("Файл загружен", "success");
+    setTimeout(() => {
+      const currentMessage = document.querySelector(
+        "#notification .notify-flex-content span"
+      )?.textContent || "";
+      if (currentMessage !== "Файл загружен") return;
+      const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+      if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+    }, 2000);
   } catch (error) {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));

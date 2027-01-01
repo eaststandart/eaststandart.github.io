@@ -373,6 +373,7 @@ async function submitEditorFormatManifestDelete() {
       setEditorFormLock(false);
       button.disabled = false;
       updateEditorFormatButton();
+      showEditorTeacherStatus();
     }
   }
 }

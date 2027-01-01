@@ -43,7 +43,8 @@
   * **Последовательность Publication:** Отдельный модуль проверяет подготовленный манифест, публикует комментарий, сохраняет архив и создаёт файл просмотра.
   * **Защита от параллельной работы:** Использует группу concurrency `discussions-editor-receiver` с параметром `cancel-in-progress: false`.
   * **Среда выполнения:** Ubuntu, Python 3.10; для JSON-потока устанавливаются `requests` и `pyyaml`, для Publication — `requests`.
-  * **Права:** Для операций запрашиваются `contents: write` и `discussions: write`. Используются `GITHUB_TOKEN` и `MY_ADMIN_TOKEN` в соответствующих потоках.
+  * **Права workflow:** На уровне workflow указаны `contents: write` и `discussions: write`; оба задания переопределяют права на `contents: read` и `discussions: write`. Запись в репозиторий Editor выполняется через `MY_ADMIN_TOKEN`, а не через права записи workflow в репозитории сайта.
+  * **Секреты:** JSON-поток использует `GITHUB_TOKEN` для чтения запроса и `MY_ADMIN_TOKEN` для закрытия шлюза. Publication использует `GITHUB_TOKEN` или `MY_ADMIN_TOKEN` в зависимости от параметра `publish_as_bot`.
 
 ### Связь с серверными подсистемами
 

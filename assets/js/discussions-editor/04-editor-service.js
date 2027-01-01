@@ -27,6 +27,7 @@ async function loadEditorServiceFiles() {
   const select = document.getElementById("editor-field-service-file");
   if (!folder || !loadCheckbox?.checked || !select) return;
   removeEditorContentBlock();
+  const fullCleanup = document.getElementById("editor-field-service-cleanup")?.checked === true;
   const discussionNumber = fullCleanup ? "" : (document.getElementById("editor-field-discussion_number")?.value.trim() || "");
   const commentId = fullCleanup ? "" : (document.getElementById("editor-field-comment_id")?.value.trim() || "");
   if (!fullCleanup && commentId && !discussionNumber) {
@@ -48,12 +49,16 @@ async function loadEditorServiceFiles() {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     if (!loadCheckbox.checked || document.getElementById("editor-field-value")?.value !== folder) return;
+    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    if (!teacher) throw new Error("Преподаватель не определён");
+    const teacherSuffix = "-" + teacher + ".md";
     const numberPattern = discussionNumber ? new RegExp("^discussion-" + discussionNumber + "-") : null;
     const commentPattern = discussionNumber && commentId
       ? new RegExp("^discussion-" + discussionNumber + "-" + commentId + "(?:-|\\.md$)")
       : null;
     const files = entries.filter(entry => entry.type === "file" &&
       typeof entry.name === "string" && entry.name.toLowerCase().endsWith(".md") &&
+      entry.name.endsWith(teacherSuffix) &&
       (!numberPattern || numberPattern.test(entry.name)) &&
       (!commentPattern || commentPattern.test(entry.name)));
     select.innerHTML = "";

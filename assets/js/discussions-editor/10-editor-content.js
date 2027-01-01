@@ -84,7 +84,7 @@ function appendEditorServicePreviewBlock() {
     true
   ));
 
-  parametersBlock.parentNode.insertBefore(block, serviceBlock.nextSibling);
+  parametersBlock.parentNode.insertBefore(block, serviceBlock);
 }
 
 async function loadEditorServicePreview(path) {

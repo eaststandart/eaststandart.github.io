@@ -72,7 +72,16 @@ async function loadEditorServiceFiles() {
     });
     select.disabled = files.length === 0;
     if (files.length) select.classList.add("is-placeholder");
-    showNotify(files.length ? "Файлы загружены" : "Файлы отсутствуют", "success");
+    const completionMessage = files.length ? "Файлы загружены" : "Файлы отсутствуют";
+    showNotify(completionMessage, "success");
+    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    setTimeout(() => {
+      const currentMessage = document.querySelector(
+        "#notification .notify-flex-content span"
+      )?.textContent || "";
+      if (currentMessage !== completionMessage) return;
+      if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+    }, 2000);
   } catch (error) {
     if (!loadCheckbox.checked) return;
     const remaining = 2000 - (Date.now() - processStartedAt);

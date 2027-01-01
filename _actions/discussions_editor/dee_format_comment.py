@@ -206,6 +206,11 @@ def run_format(teacher, token, parameters, request_timestamp):
             changed_file_shas[path.name] = original_shas.get(path.name)
 
     log_lines = log_stream.getvalue().strip().splitlines()
+    video_debug_lines = [
+        line for line in log_lines if line.startswith("[VIDEO DEBUG]")
+    ]
+    if video_debug_lines:
+        print("\\n".join(video_debug_lines))
     diagnostic_lines = [
         line for line in log_lines if line.startswith("[dee_format_comment]")
     ]
@@ -218,6 +223,7 @@ def run_format(teacher, token, parameters, request_timestamp):
     formatter_lines = [
         line for line in log_lines
         if not line.startswith("[dee_format_comment]")
+        and not line.startswith("[VIDEO DEBUG]")
         and not line.startswith(file_log_prefixes)
     ]
     log_text = "\n".join(formatter_lines)

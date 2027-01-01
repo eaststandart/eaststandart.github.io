@@ -162,7 +162,6 @@ async function submitEditorFormatTarget() {
       setEditorFormLock(false);
       updateEditorFormatButton();
       updateEditorSubmitAvailability();
-      showEditorTeacherStatus();
     }
   }
 }
@@ -300,9 +299,7 @@ async function submitEditorFormatFolderCleanup() {
       setEditorFormLock(false);
       button.disabled = false;
       updateEditorFormatButton();
-      showEditorTeacherStatus();
       updateEditorSubmitAvailability();
-      showEditorTeacherStatus();
     }
   }
 }
@@ -373,7 +370,6 @@ async function submitEditorFormatManifestDelete() {
       setEditorFormLock(false);
       button.disabled = false;
       updateEditorFormatButton();
-      showEditorTeacherStatus();
     }
   }
 }

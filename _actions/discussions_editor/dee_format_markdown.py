@@ -2,126 +2,16 @@
 # -*- coding: utf-8 -*-
 """
 @module  dee_format_markdown.py
-@about   Получение и обработка Markdown комментариев GitHub Discussions.
-@purpose Получает комментарии и выполняет обработку Markdown, изображений и видеоссылок.
+@about   Анализ и преобразование содержимого комментариев GitHub Discussions.
+@purpose Обрабатывает Markdown, HTML, изображения и видеоссылки, формируя предлагаемое содержимое.
 @author  EastLab
 @version 1.0.0
 """
 
 import re
-import de_github_api
-import requests
+import dee_format_getdata as getdata
 
-GRAPHQL_URL = "https://api.github.com/graphql"
-OWNER = "eaststandart"
-REPOSITORY = "eaststandart.github.io"
-TIMEOUT = 30
-VIDEO_EXTENSIONS = ("mp4", "mov", "webm", "m4v", "avi", "mkv", "ogv")
-
-class FormatError(Exception):
-    pass
-
-
-def graphql(token, query, variables):
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json",
-        "User-Agent": "GitHub-Discussion-Formatter",
-    }
-    try:
-        response = de_github_api.graphql_response(
-            token, query, variables, "GitHub-Discussion-Formatter"
-        )
-        response.raise_for_status()
-        payload = response.json()
-    except (requests.RequestException, ValueError) as error:
-        raise FormatError(f"GitHub API request failed: {error}") from error
-    if not isinstance(payload, dict):
-        raise FormatError("GitHub API returned an unexpected response.")
-    if payload.get("errors"):
-        details = "; ".join(
-            item.get("message", str(item))
-            for item in payload["errors"] if isinstance(item, dict)
-        )
-        raise FormatError(f"GitHub GraphQL error: {details}")
-    return payload.get("data") or {}
-
-
-def connection_nodes(token, query, variables, path):
-    cursor = None
-    while True:
-        current = dict(variables)
-        current["after"] = cursor
-        data = graphql(token, query, current)
-        value = data
-        for key in path:
-            value = value.get(key) if isinstance(value, dict) else None
-        connection = value or {}
-        yield from (
-            node for node in connection.get("nodes", [])
-            if isinstance(node, dict)
-        )
-        info = connection.get("pageInfo") or {}
-        if not info.get("hasNextPage"):
-            return
-        next_cursor = info.get("endCursor")
-        if not next_cursor or next_cursor == cursor:
-            raise FormatError("GitHub returned an invalid pagination cursor.")
-        cursor = next_cursor
-
-
-def discussions(token):
-    query = """
-    query($owner: String!, $repo: String!, $after: String) {
-      repository(owner: $owner, name: $repo) {
-        discussions(first: 100, after: $after, states: [OPEN, CLOSED]) {
-          nodes { number title url }
-          pageInfo { hasNextPage endCursor }
-        }
-      }
-    }
-    """
-    yield from connection_nodes(
-        token, query, {"owner": OWNER, "repo": REPOSITORY},
-        ("repository", "discussions"),
-    )
-
-
-def comments(token, number):
-    query = """
-    query($owner: String!, $repo: String!, $number: Int!, $after: String) {
-      repository(owner: $owner, name: $repo) {
-        discussion(number: $number) {
-          comments(first: 100, after: $after) {
-            nodes { id databaseId body url createdAt }
-            pageInfo { hasNextPage endCursor }
-          }
-        }
-      }
-    }
-    """
-    yield from connection_nodes(
-        token, query, {"owner": OWNER, "repo": REPOSITORY, "number": number},
-        ("repository", "discussion", "comments"),
-    )
-
-
-def replies(token, node_id):
-    query = """
-    query($id: ID!, $after: String) {
-      node(id: $id) {
-        ... on DiscussionComment {
-          replies(first: 100, after: $after) {
-            nodes { id databaseId body url createdAt }
-            pageInfo { hasNextPage endCursor }
-          }
-        }
-      }
-    }
-    """
-    yield from connection_nodes(token, query, {"id": node_id}, ("node", "replies"))
-
+FormatError = getdata.FormatError
 
 def attrs(tag):
     result = {}
@@ -132,24 +22,20 @@ def attrs(tag):
         )
     return result
 
-
 def anchor_ranges(body):
     return [
         (match.start(), match.end())
         for match in re.finditer(r"<a\b[^>]*>.*?</a\s*>", body, re.I | re.S)
     ]
 
-
 def inside_ranges(start, end, ranges):
     return any(start >= left and end <= right for left, right in ranges)
-
 
 def inside_tag_content(body, position, tag):
     before = body[:position]
     opens = len(re.findall(r"<" + tag + r"\b[^>]*>", before, re.I))
     closes = len(re.findall(r"</" + tag + r"\s*>", before, re.I))
     return opens > closes
-
 
 def next_content_needs_photo_separator(body, end, start):
     # Не добавляем разделитель внутри существующих HTML-контейнеров.
@@ -167,7 +53,6 @@ def next_content_needs_photo_separator(body, end, start):
     if re.match(r"^(?:</p\s*>|</details\s*>)", stripped, re.I):
         return False
     return True
-
 
 def format_images(body):
     found = list(re.finditer(r"<img\b[^>]*>", body, re.I | re.S))
@@ -241,7 +126,6 @@ def format_images(body):
         result = result[:start] + replacement + result[end:]
     return result, len(eligible), len(groups)
 
-
 def format_videos(body):
     suffixes = "|".join(VIDEO_EXTENSIONS)
     pattern = re.compile(r"(?<!!)\[([^\]]*)\]\((https?://[^)]+)\)", re.I)
@@ -297,7 +181,6 @@ def format_videos(body):
         result = result[:start] + replacement + result[end:]
     return result, len(found), len(groups)
 
-
 def ensure_blank_line_after_headings(body):
     lines = body.splitlines(keepends=True)
     result = []
@@ -332,7 +215,6 @@ def ensure_blank_line_after_headings(body):
 
     return "".join(result)
 
-
 def format_body(body):
     updated, image_count, image_groups = format_images(body or "")
     updated, video_count, video_groups = format_videos(updated)
@@ -344,8 +226,6 @@ def format_body(body):
         "video_groups": video_groups,
     }
 
-
-def collect(token, args):
     targets = set(args.target_comment) if args.target_comment else None
     excluded_comments = set(getattr(args, "excluded_comments", set()))
     excluded_discussions = set(getattr(args, "excluded_discussions", set()))
@@ -408,14 +288,11 @@ def collect(token, args):
         raise FormatError(f"Comment ID {args.comment_id} was not found.")
     return result
 
-def markdown_code_block(value):
     text = value or ""
     runs = [len(match.group(0)) for match in re.finditer(r"`+", text)]
     fence = "`" * max(3, (max(runs) + 1) if runs else 3)
     return fence + "markdown\n" + text + "\n" + fence
 
-
-def current_display_matches(existing, body):
     """Сравнивает отображение комментария без учёта завершающих переводов строк."""
     section_pattern = re.compile(
         r"(### Markdown текущий[ \t]*\n[ \t]*\n)"
@@ -440,8 +317,6 @@ def current_display_matches(existing, body):
     expected_body = extract_body(markdown_code_block(body))
     return current_body is not None and current_body == expected_body
 
-
-def update_current_display(existing, body):
     section_pattern = re.compile(
         r"(### Markdown текущий[ \t]*\n[ \t]*\n)"
         r"(.*?)"
@@ -465,7 +340,7 @@ def update_current_display(existing, body):
     return refreshed
 
 def create_change_files(token, args, create_change_file):
-    selected = collect(token, args)
+    selected = getdata.collect(token, args)
     image_total = video_total = changed = created = updated_files = 0
 
     for item in selected:

@@ -14,6 +14,11 @@ import shutil
 import sys
 from pathlib import Path
 
+def markdown_code_block(value):
+
+def current_display_matches(existing, body):
+
+def update_current_display(existing, body):
 
 def load_preparation_files(teacher):
     import dee_format_comment as operation
@@ -196,7 +201,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
         "",
         "### Markdown текущий",
         "",
-        formatter.markdown_code_block(item["body"]),
+        markdown_code_block(item["body"]),
         "",
         "### Markdown обработаный",
         "",
@@ -240,7 +245,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
             )
             print(f"Recreated: {path}")
         else:
-            display_matches = formatter.current_display_matches(
+            display_matches = current_display_matches(
                 existing, item["body"]
             )
             print(
@@ -256,7 +261,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
                 })
                 return "unchanged"
 
-            refreshed = formatter.update_current_display(existing, item["body"])
+            refreshed = update_current_display(existing, item["body"])
             current_display_status = "обновлено"
             after_processing_status = "без изменений"
             print(f"Updated current display (preserved formatted section): {path}")

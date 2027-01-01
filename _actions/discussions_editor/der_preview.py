@@ -17,7 +17,6 @@ import requests
 import sys
 from datetime import datetime, timezone
 
-
 GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
@@ -27,10 +26,8 @@ REPORT_FILE = ".replacer-report.md"
 REPORT_SEARCH_TEXT = ""
 REQUEST_TIMEOUT = 30
 
-
 class ReplacementError(Exception):
     """Raised when a replacement operation cannot be completed safely."""
-
 
 def graphql_request(token, query, variables):
     headers = {
@@ -63,7 +60,6 @@ def graphql_request(token, query, variables):
         raise ReplacementError(f"GitHub GraphQL error: {details}")
     return payload.get("data") or {}
 
-
 def get_discussion(token, number):
     query = """
     query($owner: String!, $repo: String!, $number: Int!) {
@@ -89,7 +85,6 @@ def get_discussion(token, number):
         )
     return discussion
 
-
 def paginated_connection(token, query, variables, connection_path):
     cursor = None
     while True:
@@ -111,7 +106,6 @@ def paginated_connection(token, query, variables, connection_path):
             raise ReplacementError("GitHub returned an invalid pagination cursor.")
         cursor = next_cursor
 
-
 def list_comments(token, number):
     query = """
     query($owner: String!, $repo: String!, $number: Int!, $after: String) {
@@ -131,7 +125,6 @@ def list_comments(token, number):
         ("repository", "discussion", "comments"),
     )
 
-
 def list_replies(token, comment_node_id):
     query = """
     query($id: ID!, $after: String) {
@@ -148,7 +141,6 @@ def list_replies(token, comment_node_id):
     yield from paginated_connection(
         token, query, {"id": comment_node_id}, ("node", "replies"),
     )
-
 
 def collect_targets(token, discussion):
     targets = [{
@@ -179,8 +171,6 @@ def collect_targets(token, discussion):
             })
     return targets
 
-
-def update_discussion(token, discussion_id, body):
     mutation = """
     mutation($discussionId: ID!, $body: String!) {
       updateDiscussion(input: {discussionId: $discussionId, body: $body}) {
@@ -195,8 +185,6 @@ def update_discussion(token, discussion_id, body):
     if not isinstance(result.get("discussion"), dict):
         raise ReplacementError("GitHub did not confirm the discussion update.")
 
-
-def update_comment(token, comment_id, body):
     mutation = """
     mutation($commentId: ID!, $body: String!) {
       updateDiscussionComment(input: {commentId: $commentId, body: $body}) {
@@ -210,8 +198,6 @@ def update_comment(token, comment_id, body):
     result = data.get("updateDiscussionComment") or {}
     if not isinstance(result.get("comment"), dict):
         raise ReplacementError("GitHub did not confirm the comment update.")
-
-
 
 def list_discussions(token):
     query = """
@@ -229,7 +215,6 @@ def list_discussions(token):
         ("repository", "discussions"),
     )
 
-
 def search_pattern(search_text, text_mode):
     if text_mode == "multiline":
         normalized = search_text.replace("\r\n", "\n").replace("\r", "\n")
@@ -238,15 +223,12 @@ def search_pattern(search_text, text_mode):
         ))
     return re.compile(re.escape(search_text))
 
-
 def count_matches(body, search_text, text_mode):
     return sum(1 for _ in search_pattern(search_text, text_mode).finditer(body))
-
 
 def replace_matches(body, search_text, replacement_text, text_mode):
     pattern = search_pattern(search_text, text_mode)
     return pattern.subn(lambda _: replacement_text, body)
-
 
 def report_code_lines(*args, **kwargs):
     return der_preview_report.report_code_lines(*args, **kwargs)
@@ -269,7 +251,6 @@ def excerpt_for(body, phrase, text_mode):
     if end < len(body):
         value += "…"
     return value
-
 
 def replacement_contexts(body, search_text, replacement_text, text_mode):
     match = search_pattern(search_text, text_mode).search(body)
@@ -294,8 +275,15 @@ def replacement_contexts(body, search_text, replacement_text, text_mode):
         after += "…"
     return before, after
 
+def process_all(token, search_text, replacement_text, text_mode):
+    results = []
+    for discussion_stub in list_discussions(token):
+        discussion = get_discussion(token, discussion_stub["number"])
+        targets = collect_targets(token, discussion)
+        results.append((discussion, targets))
 
-def process_all(token, search_text, replacement_text, apply, text_mode):
+    write_all_preview_report(results, search_text, replacement_text, text_mode)
+
     results = []
     replacements = 0
     for discussion_stub in list_discussions(token):
@@ -335,7 +323,6 @@ def process_all(token, search_text, replacement_text, apply, text_mode):
             f"Mass replacement verification failed: {remaining} old occurrence(s) remain."
         )
 
-
 def markdown_cell(*args, **kwargs):
     return der_preview_report.markdown_cell(*args, **kwargs)
 
@@ -354,7 +341,18 @@ def excerpt(*args, **kwargs):
 def write_report(*args, **kwargs):
     return der_preview_report.write_report(*args, **kwargs)
 
-def process(token, number, apply, comment_id=None, text_mode="string"):
+def process(token, number, comment_id=None, text_mode="string"):
+    discussion = get_discussion(token, number)
+    targets = collect_targets(token, discussion)
+    if comment_id is not None:
+        targets = [item for item in targets if item["database_id"] == comment_id]
+        if not targets:
+            raise ReplacementError(
+                f"Comment ID {comment_id} was not found in Discussion #{number}."
+            )
+
+    write_report(number, "preview", targets, text_mode=text_mode)
+
     discussion = get_discussion(token, number)
     targets = collect_targets(token, discussion)
     if comment_id is not None:
@@ -401,8 +399,6 @@ def process(token, number, apply, comment_id=None, text_mode="string"):
             f"Replacement verification failed: {remaining} old phrase occurrence(s) remain."
         )
 
-
-
 def _positive_integer(name, value):
     if isinstance(value, bool):
         raise ReplacementError(f"{name} must be a positive integer.")
@@ -413,7 +409,6 @@ def _positive_integer(name, value):
     if number < 1 or str(value).strip() != str(number):
         raise ReplacementError(f"{name} must be a positive integer.")
     return number
-
 
 def _run_operation(
     mode,
@@ -427,7 +422,7 @@ def _run_operation(
     """Выполняет Replacer и возвращает Markdown-отчёт без записи в _data."""
     global TARGET_PHRASE, REPLACEMENT_PHRASE, REPORT_FILE, REPORT_SEARCH_TEXT
 
-    if mode not in ("preview", "replace"):
+    if mode != "preview":
         raise ReplacementError("Unsupported Replacer mode.")
     if not isinstance(token, str) or not token.strip():
         raise ReplacementError("GITHUB_TOKEN is not configured.")
@@ -473,21 +468,9 @@ def _run_operation(
     try:
         with contextlib.redirect_stdout(sys.stderr):
             if discussion_number is None:
-                process_all(
-                    token,
-                    TARGET_PHRASE,
-                    REPLACEMENT_PHRASE,
-                    apply=(mode == "replace"),
-                    text_mode=text_mode,
-                )
+                process_all(token, TARGET_PHRASE, REPLACEMENT_PHRASE, text_mode=text_mode)
             else:
-                process(
-                    token,
-                    discussion_number,
-                    apply=(mode == "replace"),
-                    comment_id=comment_id,
-                    text_mode=text_mode,
-                )
+                process(token, discussion_number, comment_id=comment_id, text_mode=text_mode)
 
         with open(report_path, "r", encoding="utf-8") as report:
             content = report.read()
@@ -504,7 +487,6 @@ def _run_operation(
             "comment_id": comment_id,
         },
     }
-
 
 def run_preview(
     token,

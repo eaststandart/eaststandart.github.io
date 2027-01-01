@@ -42,10 +42,7 @@ async function submitEditorRequest() {
   ) {
     return submitEditorServiceCleanup();
   }
-  if (selectedEditorMode === "service") {
-    showNotify("Режим пока не реализован", "error");
-    return;
-  }
+  if (selectedEditorGroup === "service" && selectedEditorMode === "service") return;
   const readCommentRequested = selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
     document.getElementById("editor-field-format-read-comment")?.checked === true;

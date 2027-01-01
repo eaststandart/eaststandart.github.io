@@ -96,7 +96,12 @@ async function submitEditorServiceCleanup(fullCleanup = false) {
   const button = document.getElementById("submit-btn");
   const checkbox = document.getElementById("editor-field-service-cleanup");
   const folder = document.getElementById("editor-field-value")?.value;
+  const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
   if (!button || button.disabled || (!fullCleanup && !folder) || !accessToken) return;
+  if (!teacher) {
+    showNotify("Преподаватель не определён", "error");
+    return;
+  }
 
   const discussionNumber = fullCleanup ? "" : (document.getElementById("editor-field-discussion_number")?.value.trim() || "");
   const commentId = fullCleanup ? "" : (document.getElementById("editor-field-comment_id")?.value.trim() || "");
@@ -131,7 +136,7 @@ async function submitEditorServiceCleanup(fullCleanup = false) {
       const files = entries.filter(entry =>
         entry.type === "file" &&
         typeof entry.name === "string" &&
-        (fullCleanup || entry.name.toLowerCase().endsWith(".md")) &&
+        entry.name.endsWith("-" + teacher + ".md") &&
         typeof entry.sha === "string" &&
         entry.sha &&
         (!numberPattern || numberPattern.test(entry.name)) &&

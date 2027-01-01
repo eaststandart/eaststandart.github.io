@@ -79,6 +79,8 @@ function appendEditorFormatManifestField() {
     });
     updateEditorFormatButton();
     updateEditorSubmitAvailability();
+    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
   });
 
   select.addEventListener("change", () => {
@@ -285,6 +287,7 @@ async function loadEditorFormatManifests() {
     if (!loadCheckbox.checked) return;
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    if (!loadCheckbox.checked) return;
     select.innerHTML = '<option value="" selected disabled>Файлы не загружены</option>';
     select.disabled = true;
     showNotify(error.message || "Файлы не загружены", "error");

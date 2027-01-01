@@ -131,11 +131,13 @@ async function submitEditorPublishManifest() {
       } catch (error) {
         showNotify(error.message || "Форма не восстановлена", "error");
         setEditorFormLock(false);
+        showEditorTeacherStatus();
       }
       return;
     }
 
     setEditorFormLock(false);
+    showEditorTeacherStatus();
     if (!selectedEditorPublishManifest) {
       ["published", "publish_as_bot", "delete-manifest"].forEach(name => {
         const flag = document.getElementById("editor-field-" + name);

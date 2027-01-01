@@ -32,7 +32,7 @@
 
 ### Архитектура обработки запросов
 
-Workflow `.github/workflows/discussions-editor.yml` запускается по событию `repository_dispatch` с типом `editor-notify`. Для JSON-запроса используется единый диспетчер; Передача подготовленного комментария на публикацию выполняется через отдельную точку входа.
+Workflow `.github/workflows/discussions-editor.yml` запускается по событию `repository_dispatch` с типом `editor-notify`. Для JSON-запроса используется единый диспетчер. Передача подготовленного комментария на публикацию выполняется через отдельную точку входа.
 
 ```text
 [discussions-editor.yml]

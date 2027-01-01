@@ -519,8 +519,12 @@ function updateEditorSubmitAvailability() {
   const cleanupCheckbox = document.getElementById("editor-field-format-cleanup");
   const readCommentRequested = selectedEditorMode === "format" &&
     document.getElementById("editor-field-format-read-comment")?.checked === true;
-  const cleanupRequested = selectedEditorMode === "format" &&
-    cleanupCheckbox?.checked === true;
+  const cleanupRequested = (
+    selectedEditorMode === "format" && cleanupCheckbox?.checked === true
+  ) || (
+    selectedEditorGroup === "service" &&
+    document.getElementById("editor-field-service-cleanup")?.checked === true
+  );
   const formatTargetUnavailable = selectedEditorMode === "format" &&
     !readCommentRequested && formatCheckbox?.checked && !selectedEditorFormatManifest;
   const selectionRequired = selectedEditorGroup === "replacer" ||

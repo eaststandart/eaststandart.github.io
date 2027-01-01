@@ -131,11 +131,6 @@ def finalize_document(document):
     return document[:current.start()] + "### Markdown текущий\n" + document[formatted.end():]
 
 
-def build_view_document(published_document):
-    _, _, frontmatter_end = parse_frontmatter(published_document)
-    body = extract_section_body(published_document, "Markdown текущий")
-    return published_document[:frontmatter_end] + "\n" + body.rstrip() + "\n"
-
 
 def find_comment(token, discussion_number, comment_id):
     query = """
@@ -194,7 +189,7 @@ def update_comment(token, node_id, body):
     return comment
 
 
-def archive_manifest(filename, output_sha, published_document, view_document, token):
+def archive_manifest(filename, output_sha, published_document, token):
     destination = f"_published/{filename}"
     ref = api_request("GET", f"{SOURCE_API}/git/ref/heads/{BRANCH}", token).json()
     parent_sha = ref["object"]["sha"]
@@ -223,18 +218,11 @@ def archive_manifest(filename, output_sha, published_document, view_document, to
     ).json().get("sha")
     if not published_blob:
         raise PublishError("GitHub не вернул SHA архивного файла.")
-    view_blob = api_request(
-        "POST", f"{SOURCE_API}/git/blobs", token,
-        json={"content": base64.b64encode(view_document.encode("utf-8")).decode("ascii"), "encoding": "base64"},
-    ).json().get("sha")
-    if not view_blob:
-        raise PublishError("GitHub не вернул SHA файла просмотра.")
     tree = api_request(
         "POST", f"{SOURCE_API}/git/trees", token,
         json={"base_tree": base_tree, "tree": [
             {"path": f"_output/{filename}", "mode": "100644", "type": "blob", "sha": None},
             {"path": destination, "mode": "100644", "type": "blob", "sha": published_blob},
-            {"path": f"_discussions/view/{filename}", "mode": "100644", "type": "blob", "sha": view_blob},
         ]},
     ).json().get("sha")
     if not tree:
@@ -357,9 +345,8 @@ def publish_discussion_comment(filename):
     published_document = replace_frontmatter_value(
         published_document, "date", actual_publish_date
     )
-    view_document = build_view_document(published_document)
     archive_path = archive_manifest(
-        filename, output_sha, published_document, view_document, admin_token
+        filename, output_sha, published_document, admin_token
     )
     print(f"[dep_publish_comment] Манифест перемещён в {archive_path}.")
     return archive_path

@@ -325,7 +325,7 @@ function renderEditorModeFields(mode) {
 
   const referenceOptions = (forms[mode] || []).find(field => field.type === "discussion-reference")?.options || {};
   configureEditorDiscussionReferenceField(mode === "publish"
-    ? { dateField: true, readOnly: true }
+    ? { dateField: true, fieldsDisabled: true }
     : mode === "mapper"
       ? { ...referenceOptions, commentReadOnly: true }
       : mode === "service"

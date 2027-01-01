@@ -4,7 +4,7 @@
 
 ### Структура папки
 
-~~~text
+```text
 [eaststandart.github.io]
 └── _actions/
     └── discussions_editor/
@@ -28,13 +28,13 @@
         ├── de_request_parser.py        # Проверка и чтение JSON-запроса
         ├── de_result_saver.py          # Подготовка результата и Artifact
         └── de_gate_closer.py           # Сохранение результата и закрытие шлюза
-~~~
+```
 
 ### Архитектура обработки запросов
 
 Workflow `.github/workflows/discussions-editor.yml` запускается по событию `repository_dispatch` с типом `editor-notify`. Для JSON-запроса используется единый диспетчер; Publication обрабатывается отдельной точкой входа.
 
-~~~text
+```text
 [discussions-editor.yml]
         |
         +-- JSON-запрос
@@ -61,7 +61,7 @@ Workflow `.github/workflows/discussions-editor.yml` запускается по 
                |
                v
        [dep_publish_comment.py]
-~~~
+```
 
 ### Основные модули диспетчеризации
 

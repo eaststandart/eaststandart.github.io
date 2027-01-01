@@ -95,9 +95,9 @@ def load_preparation_files(teacher):
 
 
 def set_frontmatter_timestamp(content, request_timestamp, teacher):
+    """Обновляет timestamp и teacher во Front Matter существующего файла."""
     import dee_format_comment as operation
     EditorError = operation.EditorError
-    """Обновляет timestamp и teacher во Front Matter существующего файла."""
     if isinstance(request_timestamp, bool) or not isinstance(request_timestamp, int) or request_timestamp < 1:
         raise EditorError("Timestamp исходного запроса должен быть положительным целым числом.")
     if not isinstance(teacher, str) or not re.fullmatch(r"[A-Za-z0-9-]+", teacher):
@@ -161,13 +161,13 @@ def set_frontmatter_timestamp(content, request_timestamp, teacher):
 
 
 def editor_create_change_file(item, updated, teacher, request_timestamp, file_results):
+    """Создаёт подготовленный файл с метаданными для Editor."""
     import dee_format_comment as operation
     EditorError = operation.EditorError
     formatter = operation.formatter
     WORK_DIR = operation.WORK_DIR
     OWNER = operation.OWNER
     SOURCE_REPOSITORY = operation.SOURCE_REPOSITORY
-    """Создаёт подготовленный файл с метаданными для Editor."""
     number = item["number"]
     comment_id = item["id"]
     created_at = item.get("created_at", "")

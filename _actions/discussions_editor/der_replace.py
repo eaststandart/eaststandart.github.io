@@ -3,7 +3,7 @@
 """
 @module  der_replace.py
 @about   Замена текста в GitHub Discussions.
-@purpose Заменяет указанный текст в GitHub Discussions, проверяет результат и формирует Markdown-отчёт.
+@purpose Заменяет указанный текст в GitHub Discussions и проверяет результат.
 @author  EastLab
 @version 1.0.0
 """

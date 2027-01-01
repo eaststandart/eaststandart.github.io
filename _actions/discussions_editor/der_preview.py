@@ -3,7 +3,7 @@
 """
 @module  der_preview.py
 @about   Предварительный просмотр совпадений в GitHub Discussions.
-@purpose Проверяет совпадения в GitHub Discussions и формирует Markdown-отчёт без изменения содержимого.
+@purpose Проверяет совпадения в GitHub Discussions без изменения содержимого.
 @author  EastLab
 @version 1.0.0
 """

@@ -509,3 +509,68 @@ function updateEditorSubmitAvailability() {
     Boolean(invalidField) || Boolean(invalidReference) || Boolean(formatTargetUnavailable)
   );
 }
+
+function appendEditorReplacerFlags() {
+  const parametersBlock = document.getElementById("editor-parameters-block");
+  const submitBlock = document.getElementById("editor-submit-block");
+  const submitButton = document.getElementById("submit-btn");
+  if (!parametersBlock || !submitBlock || !submitButton) return;
+
+  const block = document.createElement("div");
+  block.id = "editor-replacer-block";
+  block.className = "block margin-top-15 publish-block";
+
+  const option = document.createElement("div");
+  option.className = "publish-option";
+
+  [
+    { id: "editor-field-replacer-preview", label: "👀", title: "Просмотр замены" },
+    { id: "editor-field-replacer-map", label: "🗺️", title: "Построить карту" }
+  ].forEach(item => {
+    const flag = document.createElement("span");
+    flag.className = "publish-draft-option";
+    flag.title = item.title;
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.id = item.id;
+    flag.appendChild(checkbox);
+
+    const label = document.createElement("span");
+    label.textContent = item.label;
+    flag.appendChild(label);
+
+    option.appendChild(flag);
+  });
+
+  block.appendChild(option);
+
+  const previewCheckbox = document.getElementById("editor-field-replacer-preview") ||
+    option.querySelector("#editor-field-replacer-preview");
+  const mapCheckbox = document.getElementById("editor-field-replacer-map") ||
+    option.querySelector("#editor-field-replacer-map");
+  const replacementField = document.getElementById("editor-field-replacement_text");
+  const commentField = document.getElementById("editor-field-comment_id");
+  const updateReplacerFlags = () => {
+    if (previewCheckbox?.checked && mapCheckbox) mapCheckbox.checked = false;
+    if (mapCheckbox?.checked && previewCheckbox) previewCheckbox.checked = false;
+    const mapRequested = mapCheckbox?.checked === true;
+    const previewRequested = previewCheckbox?.checked === true;
+    if (replacementField) replacementField.disabled = mapRequested;
+    if (commentField) {
+      commentField.disabled = mapRequested;
+      if (mapRequested) commentField.value = "";
+    }
+    updateEditorSubmitAvailability();
+  };
+  previewCheckbox?.addEventListener("change", updateReplacerFlags);
+  mapCheckbox?.addEventListener("change", updateReplacerFlags);
+
+  submitButton.className = "btn";
+  submitButton.textContent = "📤 Отправить запрос";
+  submitButton.classList.add("is-publish-requested");
+  submitBlock.classList.add("hidden");
+
+  parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
+  block.appendChild(submitButton);
+}

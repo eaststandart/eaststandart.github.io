@@ -8,6 +8,7 @@
 @version 1.0.0
 """
 
+import html
 import re
 import dee_format_getdata as getdata
 
@@ -158,18 +159,17 @@ def format_videos(body):
 
     replacements = []
     for group in groups:
-        links = "\n\n".join(
-            f"[{match.group(1)}]({match.group(2)})" for match in group
-        )
+        videos = [
+            '    <video src="' + html.escape(match.group(2), quote=True)
+            + '" title="' + html.escape(match.group(1), quote=True) + '"></video>'
+            for match in group
+        ]
         block = "\n".join([
             "<details>",
             "  <summary>Смотреть видео-материалы 👀</summary>",
             "  <p></p>",
-            "",
             "  <div>",
-            "",
-            "  " + links.replace("\n\n", "\n\n  "),
-            "",
+            *videos,
             "  </div>",
             "</details>",
         ])

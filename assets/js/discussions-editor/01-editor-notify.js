@@ -74,6 +74,12 @@ function showNotify(text, type) {
   el.replaceChildren(content);
 }
 
+// Возвращает статус авторизованного преподавателя после завершения операции.
+function showEditorTeacherStatus() {
+  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  showEditorTeacherStatus();
+}
+
 // Управляет доступностью выхода во время операций редактора.
 window.editorOperationLocked = false;
 function setEditorOperationLock(isLocked) {
@@ -171,7 +177,6 @@ async function finishEditorFormOperation(preserveSelection = false) {
 
   await wait(2000);
 
-  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
   const completedMode = selectedEditorMode;
 
   setEditorFormLock(false);
@@ -181,7 +186,7 @@ async function finishEditorFormOperation(preserveSelection = false) {
     if (completedMode && typeof renderEditorModeFields === "function") {
       renderEditorModeFields(completedMode);
     }
-    if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
+    showEditorTeacherStatus();
     updateEditorSubmitAvailability();
     return;
   }

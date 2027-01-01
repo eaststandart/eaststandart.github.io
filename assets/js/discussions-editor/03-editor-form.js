@@ -419,7 +419,10 @@ function renderEditorModeFields(mode) {
         updateEditorSubmitAvailability();
         if (
           field.id === "editor-field-value" &&
-          selectedEditorGroup === "replacer" &&
+          (
+            selectedEditorGroup === "replacer" ||
+            (selectedEditorGroup === "editor" && selectedEditorMode === "format")
+          ) &&
           field.value &&
           document.querySelector("#notification .notify-flex-content span")?.textContent === "Поиск не выбран"
         ) {
@@ -1253,7 +1256,10 @@ function updateEditorSubmitAvailability() {
   if (!button || !form || selectedEditorMode === "publish") return;
 
   const referenceForm = document.getElementById("editor-reference-container");
-  const searchField = selectedEditorGroup === "replacer"
+  const searchField = (
+    selectedEditorGroup === "replacer" ||
+    (selectedEditorGroup === "editor" && selectedEditorMode === "format")
+  )
     ? document.getElementById("editor-field-value")
     : null;
   const invalidField = [

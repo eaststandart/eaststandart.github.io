@@ -341,7 +341,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
     print(f"Created: {path}")
     file_results.append({
         "path": f"_prepublish/{path.name}",
-        "current_display": "обновлено",
+        "current_display": "пересоздано",
         "after_processing": "пересоздано",
     })
     return "created"

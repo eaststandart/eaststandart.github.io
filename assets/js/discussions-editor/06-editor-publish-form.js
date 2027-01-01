@@ -69,10 +69,9 @@ function appendEditorPublishManifestField() {
       }
     });
     updateEditorPublishButton();
+    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
   });
-
-  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
-  if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
 
   const discussionField = document.getElementById("editor-field-discussion_number");
   const commentField = document.getElementById("editor-field-comment_id");
@@ -99,7 +98,6 @@ function filterEditorPublishManifests() {
   const commentId = document.getElementById("editor-field-comment_id")?.value.trim() || "";
   if (commentId && !discussionNumber) {
     showNotify("Укажите номер дискуссии", "error");
-    return;
   }
 
   const numberPattern = discussionNumber ? new RegExp("^discussion-" + discussionNumber + "-") : null;
@@ -129,8 +127,12 @@ function filterEditorPublishManifests() {
 
   const selectionRemains = manifests.some(file => file.path === currentPath);
   select.disabled = manifests.length === 0;
-  if (selectionRemains) select.value = currentPath;
-  select.classList.add("is-placeholder");
+  if (selectionRemains) {
+    select.value = currentPath;
+    select.classList.remove("is-placeholder");
+  } else {
+    select.classList.add("is-placeholder");
+  }
 
   if (currentPath && !selectionRemains) {
     selectedEditorPublishManifest = null;

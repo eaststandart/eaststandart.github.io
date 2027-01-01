@@ -15,6 +15,9 @@ const editorModeDefinitions = {
   ],
   publication: [
     { value: "publish", label: "публикация комментария" }
+  ],
+  service: [
+    { value: "service", label: "сервис" }
   ]
 };
 
@@ -272,6 +275,73 @@ function appendEditorFields(fields) {
   });
 }
 
+
+function appendEditorServiceFileField() {
+  const wrapper = document.createElement("div");
+  wrapper.className = "editor-field";
+
+  const line = document.createElement("div");
+  line.className = "header-line";
+
+  const selectContainer = document.createElement("div");
+  selectContainer.className = "draft-select-container";
+
+  const select = document.createElement("select");
+  select.id = "editor-field-service-file";
+  select.classList.add("is-placeholder");
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Выберите файл ↓";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.appendChild(placeholder);
+  selectContainer.appendChild(select);
+  line.appendChild(selectContainer);
+
+  const loadLabel = document.createElement("label");
+  loadLabel.className = "draft-trigger";
+  const loadCheckbox = document.createElement("input");
+  loadCheckbox.type = "checkbox";
+  loadCheckbox.id = "editor-field-service-load";
+  loadLabel.appendChild(loadCheckbox);
+  line.appendChild(loadLabel);
+
+  wrapper.appendChild(line);
+  document.getElementById("request-form-container").appendChild(wrapper);
+}
+
+function appendEditorServiceFlags() {
+  const block = document.createElement("div");
+  block.id = "editor-service-block";
+  block.className = "block margin-top-15 publish-block";
+
+  const option = document.createElement("span");
+  option.className = "publish-option";
+  option.title = "Очистить папку или удалить выбранный файл";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.id = "editor-field-service-cleanup";
+  option.appendChild(checkbox);
+
+  const label = document.createElement("span");
+  label.textContent = "🗑️";
+  option.appendChild(label);
+  block.appendChild(option);
+
+  const parametersBlock = document.getElementById("editor-parameters-block");
+  const submitBlock = document.getElementById("editor-submit-block");
+  const submitButton = document.getElementById("submit-btn");
+  submitButton.className = "btn";
+  submitButton.textContent = "📤 Отправить запрос";
+  submitButton.classList.add("is-publish-requested");
+  submitBlock.classList.add("hidden");
+
+  parametersBlock.parentNode.insertBefore(block, parametersBlock.nextSibling);
+  block.appendChild(submitButton);
+}
+
 function appendEditorReplacerFlags() {
   const parametersBlock = document.getElementById("editor-parameters-block");
   const submitBlock = document.getElementById("editor-submit-block");
@@ -391,6 +461,11 @@ function renderEditorModeFields(mode) {
     return;
   }
   appendEditorFields(forms[mode] || []);
+
+  if (mode === "service") {
+    appendEditorServiceFileField();
+    appendEditorServiceFlags();
+  }
 
   if (mode === "replace") appendEditorReplacerFlags();
 
@@ -1034,6 +1109,7 @@ function restoreEditorSubmitButton() {
   const publishBlock = document.getElementById("editor-publish-block");
   const formatBlock = document.getElementById("editor-format-block");
   const replacerBlock = document.getElementById("editor-replacer-block");
+  const serviceBlock = document.getElementById("editor-service-block");
   const submitButton = document.getElementById("submit-btn");
 
   if (replacerBlock) {
@@ -1041,6 +1117,13 @@ function restoreEditorSubmitButton() {
       replacerBlock.removeChild(submitButton);
     }
     replacerBlock.remove();
+  }
+
+  if (serviceBlock) {
+    if (submitButton && serviceBlock.contains(submitButton)) {
+      serviceBlock.removeChild(submitButton);
+    }
+    serviceBlock.remove();
   }
 
   if (formatBlock) {

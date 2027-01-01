@@ -17,6 +17,8 @@
     <i>A project for those who want to know how everything works and to independently build technology.</i>
 </p>
 
+Инструменты: [![Редактор дискуссий](https://img.shields.io/badge/EastLab-Discussions_Editor-blue.svg?style=flat-square)](https://eaststandart.github.io/discussions-editor/)
+
 **Добро пожаловать в репозиторий проекта!** Он разработан для поддержки технического творчества, обмена инженерным опытом и предназначен для тех, кто хочет понять, как и почему всё работает, и создавать технологии самостоятельно.
 
 ### 🏗️ О проекте и структуре Лаборатории

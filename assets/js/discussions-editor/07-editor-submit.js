@@ -42,7 +42,10 @@ async function submitEditorRequest() {
   ) {
     return submitEditorServiceCleanup();
   }
-  if (selectedEditorGroup === "service" && selectedEditorMode === "service") return;
+  if (selectedEditorGroup === "service" && selectedEditorMode === "service") {
+    const fullCleanup = document.getElementById("editor-field-service-cleanup")?.checked === true;
+    return submitEditorServiceCleanup(fullCleanup);
+  }
   const readCommentRequested = selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
     document.getElementById("editor-field-format-read-comment")?.checked === true;

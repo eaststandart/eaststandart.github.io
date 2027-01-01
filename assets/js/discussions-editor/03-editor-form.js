@@ -439,6 +439,18 @@ function renderEditorModeFields(mode) {
         }
       }}
     ],
+    service: [
+      { type: "discussion-reference", options: {
+        selector: {
+          name: "folder",
+          choices: [
+            { value: "report", label: "report" },
+            { value: "published", label: "published" },
+            { value: "prepublish", label: "prepublish" }
+          ]
+        }
+      }}
+    ],
     publish: []
   };
 

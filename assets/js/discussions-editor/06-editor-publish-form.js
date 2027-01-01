@@ -374,3 +374,25 @@ async function loadEditorPublishManifest(path) {
     showNotify(error.message || "Дискуссия не прочитана", "error");
   }
 }
+
+function updateEditorPublishButton() {
+  const button = document.getElementById("submit-btn");
+  const publishFlag = document.getElementById("editor-field-published");
+  const deleteFlag = document.getElementById("editor-field-delete-manifest");
+  if (!button || !publishFlag || !deleteFlag) return;
+  const deleting = deleteFlag.checked;
+  const publishing = publishFlag.checked;
+  button.textContent = deleting
+    ? "✖️ Удалить файл"
+    : publishing
+      ? "📤 Отправить запрос"
+      : "💾 Сохранить черновик";
+  button.classList.toggle("is-delete-requested", deleting);
+  button.classList.toggle("is-publish-requested", publishing && !deleting);
+  const dateField = document.getElementById("editor-field-date");
+  const date = dateField?.value.trim() || "";
+  const parsedDate = new Date(date + "T00:00:00Z");
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
+  button.disabled = !selectedEditorPublishManifest || (!deleting && !validDate);
+}

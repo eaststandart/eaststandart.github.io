@@ -10,7 +10,8 @@
     └── workflows/
         ├── deploy.yml              # Предварительная обработка, сборка и публикация сайта GitHub Pages
         ├── journal-attendance.yml  # Приём сигнала Журнала посещений и запуск публикации отчёта
-        └── comment-builder.yml     # Приём сигнала Конструктора комментариев и запуск публикации
+        ├── comment-builder.yml     # Приём сигнала Конструктора комментариев и запуск публикации
+        └── discussions-editor.yml  # Приём запросов и запуск операций Редактора дискуссий
 ~~~
 
 ### Спецификация сценариев
@@ -35,8 +36,18 @@
   * **Защита от параллельной работы:** Использует группу concurrency `comment-builder-receiver` с параметром `cancel-in-progress: false`. Уже запущенная обработка не отменяется из-за поступления нового сигнала.
   * **Права и секреты:** Запрашивает разрешения `contents: write` и `discussions: write`. В окружение диспетчера передаются `GITHUB_TOKEN`, `MY_ADMIN_TOKEN`, `TELEGRAM_BOT_TOKEN`, `GREEN_API_ID` и `GREEN_API_TOKEN` из GitHub Secrets.
 
+* **`discussions-editor.yml` (Приём запросов и выполнение операций Редактора дискуссий)**
+  * **Когда запускается:** При получении события `repository_dispatch` с типом `editor-notify` от репозитория `eaststandart/eastlab-discussions-editor`.
+  * **Что делает:** Обрабатывает два самостоятельных потока. Для JSON-запроса запускает общий диспетчер `_actions/discussions_editor/discussions_editor.py`; для публикации получает `manifest_file` и запускает `_actions/discussions_editor/dep_publish_comment.py`.
+  * **Последовательность обработки JSON-запроса:** Диспетчер проверяет запрос, вызывает модуль выбранной операции, формирует результат и передаёт его для загрузки как GitHub Actions Artifact. После успешной загрузки запускается `de_gate_closer.py`, который сохраняет результат в репозитории Editor и закрывает обработанный запрос.
+  * **Последовательность Publication:** Отдельный модуль проверяет подготовленный манифест, публикует комментарий, сохраняет архив и создаёт файл просмотра.
+  * **Защита от параллельной работы:** Использует группу concurrency `discussions-editor-receiver` с параметром `cancel-in-progress: false`.
+  * **Среда выполнения:** Ubuntu, Python 3.10; для JSON-потока устанавливаются `requests` и `pyyaml`, для Publication — `requests`.
+  * **Права:** Для операций запрашиваются `contents: write` и `discussions: write`. Используются `GITHUB_TOKEN` и `MY_ADMIN_TOKEN` в соответствующих потоках.
+
 ### Связь с серверными подсистемами
 
 Workflow-файлы в этом каталоге отвечают за события запуска и подготовку окружения. Основная логика обработки находится в соответствующих каталогах `_actions/` и описана в локальных документах:
 * [Подсистема Журнала посещений](../../_actions/journal_attendance/README.md).
 * [Подсистема Конструктора комментариев](../../_actions/comment_builder/README.md).
+* [Подсистема Редактора дискуссий](../../_actions/discussions_editor/README.md).

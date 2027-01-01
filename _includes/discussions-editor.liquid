@@ -10,7 +10,7 @@
   <!-- БЛОК АВТОРИЗАЦИИ ПО ТОКЕНУ GITHUB -->
   <div id="auth-section" class="auth-box">
     <h3 class="auth-title">🔑 Доступ к редактору</h3>
-    <p class="auth-desc">Вставьте ваш личный ключ доступа (ghp_), чтобы открыть редактор:</p>
+    <p class="auth-desc">Вставьте ваш личный ключ доступа (ghp_), чтобы открыть редактор. <a href="#instructions-section">Инструкция по получению токена</a>.</p>
     <input type="password" id="token-input" class="input-text" placeholder="ghp_...">
     <button id="btn-login" class="btn-big btn-auth" onclick="submitToken()">🔓 Подключить редактор</button>
   </div>
@@ -42,6 +42,37 @@
     <details class="auth-box margin-top-15 regulation">
       <summary class="regulation-summary"><h4>Регламент работы с Редактором</h4></summary>
       <div class="regulation-content">
+        <p class="regulation-rule-heading">1. Выбор режима</p>
+        <ul class="regulation-list">
+          <li><strong>Replacer</strong> — поиск совпадений, предварительный просмотр и замена текста в GitHub Discussions.</li>
+          <li><strong>Editor</strong> — чтение комментариев, обработка содержимого и работа с подготовленными файлами.</li>
+          <li><strong>Publication</strong> — публикация выбранного подготовленного файла.</li>
+          <li><strong>Service</strong> — просмотр и удаление рабочих файлов.</li>
+        </ul>
+
+        <p class="regulation-rule-heading">2. Заполнение параметров и отправка</p>
+        <ul class="regulation-list">
+          <li>Заполняйте обязательные поля выбранного режима и проверяйте параметры перед отправкой.</li>
+          <li>Если указан ID комментария, обязательно укажите номер Discussion.</li>
+          <li>В Replacer предварительный просмотр и построение карты являются отдельными вариантами работы.</li>
+          <li>Не отправляйте повторный запрос, пока предыдущая операция выполняется.</li>
+        </ul>
+
+        <p class="regulation-rule-heading">3. Работа с подготовленными файлами</p>
+        <ul class="regulation-list">
+          <li>Проверяйте исходный и обработанный Markdown перед сохранением.</li>
+          <li>Вносите ручные изменения в раздел «Markdown обработаный».</li>
+          <li>Перед публикацией проверьте выбранный файл, дату и параметры целевой дискуссии.</li>
+        </ul>
+
+        <p class="regulation-rule-heading">4. Удаление и очистка</p>
+        <ul class="regulation-list">
+          <li>Перед удалением проверьте выбранный файл, каталог и фильтры.</li>
+          <li>Полная очистка удаляет файлы преподавателя из рабочих каталогов отчётов, опубликованных и подготовленных файлов.</li>
+          <li>Не выполняйте удаление или полную очистку, если архивы, подготовленные файлы или отчёты ещё нужны.</li>
+        </ul>
+
+        <p class="regulation-rule-text">Подробные инструкции и примеры приведены в <a href="https://github.com/eaststandart/eastlab-discussions-editor/tree/main/docs" target="_blank" rel="noopener noreferrer">руководствах по работе с Редактором</a>.</p>
       </div>
     </details>
   </div>

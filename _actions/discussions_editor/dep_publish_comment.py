@@ -131,6 +131,12 @@ def finalize_document(document):
     return document[:current.start()] + "### Markdown текущий\n" + document[formatted.end():]
 
 
+def build_view_document(published_document):
+    _, _, frontmatter_end = parse_frontmatter(published_document)
+    body = extract_section_body(published_document, "Markdown текущий")
+    return published_document[:frontmatter_end] + "\n" + body.rstrip() + "\n"
+
+
 def find_comment(token, discussion_number, comment_id):
     query = """
     query($owner: String!, $repo: String!, $number: Int!, $after: String) {
@@ -188,7 +194,7 @@ def update_comment(token, node_id, body):
     return comment
 
 
-def archive_manifest(filename, output_sha, content, token):
+def archive_manifest(filename, output_sha, published_document, view_document, token):
     destination = f"_discussions/published/{filename}"
     ref = api_request("GET", f"{SOURCE_API}/git/ref/heads/{BRANCH}", token).json()
     parent_sha = ref["object"]["sha"]
@@ -211,17 +217,24 @@ def archive_manifest(filename, output_sha, content, token):
     if existing.status_code != 404:
         raise PublishError(f"Файл архива уже существует или недоступен: HTTP {existing.status_code}.")
 
-    blob = api_request(
+    published_blob = api_request(
         "POST", f"{SOURCE_API}/git/blobs", token,
-        json={"content": base64.b64encode(content.encode("utf-8")).decode("ascii"), "encoding": "base64"},
+        json={"content": base64.b64encode(published_document.encode("utf-8")).decode("ascii"), "encoding": "base64"},
     ).json().get("sha")
-    if not blob:
+    if not published_blob:
         raise PublishError("GitHub не вернул SHA архивного файла.")
+    view_blob = api_request(
+        "POST", f"{SOURCE_API}/git/blobs", token,
+        json={"content": base64.b64encode(view_document.encode("utf-8")).decode("ascii"), "encoding": "base64"},
+    ).json().get("sha")
+    if not view_blob:
+        raise PublishError("GitHub не вернул SHA файла просмотра.")
     tree = api_request(
         "POST", f"{SOURCE_API}/git/trees", token,
         json={"base_tree": base_tree, "tree": [
             {"path": f"_output/{filename}", "mode": "100644", "type": "blob", "sha": None},
-            {"path": destination, "mode": "100644", "type": "blob", "sha": blob},
+            {"path": destination, "mode": "100644", "type": "blob", "sha": published_blob},
+            {"path": f"_discussions/view/{filename}", "mode": "100644", "type": "blob", "sha": view_blob},
         ]},
     ).json().get("sha")
     if not tree:
@@ -239,7 +252,7 @@ def archive_manifest(filename, output_sha, content, token):
     return destination
 
 
-def publish_manifest(filename):
+def publish_discussion_comment(filename):
     match = MANIFEST_RE.fullmatch(filename or "")
     if not match:
         raise PublishError("Имя манифеста имеет недопустимый формат.")
@@ -344,7 +357,10 @@ def publish_manifest(filename):
     published_document = replace_frontmatter_value(
         published_document, "date", actual_publish_date
     )
-    archive_path = archive_manifest(filename, output_sha, published_document, admin_token)
+    view_document = build_view_document(published_document)
+    archive_path = archive_manifest(
+        filename, output_sha, published_document, view_document, admin_token
+    )
     print(f"[dep_publish_comment] Манифест перемещён в {archive_path}.")
     return archive_path
 
@@ -355,7 +371,7 @@ def main():
     except json.JSONDecodeError as error:
         raise PublishError("REQUEST_PAYLOAD содержит некорректный JSON.") from error
     filename = payload.get("manifest_file") if isinstance(payload, dict) else None
-    result = publish_manifest(filename)
+    result = publish_discussion_comment(filename)
     print(f"[dep_publish_comment] Публикация завершена: {result}.")
 
 

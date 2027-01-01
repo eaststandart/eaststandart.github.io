@@ -316,18 +316,23 @@ function appendEditorServiceFlags() {
   block.id = "editor-service-block";
   block.className = "block margin-top-15 publish-block";
 
-  const option = document.createElement("span");
+  const option = document.createElement("div");
   option.className = "publish-option";
-  option.title = "Очистить папку или удалить выбранный файл";
+
+  const cleanupOption = document.createElement("span");
+  cleanupOption.className = "publish-draft-option";
+  cleanupOption.title = "Очистить папку или удалить выбранный файл";
 
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.id = "editor-field-service-cleanup";
-  option.appendChild(checkbox);
+  cleanupOption.appendChild(checkbox);
 
   const label = document.createElement("span");
   label.textContent = "🗑️";
-  option.appendChild(label);
+  cleanupOption.appendChild(label);
+
+  option.appendChild(cleanupOption);
   block.appendChild(option);
 
   const parametersBlock = document.getElementById("editor-parameters-block");

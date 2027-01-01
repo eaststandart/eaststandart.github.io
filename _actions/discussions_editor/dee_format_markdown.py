@@ -147,7 +147,7 @@ def format_videos(body):
         return body, 0, 0
 
     groups, current, previous_end = [], [], None
-    for index, match in enumerate(found, 1):
+    for match in found:
         gap = body[previous_end:match.start()] if previous_end is not None else ""
         has_separator = bool(re.search(r"\r?\n[^\r\n]*\r?\n", gap))
         if current and has_separator:

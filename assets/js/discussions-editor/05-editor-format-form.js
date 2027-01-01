@@ -11,13 +11,16 @@ function updateFormatScopeFields() {
   const discussionField = document.getElementById("editor-field-discussion_number");
   const commentField = document.getElementById("editor-field-comment_id");
 
+  const hasScope = Boolean(scope);
   const useTargets = scope === "targets";
   discussionField.required = false;
   commentField.required = false;
-  discussionField.disabled = useTargets;
-  commentField.disabled = useTargets;
+  discussionField.disabled = !hasScope || useTargets;
+  commentField.disabled = !hasScope || useTargets;
+  const loadCheckbox = document.getElementById("editor-field-format-load");
+  if (loadCheckbox) loadCheckbox.disabled = !hasScope;
 
-  if (useTargets) {
+  if (useTargets || !hasScope) {
     discussionField.value = "";
     commentField.value = "";
   }
@@ -36,6 +39,7 @@ function appendEditorFormatManifestField() {
   const loadCheckbox = document.createElement("input");
   loadCheckbox.type = "checkbox";
   loadCheckbox.id = "editor-field-format-load";
+  loadCheckbox.disabled = true;
   loadLabel.appendChild(loadCheckbox);
 
   const select = document.createElement("select");

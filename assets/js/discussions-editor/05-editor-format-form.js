@@ -216,7 +216,7 @@ async function loadEditorFormatManifests() {
 
   try {
     const files = await fetchEditorManifestJson(
-      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_discussions/prepublish?ref=main&_=" + Date.now(),
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_prepublish?ref=main&_=" + Date.now(),
       {
         Authorization: "Bearer " + accessToken,
         Accept: "application/vnd.github+json"

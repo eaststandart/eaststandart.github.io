@@ -244,8 +244,8 @@ function configureEditorDiscussionReferenceField(options) {
 
   discussionField.required = Boolean(options.required);
   commentField.required = Boolean(options.required);
-  discussionField.disabled = Boolean(options.readOnly);
-  commentField.disabled = Boolean(options.readOnly || options.commentReadOnly);
+  discussionField.disabled = Boolean(options.readOnly || options.fieldsDisabled);
+  commentField.disabled = Boolean(options.readOnly || options.commentReadOnly || options.fieldsDisabled);
 
   const oldDateField = document.getElementById("editor-field-date");
   if (oldDateField) oldDateField.remove();
@@ -276,6 +276,80 @@ function appendEditorFields(fields) {
 }
 
 
+function resetEditorServiceFileSelect() {
+  const select = document.getElementById("editor-field-service-file");
+  if (!select) return;
+  select.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Выберите файл ↓";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.appendChild(placeholder);
+  select.disabled = true;
+  select.classList.add("is-placeholder");
+}
+
+async function loadEditorServiceFiles() {
+  const folder = document.getElementById("editor-field-value")?.value;
+  const loadCheckbox = document.getElementById("editor-field-service-load");
+  const select = document.getElementById("editor-field-service-file");
+  if (!folder || !loadCheckbox?.checked || !select) return;
+  const discussionNumber = document.getElementById("editor-field-discussion_number")?.value.trim() || "";
+  const commentId = document.getElementById("editor-field-comment_id")?.value.trim() || "";
+  if (commentId && !discussionNumber) {
+    showNotify("Сначала укажите номер дискуссии", "error");
+    resetEditorServiceFileSelect();
+    return;
+  }
+  select.disabled = true;
+  select.innerHTML = '<option value="" selected disabled>Загрузка файлов...</option>';
+  const processStartedAt = Date.now();
+  showNotify("Загрузка файлов...", "success");
+  try {
+    const directoryPath = "_discussions/" + folder;
+    const entries = await fetchEditorManifestJson(
+      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        directoryPath + "?ref=main&_=" + Date.now(),
+      { Authorization: "Bearer " + accessToken, Accept: "application/vnd.github+json" }
+    );
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    if (!loadCheckbox.checked || document.getElementById("editor-field-value")?.value !== folder) return;
+    const numberPattern = discussionNumber ? new RegExp("^discussion-" + discussionNumber + "-") : null;
+    const commentPattern = discussionNumber && commentId
+      ? new RegExp("^discussion-" + discussionNumber + "-" + commentId + "(?:-|\\.md$)")
+      : null;
+    const files = entries.filter(entry => entry.type === "file" &&
+      typeof entry.name === "string" && entry.name.toLowerCase().endsWith(".md") &&
+      (!numberPattern || numberPattern.test(entry.name)) &&
+      (!commentPattern || commentPattern.test(entry.name)));
+    select.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = files.length ? "Выберите файл ↓" : "Файлы отсутствуют";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    select.appendChild(placeholder);
+    files.forEach(file => {
+      const option = document.createElement("option");
+      option.value = file.path;
+      option.textContent = file.name;
+      option.dataset.sha = file.sha || "";
+      select.appendChild(option);
+    });
+    select.disabled = files.length === 0;
+    if (files.length) select.classList.add("is-placeholder");
+    showNotify(files.length ? "Файлы загружены" : "Файлы отсутствуют", "success");
+  } catch (error) {
+    if (!loadCheckbox.checked) return;
+    const remaining = 2000 - (Date.now() - processStartedAt);
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    select.innerHTML = '<option value="" selected disabled>Файлы не загружены</option>';
+    select.disabled = true;
+    showNotify(error.message || "Файлы не загружены", "error");
+  }
+}
 function appendEditorServiceFileField() {
   const wrapper = document.createElement("div");
   wrapper.className = "editor-field";
@@ -288,6 +362,7 @@ function appendEditorServiceFileField() {
 
   const select = document.createElement("select");
   select.id = "editor-field-service-file";
+  select.disabled = true;
   select.classList.add("is-placeholder");
 
   const placeholder = document.createElement("option");
@@ -304,7 +379,16 @@ function appendEditorServiceFileField() {
   const loadCheckbox = document.createElement("input");
   loadCheckbox.type = "checkbox";
   loadCheckbox.id = "editor-field-service-load";
+  loadCheckbox.disabled = true;
   loadLabel.appendChild(loadCheckbox);
+  loadCheckbox.addEventListener("change", () => {
+    if (loadCheckbox.checked) loadEditorServiceFiles();
+    else resetEditorServiceFileSelect();
+  });
+  select.addEventListener("change", () => {
+    select.classList.remove("is-placeholder");
+    updateEditorSubmitAvailability();
+  });
   line.appendChild(loadLabel);
 
   wrapper.appendChild(line);
@@ -464,7 +548,9 @@ function renderEditorModeFields(mode) {
     ? { dateField: true, readOnly: true }
     : mode === "mapper"
       ? { ...referenceOptions, commentReadOnly: true }
-      : referenceOptions);
+      : mode === "service"
+        ? { ...referenceOptions, fieldsDisabled: true }
+        : referenceOptions);
 
   if (mode === "publish") {
     appendEditorFields([]);
@@ -480,10 +566,39 @@ function renderEditorModeFields(mode) {
   appendEditorFields(forms[mode] || []);
 
   if (mode === "service") {
-    const folderPlaceholder = document.querySelector("#editor-field-value option[value='']");
+    const folderField = document.getElementById("editor-field-value");
+    const folderPlaceholder = folderField.querySelector("option[value='']");
     if (folderPlaceholder) folderPlaceholder.textContent = "Выберите папку ↓";
     appendEditorServiceFileField();
     appendEditorServiceFlags();
+    folderField.addEventListener("change", () => {
+      const hasFolder = Boolean(folderField.value);
+      const loadCheckbox = document.getElementById("editor-field-service-load");
+      const discussionField = document.getElementById("editor-field-discussion_number");
+      const commentField = document.getElementById("editor-field-comment_id");
+      if (loadCheckbox) {
+        loadCheckbox.checked = false;
+        loadCheckbox.disabled = !hasFolder;
+      }
+      resetEditorServiceFileSelect();
+      if (discussionField) {
+        discussionField.disabled = !hasFolder;
+        discussionField.value = "";
+      }
+      if (commentField) {
+        commentField.disabled = !hasFolder;
+        commentField.value = "";
+      }
+      updateEditorSubmitAvailability();
+    });
+    [document.getElementById("editor-field-discussion_number"),
+      document.getElementById("editor-field-comment_id")].forEach(field => {
+      field?.addEventListener("change", () => {
+        if (document.getElementById("editor-field-service-load")?.checked) {
+          loadEditorServiceFiles();
+        }
+      });
+    });
   }
 
   if (mode === "replace") appendEditorReplacerFlags();

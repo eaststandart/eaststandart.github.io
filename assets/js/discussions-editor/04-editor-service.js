@@ -79,7 +79,6 @@ async function loadEditorServiceFiles() {
     if (files.length) select.classList.add("is-placeholder");
     const completionMessage = files.length ? "Файлы загружены" : "Файлы отсутствуют";
     showNotify(completionMessage, "success");
-    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
     setTimeout(() => {
       const currentMessage = document.querySelector(
         "#notification .notify-flex-content span"

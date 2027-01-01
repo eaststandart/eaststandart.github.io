@@ -7,7 +7,7 @@
 ```text
 eaststandart.github.io/ 
 └── _includes
-    ├── discus.liquid           # Интеграция и вывод блока дискуссий giscus.
+    ├── discus.liquid            # Интеграция и вывод блока дискуссий giscus.
     ├── discussions-editor.liquid # Интерфейс Редактора дискуссий
     ├── faire-grid.liquid       # Модуль автоматической сетки раздела «Ярмарка поделок».
     ├── footer.liquid           # Подвал сайта (копирайты, ссылки, контакты).

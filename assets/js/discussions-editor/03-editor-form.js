@@ -288,6 +288,7 @@ function resetEditorServiceFileSelect() {
   select.appendChild(placeholder);
   select.disabled = true;
   select.classList.add("is-placeholder");
+  removeEditorContentBlock();
 }
 
 async function loadEditorServiceFiles() {
@@ -295,6 +296,7 @@ async function loadEditorServiceFiles() {
   const loadCheckbox = document.getElementById("editor-field-service-load");
   const select = document.getElementById("editor-field-service-file");
   if (!folder || !loadCheckbox?.checked || !select) return;
+  removeEditorContentBlock();
   const discussionNumber = document.getElementById("editor-field-discussion_number")?.value.trim() || "";
   const commentId = document.getElementById("editor-field-comment_id")?.value.trim() || "";
   if (commentId && !discussionNumber) {
@@ -387,6 +389,8 @@ function appendEditorServiceFileField() {
   });
   select.addEventListener("change", () => {
     select.classList.remove("is-placeholder");
+    if (select.value) loadEditorServicePreview(select.value);
+    else removeEditorContentBlock();
     updateEditorSubmitAvailability();
   });
   line.appendChild(loadLabel);

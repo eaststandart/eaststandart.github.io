@@ -223,6 +223,7 @@ async function submitEditorRequest() {
       );
     } else {
       setEditorFormLock(false);
+      showEditorTeacherStatus();
     }
   }
 }

@@ -27,9 +27,9 @@ async function loadEditorServiceFiles() {
   const select = document.getElementById("editor-field-service-file");
   if (!folder || !loadCheckbox?.checked || !select) return;
   removeEditorContentBlock();
-  const discussionNumber = document.getElementById("editor-field-discussion_number")?.value.trim() || "";
-  const commentId = document.getElementById("editor-field-comment_id")?.value.trim() || "";
-  if (commentId && !discussionNumber) {
+  const discussionNumber = fullCleanup ? "" : (document.getElementById("editor-field-discussion_number")?.value.trim() || "");
+  const commentId = fullCleanup ? "" : (document.getElementById("editor-field-comment_id")?.value.trim() || "");
+  if (!fullCleanup && commentId && !discussionNumber) {
     showNotify("Укажите номер дискуссии", "error");
     resetEditorServiceFileSelect();
     return;
@@ -92,11 +92,11 @@ async function loadEditorServiceFiles() {
   }
 }
 
-async function submitEditorServiceCleanup() {
+async function submitEditorServiceCleanup(fullCleanup = false) {
   const button = document.getElementById("submit-btn");
   const checkbox = document.getElementById("editor-field-service-cleanup");
   const folder = document.getElementById("editor-field-value")?.value;
-  if (!button || button.disabled || !checkbox?.checked || !folder || !accessToken) return;
+  if (!button || button.disabled || (!fullCleanup && !folder) || !accessToken) return;
 
   const discussionNumber = document.getElementById("editor-field-discussion_number")?.value.trim() || "";
   const commentId = document.getElementById("editor-field-comment_id")?.value.trim() || "";
@@ -105,9 +105,7 @@ async function submitEditorServiceCleanup() {
     return;
   }
 
-  const directoryPath = "_discussions/" + folder;
-  const directoryUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
-    directoryPath + "?ref=main&_=" + Date.now();
+  const folders = fullCleanup ? ["report", "published", "prepublish"] : [folder];
   const headers = {
     Authorization: "Bearer " + accessToken,
     Accept: "application/vnd.github+json",
@@ -121,46 +119,50 @@ async function submitEditorServiceCleanup() {
     : null;
   const processStartedAt = Date.now();
   setEditorFormLock(true);
-  showNotify("Удаление файлов...", "success");
+  showNotify(fullCleanup ? "Полная очистка файлов..." : "Удаление файлов...", "success");
   let deletedCount = 0;
   let completed = false;
 
   try {
-    const entries = await fetchEditorManifestJson(directoryUrl, headers);
-    const files = entries.filter(entry =>
-      entry.type === "file" &&
-      typeof entry.name === "string" &&
-      entry.name.toLowerCase().endsWith(".md") &&
-      typeof entry.sha === "string" &&
-      entry.sha &&
-      (!numberPattern || numberPattern.test(entry.name)) &&
-      (!commentPattern || commentPattern.test(entry.name))
-    );
+    for (const folderName of folders) {
+      const directoryUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_discussions/" +
+        folderName + "?ref=main&_=" + Date.now();
+      const entries = await fetchEditorManifestJson(directoryUrl, headers);
+      const files = entries.filter(entry =>
+        entry.type === "file" &&
+        typeof entry.name === "string" &&
+        (fullCleanup || entry.name.toLowerCase().endsWith(".md")) &&
+        typeof entry.sha === "string" &&
+        entry.sha &&
+        (!numberPattern || numberPattern.test(entry.name)) &&
+        (!commentPattern || commentPattern.test(entry.name))
+      );
 
-    for (const file of files) {
-      const fileUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
-        file.path.split("/").map(encodeURIComponent).join("/");
-      const response = await fetch(fileUrl, {
-        method: "DELETE",
-        headers,
-        body: JSON.stringify({
-          message: "Delete discussion file " + file.name,
-          sha: file.sha,
-          branch: "main"
-        })
-      });
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          "Не удалось удалить " + file.name + ": " +
-          (errorData.message || "HTTP " + response.status)
-        );
+      for (const file of files) {
+        const fileUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+          file.path.split("/").map(encodeURIComponent).join("/");
+        const response = await fetch(fileUrl, {
+          method: "DELETE",
+          headers,
+          body: JSON.stringify({
+            message: "Delete discussion file " + file.name,
+            sha: file.sha,
+            branch: "main"
+          })
+        });
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(
+            "Не удалось удалить " + file.name + ": " +
+            (errorData.message || "HTTP " + response.status)
+          );
+        }
+        deletedCount++;
       }
-      deletedCount++;
     }
 
     completed = true;
-    checkbox.checked = false;
+    if (checkbox) checkbox.checked = false;
     resetEditorServiceFileSelect();
     const completionMessage = deletedCount
       ? "Удалено файлов: " + deletedCount

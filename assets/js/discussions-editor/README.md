@@ -38,34 +38,31 @@
         |                         |               |
         v                         v               v
 [05-editor-format-form.js] [06-editor-publish-form.js] [04-editor-service.js]
-Форма Editor / format     Форма Publication           Список и удаление файлов
+Форма Editor / format     Форма Publication           Service: список и удаление
         |                         |               |
         +------------+------------+               |
                      v                            |
             [07-editor-submit.js] <---------------+
             Выбор способа выполнения
                      |
-        +------------+------------------------------+
-        |                    |                       |
-        v                    v                       v
+        +------------+-------------------------------+
+        |                    |                        |
+        v                    v                        v
 [JSON в _input/]       [08-editor-format-actions.js] [09-editor-publish-actions.js]
-Replacer и Editor      Цели, удаление и очистка      Сохранение манифеста
-(read-comment/format)  подготовленных файлов         и запуск очереди Publication
-        |                    |                       |
-        v                    +-----------+-----------+
-[Очередь JSON]                            |
-        |                                 v
-        v                      [11-editor-comment.js]
-[Workflow сайта]               Чтение и сохранение файла
-        |
-        +---------------------+
-                              v
-                   [10-editor-content.js]
-                   Отображение и редактирование
-                              |
-                              v
-                   [12-editor-markdown.js]
-                   Разбор Front Matter и разделов
+Replacer и Editor      Цели, удаление и очистка       Сохранение манифеста
+(read-comment/format)  подготовленных файлов          и запуск очереди Publication
+        |                                               |
+        v                                               v
+[Очередь JSON]                                  [11-editor-comment.js]
+        |                                        Сохранение файла
+        v                                               |
+[Workflow сайта]                                        v
+                                                [12-editor-markdown.js]
+                                                Разбор Front Matter и разделов
+
+[05-editor-format-form.js] ────────┐
+[06-editor-publish-form.js] ───────┼──► [10-editor-content.js]
+[04-editor-service.js] ────────────┘     Предпросмотр и поля Markdown
 ```
 
 JSON-запросы создаются только для Replacer (`mapper`, `preview`, `replace`) и Editor (`read-comment`, `format`). Service, изменение списка целей, удаление файлов и сохранение параметров Publication выполняются непосредственно через GitHub Contents API.

@@ -98,9 +98,9 @@ async function submitEditorServiceCleanup(fullCleanup = false) {
   const folder = document.getElementById("editor-field-value")?.value;
   if (!button || button.disabled || (!fullCleanup && !folder) || !accessToken) return;
 
-  const discussionNumber = document.getElementById("editor-field-discussion_number")?.value.trim() || "";
-  const commentId = document.getElementById("editor-field-comment_id")?.value.trim() || "";
-  if (commentId && !discussionNumber) {
+  const discussionNumber = fullCleanup ? "" : (document.getElementById("editor-field-discussion_number")?.value.trim() || "");
+  const commentId = fullCleanup ? "" : (document.getElementById("editor-field-comment_id")?.value.trim() || "");
+  if (!fullCleanup && commentId && !discussionNumber) {
     showNotify("Укажите номер дискуссии", "error");
     return;
   }

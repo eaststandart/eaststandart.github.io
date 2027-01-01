@@ -162,10 +162,17 @@ async function submitEditorServiceCleanup() {
     completed = true;
     checkbox.checked = false;
     resetEditorServiceFileSelect();
-    showNotify(
-      deletedCount ? "Удалено файлов: " + deletedCount : "Файлы для удаления отсутствуют",
-      "success"
-    );
+    const completionMessage = deletedCount
+      ? "Удалено файлов: " + deletedCount
+      : "Файлы отсутствуют";
+    showNotify(completionMessage, "success");
+    setTimeout(() => {
+      const currentMessage = document.querySelector(
+        "#notification .notify-flex-content span"
+      )?.textContent || "";
+      if (currentMessage !== completionMessage) return;
+      showEditorTeacherStatus();
+    }, 2000);
   } catch (error) {
     const message = error.message || "Файлы не удалены";
     showNotify(
@@ -179,7 +186,6 @@ async function submitEditorServiceCleanup() {
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     setEditorFormLock(false);
     updateEditorSubmitAvailability();
-    showEditorTeacherStatus();
   }
 }
 

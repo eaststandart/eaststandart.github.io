@@ -35,6 +35,10 @@ function encodeEditorRequest(content) {
 }
 
 async function submitEditorRequest() {
+  if (selectedEditorMode === "service") {
+    showNotify("Режим пока не реализован", "error");
+    return;
+  }
   const readCommentRequested = selectedEditorGroup === "editor" &&
     selectedEditorMode === "format" &&
     document.getElementById("editor-field-format-read-comment")?.checked === true;

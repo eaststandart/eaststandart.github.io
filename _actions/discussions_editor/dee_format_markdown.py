@@ -149,7 +149,7 @@ def format_videos(body):
     groups, current, previous_end = [], [], None
     for match in found:
         gap = body[previous_end:match.start()] if previous_end is not None else ""
-        if current and gap and not gap.isspace():
+        if current and re.search(r"\n[ \t]*\n", gap):
             groups.append(current)
             current = []
         current.append(match)

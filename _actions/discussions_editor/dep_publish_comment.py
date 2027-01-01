@@ -277,7 +277,7 @@ def publish_discussion_comment(filename):
 
     if source_response.status_code == 404:
         archive_url = (
-            f"{SOURCE_API}/contents/_discussions/published/"
+            f"{SOURCE_API}/contents/_published/"
             f"{quote(filename, safe='')}?ref={BRANCH}"
         )
         archived = de_github_api.request(

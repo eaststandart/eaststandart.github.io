@@ -13,6 +13,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from dee_format_getdata import FormatError
 
 def markdown_code_block(value):
     text = value or ""
@@ -217,7 +218,6 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
     """Создаёт подготовленный файл с метаданными для Editor."""
     import dee_format_comment as operation
     EditorError = operation.EditorError
-    formatter = operation.formatter
     WORK_DIR = operation.WORK_DIR
     OWNER = operation.OWNER
     SOURCE_REPOSITORY = operation.SOURCE_REPOSITORY
@@ -253,7 +253,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
         "",
         "### Markdown обработаный",
         "",
-        formatter.markdown_code_block(updated),
+        markdown_code_block(updated),
         "",
     ]
     directory = WORK_DIR / "_prepublish"

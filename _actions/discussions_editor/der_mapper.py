@@ -14,6 +14,8 @@ import os
 import re
 import der_mapper_report
 import der_mapper_data
+
+DiscussionMapError = der_mapper_data.DiscussionMapError
 import sys
 from datetime import datetime, timezone
 

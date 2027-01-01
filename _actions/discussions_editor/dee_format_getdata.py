@@ -16,7 +16,6 @@ GRAPHQL_URL = "https://api.github.com/graphql"
 OWNER = "eaststandart"
 REPOSITORY = "eaststandart.github.io"
 TIMEOUT = 30
-VIDEO_EXTENSIONS = ("mp4", "mov", "webm", "m4v", "avi", "mkv", "ogv")
 
 class FormatError(Exception):
     pass

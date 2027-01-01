@@ -12,6 +12,7 @@ import re
 import dee_format_getdata as getdata
 
 FormatError = getdata.FormatError
+VIDEO_EXTENSIONS = ("mp4", "mov", "webm", "m4v", "avi", "mkv", "ogv")
 
 def attrs(tag):
     result = {}

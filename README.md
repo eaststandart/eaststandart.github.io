@@ -11,10 +11,10 @@
         <img alt="Logo" src="https://eaststandart.github.io/assets/icons/logo-readme.svg" width="120">
     </picture><br/>-->
     Творческая лаборатория познавательного развития
-    
+
 </h1>
 
-<p align="center"> 
+<p align="center">
     <i>A project for those who want to know how everything works and to independently build technology.</i>
 </p>
 

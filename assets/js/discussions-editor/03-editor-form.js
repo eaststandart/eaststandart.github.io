@@ -387,7 +387,10 @@ function renderEditorModeFields(mode) {
     });
   }
 
-  if (mode === "replace") appendEditorReplacerFlags();
+  if (mode === "replace") {
+    appendEditorReplacerFlags();
+    updateEditorReplacerFields();
+  }
 
   if (mode === "format") {
     appendEditorFormatManifestField();

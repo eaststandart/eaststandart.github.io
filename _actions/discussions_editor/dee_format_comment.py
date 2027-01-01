@@ -210,7 +210,7 @@ def run_format(teacher, token, parameters, request_timestamp):
         line for line in log_lines if line.startswith("[VIDEO DEBUG]")
     ]
     if video_debug_lines:
-        print("\\n".join(video_debug_lines))
+        print("\n".join(video_debug_lines))
     diagnostic_lines = [
         line for line in log_lines if line.startswith("[dee_format_comment]")
     ]

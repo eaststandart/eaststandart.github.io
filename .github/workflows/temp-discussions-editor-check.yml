@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  discussions: read
 
 jobs:
   python-check:
@@ -40,4 +41,30 @@ jobs:
               importlib.import_module(module)
               print(f"OK: {module}")
           print(f"Imported modules: {len(modules)}")
+          PY
+      - name: Run read-only Mapper and Preview checks
+        working-directory: _actions/discussions_editor
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import der_mapper
+          import der_preview
+
+          token = __import__("os").environ["GITHUB_TOKEN"]
+          search_text = "#eastlab-bezin-ilya"
+
+          mapper = der_mapper.run_mapper(
+              "mapper", token, search_text=search_text
+          )
+          print("MAPPER OK")
+          print(mapper.get("content", "")[:1200])
+
+          preview = der_preview.run_preview(
+              token=token,
+              search_text=search_text,
+              text_mode="string",
+          )
+          print("PREVIEW OK")
+          print(preview.get("content", "")[:1200])
           PY

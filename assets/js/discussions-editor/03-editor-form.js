@@ -376,6 +376,7 @@ function renderEditorModeFields(mode) {
         commentField.value = "";
       }
       updateEditorSubmitAvailability();
+      if (hasFolder) showEditorTeacherStatus();
     });
     [document.getElementById("editor-field-discussion_number"),
       document.getElementById("editor-field-comment_id")].forEach(field => {

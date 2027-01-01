@@ -1,5 +1,5 @@
 /**
- * @module  06-editor-comment.js
+ * @module  11-editor-comment.js
  * @about   Модуль загрузки и сохранения выбранного Markdown-файла Editor.
  * @purpose Работа с GitHub Contents API, проверка SHA и повторные попытки при временных ошибках.
  * @author  EastLab

@@ -1,5 +1,5 @@
 /**
- * @module  07-editor-markdown.js
+ * @module  12-editor-markdown.js
  * @about   Модуль разбора структуры Markdown-файлов Editor.
  * @purpose Разбор Front Matter и разделов содержимого, извлечение и точечная замена текста.
  * @author  EastLab

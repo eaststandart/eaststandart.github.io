@@ -503,7 +503,8 @@
 .discussions-editor #editor-mode option:not([value=""]) {
     color: #212529;
 }
-.discussions-editor #editor-field-format-manifest option:not([value=""]) {
+.discussions-editor #editor-field-format-manifest option:not([value=""]),
+.discussions-editor #editor-field-service-file option:not([value=""]) {
     color: #212529;
 }
 .discussions-editor #editor-field-format-manifest option.is-delete-requested {

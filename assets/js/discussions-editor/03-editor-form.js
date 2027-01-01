@@ -568,7 +568,7 @@ function renderEditorModeFields(mode) {
   if (mode === "service") {
     const folderField = document.getElementById("editor-field-value");
     const folderPlaceholder = folderField.querySelector("option[value='']");
-    if (folderPlaceholder) folderPlaceholder.textContent = "Выберите папку ↓";
+    if (folderPlaceholder) folderPlaceholder.textContent = "папка";
     appendEditorServiceFileField();
     appendEditorServiceFlags();
     folderField.addEventListener("change", () => {

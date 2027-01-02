@@ -41,7 +41,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install requests pyyaml
 
-      - name: Run Discussions Editor Dispatcher
+      - name: Run Comment Editor Dispatcher
         id: comment-editor-dispatcher
         env:
           REQUEST_PAYLOAD: ${{ toJSON(github.event.client_payload) }}

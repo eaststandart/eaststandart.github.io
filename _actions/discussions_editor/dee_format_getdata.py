@@ -9,7 +9,7 @@
 """
 
 import re
-import de_github_api
+import ce_github_api
 import requests
 
 GRAPHQL_URL = "https://api.github.com/graphql"
@@ -29,7 +29,7 @@ def graphql(token, query, variables):
         "User-Agent": "GitHub-Discussion-Formatter",
     }
     try:
-        response = de_github_api.graphql_response(
+        response = ce_github_api.graphql_response(
             token, query, variables, "GitHub-Discussion-Formatter"
         )
         response.raise_for_status()

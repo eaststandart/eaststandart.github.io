@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 from urllib.parse import quote
 
 import requests
-import de_github_api
+import ce_github_api
 
 OWNER = "eaststandart"
 SITE_REPOSITORY = "eaststandart.github.io"
@@ -43,7 +43,7 @@ def api_request(method, url, token, **kwargs):
         "User-Agent": "EastLab-Discussions-Editor",
     })
     try:
-        response = de_github_api.request(
+        response = ce_github_api.request(
             method, url, token, headers=headers, check_status=False, **kwargs
         )
     except requests.RequestException as error:
@@ -57,7 +57,7 @@ def api_request(method, url, token, **kwargs):
 
 def graphql(token, query, variables):
     try:
-        response = de_github_api.graphql_response(
+        response = ce_github_api.graphql_response(
             token, query, variables, "EastLab-Discussions-Editor"
         )
     except requests.RequestException as error:
@@ -203,7 +203,7 @@ def archive_manifest(filename, output_sha, published_document, token):
     ).json()
     if current.get("sha") != output_sha:
         raise PublishError("Манифест в _output изменился во время публикации; архивирование отменено.")
-    existing = de_github_api.request(
+    existing = ce_github_api.request(
         "GET",
         f"{SOURCE_API}/contents/{destination}?ref={parent_sha}",
         token,
@@ -253,7 +253,7 @@ def publish_discussion_comment(filename):
 
     source_url = f"{SOURCE_API}/contents/_output/{quote(filename, safe='')}?ref={BRANCH}"
     try:
-        source_response = de_github_api.request(
+        source_response = ce_github_api.request(
             "GET",
             source_url,
             admin_token,
@@ -268,7 +268,7 @@ def publish_discussion_comment(filename):
             f"{SOURCE_API}/contents/_published/"
             f"{quote(filename, safe='')}?ref={BRANCH}"
         )
-        archived = de_github_api.request(
+        archived = ce_github_api.request(
             "GET",
             archive_url,
             admin_token,

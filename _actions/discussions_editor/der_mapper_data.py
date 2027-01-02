@@ -8,7 +8,7 @@
 @version 1.0.0
 """
 
-import de_github_api
+import ce_github_api
 import requests
 
 GRAPHQL_URL = "https://api.github.com/graphql"
@@ -29,7 +29,7 @@ def graphql_request(token, query, variables):
         "User-Agent": "EastLab-Discussion-Map-Builder",
     }
     try:
-        response = de_github_api.graphql_response(
+        response = ce_github_api.graphql_response(
             token, query, variables, "EastLab-Discussion-Map-Builder"
         )
         response.raise_for_status()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  de_github_api.py
+@module  ce_github_api.py
 @about   Единый модуль доступа к GitHub REST и GraphQL API.
 @purpose Выполняет запросы к GitHub API и повторяет только безопасные запросы при временных ошибках.
 @author  EastLab

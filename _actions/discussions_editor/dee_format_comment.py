@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 import requests
-import de_github_api
+import ce_github_api
 import yaml
 
 import dee_format_markdown as formatter
@@ -46,7 +46,7 @@ def api_get(url):
         "User-Agent": "EastLab-Discussions-Editor",
     }
     try:
-        response = de_github_api.request(
+        response = ce_github_api.request(
             "GET", url, headers=headers, check_status=False
         )
     except requests.RequestException as error:

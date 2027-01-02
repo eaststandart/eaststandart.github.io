@@ -9,7 +9,7 @@
 """
 
 import re
-import de_github_api
+import ce_github_api
 import requests
 
 
@@ -36,7 +36,7 @@ def graphql_request(token, query, variables):
         "User-Agent": "EastLab-Discussion-Comment-Reader",
     }
     try:
-        response = de_github_api.graphql_response(
+        response = ce_github_api.graphql_response(
             token, query, variables, "EastLab-Discussion-Comment-Reader"
         )
         response.raise_for_status()

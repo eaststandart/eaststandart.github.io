@@ -11,7 +11,7 @@
 import contextlib
 import os
 import re
-import de_github_api
+import ce_github_api
 import der_replace_report
 import requests
 import sys
@@ -40,7 +40,7 @@ def graphql_request(token, query, variables):
         "User-Agent": "GitHub-Discussion-Phrase-Replacer",
     }
     try:
-        response = de_github_api.graphql_response(
+        response = ce_github_api.graphql_response(
             token, query, variables, "GitHub-Discussion-Phrase-Replacer"
         )
         response.raise_for_status()

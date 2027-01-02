@@ -8,7 +8,7 @@
 
 // Настройки репозитория и проверка доступа пользователя.
 const repo_owner = "eaststandart";
-const repo_name = "eastlab-discussions-editor";
+const repo_name = "eastlab-comment-editor";
 const allowedTeachers = ["eaststandart", "eastemitting"];
 
 let accessToken = localStorage.getItem("github_comment_editor_token");

@@ -28,7 +28,7 @@ LOG_FORMAT = "[%(name)s] %(message)s"
 
 logger = logging.getLogger(LOGGER_NAME)
 
-EDITOR_DIR = Path("_actions/discussions_editor")
+EDITOR_DIR = Path("_actions/comment_editor")
 RESULT_DIR = Path("_editor")
 
 REPLACER_PARAMETERS = {

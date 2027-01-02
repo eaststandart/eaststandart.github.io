@@ -54,7 +54,7 @@ function selectEditorMode(mode) {
   );
   if (!groupEntry) return;
 
-  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  const teacher = localStorage.getItem("github_comment_editor_logged_user");
   if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
 
   if (selectedEditorMode && selectedEditorMode !== mode) {

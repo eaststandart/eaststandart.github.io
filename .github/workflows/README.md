@@ -38,7 +38,7 @@
 
 * **`discussions-editor.yml` (Приём запросов и выполнение операций Редактора дискуссий)**
   * **Когда запускается:** При получении события `repository_dispatch` с типом `editor-notify` от репозитория `eaststandart/eastlab-discussions-editor`.
-  * **Что делает:** Обрабатывает два самостоятельных потока. Для JSON-запроса запускает общий диспетчер `_actions/discussions_editor/comment_editor_dispatcher.py`; для публикации получает `manifest_file` и запускает `_actions/discussions_editor/dep_publish_comment.py`.
+  * **Что делает:** Обрабатывает два самостоятельных потока. Для JSON-запроса запускает общий диспетчер `_actions/discussions_editor/comment_editor_dispatcher.py`; для публикации получает `manifest_file` и запускает `_actions/discussions_editor/ce_publish_comment.py`.
   * **Последовательность обработки JSON-запроса:** Диспетчер проверяет запрос, вызывает модуль выбранной операции, формирует результат и передаёт его для загрузки как GitHub Actions Artifact. После успешной загрузки запускается `ce_gate_closer.py`, который сохраняет результат в рабочем репозитории Редактора и закрывает обработанный запрос.
   * **Последовательность публикации:** Отдельный модуль проверяет подготовленный манифест и обновляет существующий комментарий или ответ в Discussions сайта. После успешного обновления комментария подготовленный манифест сохраняется в архиве `_published/` репозитория `eaststandart/eastlab-discussions-editor`.
   * **Защита от параллельной работы:** Использует группу concurrency `discussions-editor-receiver` с параметром `cancel-in-progress: false`.

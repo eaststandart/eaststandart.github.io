@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  dep_publish_comment.py
+@module  ce_publish_comment.py
 @about   Самостоятельный модуль публикации подготовленного комментария GitHub Discussion.
 @purpose Проверяет манифест подготовленного файла, публикует изменение комментария и переносит файл в published.
 @author  EastLab

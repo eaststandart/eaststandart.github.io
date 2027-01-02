@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 @module  comment_editor_dispatcher.py
-@about   Модуль диспетчера обработки запросов Редактора дискуссий на стороне сайта.
+@about   Модуль диспетчера обработки запросов Редактора комментариев на стороне сайта.
 @purpose Получает JSON-запрос из отдельного репозитория через GitHub REST API, запускает соответствующую подсистему Редактора и сохраняет результат для GitHub Actions Artifact.
 @author  EastLab
 @version 1.3.0
@@ -67,7 +67,7 @@ EDITOR_PARAMETERS = {
 
 
 class DispatcherError(Exception):
-    """Ошибка выполнения запроса Редактора дискуссий."""
+    """Ошибка выполнения запроса Редактора комментариев."""
 
 
 def configure_logging():

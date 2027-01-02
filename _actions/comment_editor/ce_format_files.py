@@ -69,7 +69,7 @@ def update_current_display(existing, body):
     )
     return refreshed
 
-def load_preparation_files(teacher):
+def load_preparation_files(teacher, token):
     import ce_format_comment as operation
     EditorError = operation.EditorError
     api_get = operation.api_get
@@ -77,7 +77,7 @@ def load_preparation_files(teacher):
     BRANCH = operation.BRANCH
     PREPUBLISH_PATH = operation.PREPUBLISH_PATH
     WORK_DIR = operation.WORK_DIR
-    response = api_get(f"{API_BASE}/contents/{PREPUBLISH_PATH}?ref={BRANCH}")
+    response = api_get(f"{API_BASE}/contents/{PREPUBLISH_PATH}?ref={BRANCH}", token)
     try:
         entries = response.json()
     except ValueError as error:
@@ -115,7 +115,7 @@ def load_preparation_files(teacher):
             raise EditorError(
                 f"Для подготовленного файла {name} отсутствует download_url."
             )
-        file_response = api_get(download_url)
+        file_response = api_get(download_url, token)
         try:
             raw_content = file_response.content
             content = raw_content.decode("utf-8-sig")

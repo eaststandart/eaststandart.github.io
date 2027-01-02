@@ -40,7 +40,7 @@ def api_request(method, url, token, **kwargs):
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "EastLab-Discussions-Editor",
+        "User-Agent": "EastLab-Comment-Editor",
     })
     try:
         response = ce_github_api.request(
@@ -58,7 +58,7 @@ def api_request(method, url, token, **kwargs):
 def graphql(token, query, variables):
     try:
         response = ce_github_api.graphql_response(
-            token, query, variables, "EastLab-Discussions-Editor"
+            token, query, variables, "EastLab-Comment-Editor"
         )
     except requests.RequestException as error:
         raise PublishError(f"Ошибка GitHub GraphQL: {error}") from error
@@ -257,7 +257,7 @@ def publish_discussion_comment(filename):
             "GET",
             source_url,
             admin_token,
-            headers={"User-Agent": "EastLab-Discussions-Editor"},
+            headers={"User-Agent": "EastLab-Comment-Editor"},
             check_status=False,
         )
     except requests.RequestException as error:
@@ -272,7 +272,7 @@ def publish_discussion_comment(filename):
             "GET",
             archive_url,
             admin_token,
-            headers={"User-Agent": "EastLab-Discussions-Editor"},
+            headers={"User-Agent": "EastLab-Comment-Editor"},
             check_status=False,
         )
         if archived.status_code == 200:

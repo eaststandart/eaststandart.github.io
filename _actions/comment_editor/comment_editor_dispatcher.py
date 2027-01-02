@@ -23,7 +23,7 @@ import ce_result_saver
 import ce_replace_mapper
 
 
-LOGGER_NAME = "discussions_editor"
+LOGGER_NAME = "comment_editor"
 LOG_FORMAT = "[%(name)s] %(message)s"
 
 logger = logging.getLogger(LOGGER_NAME)

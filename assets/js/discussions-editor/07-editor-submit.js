@@ -100,7 +100,7 @@ async function submitEditorRequest() {
     document.getElementById("editor-field-value")?.value === "targets"
   ) {
     try {
-      const configPath = "_data/discussions-editor-" + teacher + ".yml";
+      const configPath = "_data/comment-editor-" + teacher + ".yml";
       const configFile = await fetchEditorManifestJson(
         "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
           configPath + "?ref=main&_=" + Date.now(),

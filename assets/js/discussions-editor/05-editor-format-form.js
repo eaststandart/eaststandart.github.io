@@ -232,7 +232,7 @@ async function loadEditorFormatManifests() {
     const manifests = files.filter(file =>
       file.type === "file" && file.name.endsWith(suffix)
     );
-    const configPath = "_data/discussions-editor-" + teacher + ".yml";
+    const configPath = "_data/comment-editor-" + teacher + ".yml";
     const configFile = await fetchEditorManifestJson(
       "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
         configPath + "?ref=main&_=" + Date.now(),
@@ -353,7 +353,7 @@ async function loadEditorFormatManifest(path) {
 
     const teacher = localStorage.getItem("github_discussions_editor_logged_user");
     if (!teacher) throw new Error("Преподаватель не определён");
-    const configPath = "_data/discussions-editor-" + teacher + ".yml";
+    const configPath = "_data/comment-editor-" + teacher + ".yml";
     const configFile = await fetchEditorManifestJson(
       "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
         configPath + "?ref=main&_=" + Date.now(),

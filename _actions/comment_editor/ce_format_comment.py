@@ -176,7 +176,7 @@ def run_format(teacher, token, parameters, request_timestamp):
                 raise EditorError("ID комментария должен быть положительным числом.")
             selected_comment = int(comment_id)
 
-    directory, originals, original_shas = ce_format_files.load_preparation_files(teacher)
+    directory, originals, original_shas = ce_format_files.load_preparation_files(teacher, token)
     file_results = []
     args = argparse.Namespace(
         target_comment=targets or [],

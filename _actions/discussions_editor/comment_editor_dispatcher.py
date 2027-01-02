@@ -16,11 +16,11 @@ from pathlib import Path
 
 import dee_read_comment
 import ce_format_comment
-import der_preview
-import der_replace
+import ce_replace_preview
+import ce_replace
 import ce_request_parser
 import ce_result_saver
-import der_mapper
+import ce_replace_mapper
 
 
 LOGGER_NAME = "discussions_editor"
@@ -113,9 +113,9 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
         )
 
         if operation == "replacer" and mode == "mapper":
-            result = der_mapper.run_mapper(mode, token, **parameters)
+            result = ce_replace_mapper.run_mapper(mode, token, **parameters)
         elif operation == "replacer" and mode == "preview":
-            result = der_preview.run_preview(
+            result = ce_replace_preview.run_preview(
                 token=token,
                 search_text=parameters.get("search_text"),
                 replacement_text=parameters.get("replacement_text"),
@@ -124,7 +124,7 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
                 comment_id=parameters.get("comment_id"),
             )
         elif operation == "replacer" and mode == "replace":
-            result = der_replace.run_replace(
+            result = ce_replace.run_replace(
                 token=token,
                 search_text=parameters.get("search_text"),
                 replacement_text=parameters.get("replacement_text"),
@@ -142,15 +142,15 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
                 request_timestamp,
             )
 
-    except der_mapper.ReplacerMapError as error:
+    except ce_replace_mapper.ReplacerMapError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error
-    except der_preview.ReplacementError as error:
+    except ce_replace_preview.ReplacementError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error
-    except der_replace.ReplacementError as error:
+    except ce_replace.ReplacementError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  der_mapper.py
+@module  ce_replace_mapper.py
 @about   Построение карты совпадений в GitHub Discussions.
 @purpose Проверяет запрос Replacer и строит карту вхождений текста в Discussions.
 @author  EastLab
@@ -12,10 +12,10 @@ import argparse
 import json
 import os
 import re
-import der_mapper_report
-import der_mapper_data
+import ce_replace_mapper_report
+import ce_replace_mapper_data
 
-DiscussionMapError = der_mapper_data.DiscussionMapError
+DiscussionMapError = ce_replace_mapper_data.DiscussionMapError
 import sys
 from datetime import datetime, timezone
 
@@ -110,7 +110,7 @@ def run_mapper(mode, token, **parameters):
 
         raise ReplacerMapError("Unsupported Replacer mode.")
 
-    except der_mapper_data.DiscussionMapError as error:
+    except ce_replace_mapper_data.DiscussionMapError as error:
         raise ReplacerMapError(str(error)) from error
 
 def positive_integer(value):
@@ -261,9 +261,9 @@ def build_occurrence_map(
     reply_count = 0
 
     discussions = (
-        [der_mapper_data.get_discussion_for_map(token, discussion_number)]
+        [ce_replace_mapper_data.get_discussion_for_map(token, discussion_number)]
         if discussion_number is not None
-        else der_mapper_data.list_discussions(token)
+        else ce_replace_mapper_data.list_discussions(token)
     )
 
     for discussion in discussions:
@@ -293,7 +293,7 @@ def build_occurrence_map(
             )
         )
 
-        for comment in der_mapper_data.list_discussion_comments(token, number):
+        for comment in ce_replace_mapper_data.list_discussion_comments(token, number):
             comment_count += 1
             rows.extend(
                 matching_rows(
@@ -308,7 +308,7 @@ def build_occurrence_map(
             )
 
             if comment.get("id"):
-                for reply in der_mapper_data.list_comment_replies(token, comment["id"]):
+                for reply in ce_replace_mapper_data.list_comment_replies(token, comment["id"]):
                     reply_count += 1
                     rows.extend(
                         matching_rows(
@@ -322,7 +322,7 @@ def build_occurrence_map(
                         )
                     )
 
-    return der_mapper_report.build_report(
+    return ce_replace_mapper_report.build_report(
         rows,
         discussion_count,
         comment_count,

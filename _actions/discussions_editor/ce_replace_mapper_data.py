@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  der_mapper_data.py
+@module  ce_replace_mapper_data.py
 @about   Получение данных GitHub Discussions для Replacer Mapper.
 @purpose Загружает дискуссии, комментарии и ответы через GitHub GraphQL API.
 @author  EastLab

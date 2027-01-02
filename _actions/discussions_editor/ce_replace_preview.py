@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  der_preview.py
+@module  ce_replace_preview.py
 @about   Предварительный просмотр совпадений в GitHub Discussions.
 @purpose Проверяет совпадения в GitHub Discussions без изменения содержимого.
 @author  EastLab
@@ -12,7 +12,7 @@ import contextlib
 import os
 import re
 import ce_github_api
-import der_preview_report
+import ce_replace_preview_report
 import requests
 import sys
 from datetime import datetime, timezone
@@ -203,13 +203,13 @@ def replace_matches(body, search_text, replacement_text, text_mode):
     return pattern.subn(lambda _: replacement_text, body)
 
 def report_code_lines(*args, **kwargs):
-    return der_preview_report.report_code_lines(*args, **kwargs)
+    return ce_replace_preview_report.report_code_lines(*args, **kwargs)
 
 def write_all_preview_report(*args, **kwargs):
-    return der_preview_report.write_all_preview_report(*args, **kwargs)
+    return ce_replace_preview_report.write_all_preview_report(*args, **kwargs)
 
 def write_all_apply_report(*args, **kwargs):
-    return der_preview_report.write_all_apply_report(*args, **kwargs)
+    return ce_replace_preview_report.write_all_apply_report(*args, **kwargs)
 
 def excerpt_for(body, phrase, text_mode):
     match = search_pattern(phrase, text_mode).search(body)
@@ -260,22 +260,22 @@ def process_all(token, search_text, replacement_text, text_mode):
 
 
 def markdown_cell(*args, **kwargs):
-    return der_preview_report.markdown_cell(*args, **kwargs)
+    return ce_replace_preview_report.markdown_cell(*args, **kwargs)
 
 def replacement_text_label(*args, **kwargs):
-    return der_preview_report.replacement_text_label(*args, **kwargs)
+    return ce_replace_preview_report.replacement_text_label(*args, **kwargs)
 
 def discussion_cell(*args, **kwargs):
-    return der_preview_report.discussion_cell(*args, **kwargs)
+    return ce_replace_preview_report.discussion_cell(*args, **kwargs)
 
 def found_in_cell(*args, **kwargs):
-    return der_preview_report.found_in_cell(*args, **kwargs)
+    return ce_replace_preview_report.found_in_cell(*args, **kwargs)
 
 def excerpt(*args, **kwargs):
-    return der_preview_report.excerpt(*args, **kwargs)
+    return ce_replace_preview_report.excerpt(*args, **kwargs)
 
 def write_report(*args, **kwargs):
-    return der_preview_report.write_report(*args, **kwargs)
+    return ce_replace_preview_report.write_report(*args, **kwargs)
 
 def process(token, number, comment_id=None, text_mode="string"):
     discussion = get_discussion(token, number)

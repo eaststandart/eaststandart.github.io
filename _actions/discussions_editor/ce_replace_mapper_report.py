@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  der_mapper_report.py
+@module  ce_replace_mapper_report.py
 @about   Формирование отчёта карты совпадений Replacer.
 @purpose Создаёт Markdown-отчёт Mapper по собранным результатам поиска.
 @author  EastLab

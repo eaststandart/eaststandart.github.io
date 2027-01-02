@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  der_replace.py
+@module  ce_replace.py
 @about   Замена текста в GitHub Discussions.
 @purpose Заменяет указанный текст в GitHub Discussions и проверяет результат.
 @author  EastLab
@@ -12,7 +12,7 @@ import contextlib
 import os
 import re
 import ce_github_api
-import der_replace_report
+import ce_replace_report
 import requests
 import sys
 from datetime import datetime, timezone
@@ -249,13 +249,13 @@ def replace_matches(body, search_text, replacement_text, text_mode):
 
 
 def report_code_lines(*args, **kwargs):
-    return der_replace_report.report_code_lines(*args, **kwargs)
+    return ce_replace_report.report_code_lines(*args, **kwargs)
 
 def write_all_preview_report(*args, **kwargs):
-    return der_replace_report.write_all_preview_report(*args, **kwargs)
+    return ce_replace_report.write_all_preview_report(*args, **kwargs)
 
 def write_all_apply_report(*args, **kwargs):
-    return der_replace_report.write_all_apply_report(*args, **kwargs)
+    return ce_replace_report.write_all_apply_report(*args, **kwargs)
 
 def excerpt_for(body, phrase, text_mode):
     match = search_pattern(phrase, text_mode).search(body)
@@ -337,22 +337,22 @@ def process_all(token, search_text, replacement_text, apply, text_mode):
 
 
 def markdown_cell(*args, **kwargs):
-    return der_replace_report.markdown_cell(*args, **kwargs)
+    return ce_replace_report.markdown_cell(*args, **kwargs)
 
 def replacement_text_label(*args, **kwargs):
-    return der_replace_report.replacement_text_label(*args, **kwargs)
+    return ce_replace_report.replacement_text_label(*args, **kwargs)
 
 def discussion_cell(*args, **kwargs):
-    return der_replace_report.discussion_cell(*args, **kwargs)
+    return ce_replace_report.discussion_cell(*args, **kwargs)
 
 def found_in_cell(*args, **kwargs):
-    return der_replace_report.found_in_cell(*args, **kwargs)
+    return ce_replace_report.found_in_cell(*args, **kwargs)
 
 def excerpt(*args, **kwargs):
-    return der_replace_report.excerpt(*args, **kwargs)
+    return ce_replace_report.excerpt(*args, **kwargs)
 
 def write_report(*args, **kwargs):
-    return der_replace_report.write_report(*args, **kwargs)
+    return ce_replace_report.write_report(*args, **kwargs)
 
 def process(token, number, apply, comment_id=None, text_mode="string"):
     discussion = get_discussion(token, number)

@@ -98,7 +98,7 @@ async function loadEditorServicePreview(path) {
 
   try {
     const file = await fetchEditorManifestJson(
-      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+      "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
         path.split("/").map(encodeURIComponent).join("/") + "?ref=main&_=" + Date.now(),
       {
         Authorization: "Bearer " + accessToken,

@@ -216,7 +216,7 @@ async function loadEditorFormatManifests() {
 
   try {
     const files = await fetchEditorManifestJson(
-      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_prepublish?ref=main&_=" + Date.now(),
+      "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/_prepublish?ref=main&_=" + Date.now(),
       {
         Authorization: "Bearer " + accessToken,
         Accept: "application/vnd.github+json"
@@ -234,7 +234,7 @@ async function loadEditorFormatManifests() {
     );
     const configPath = "_data/comment-editor-" + teacher + ".yml";
     const configFile = await fetchEditorManifestJson(
-      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+      "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
         configPath + "?ref=main&_=" + Date.now(),
       {
         Authorization: "Bearer " + accessToken,
@@ -335,7 +335,7 @@ async function loadEditorFormatManifest(path) {
 
   try {
     const file = await fetchEditorManifestJson(
-      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+      "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
         path.split("/").map(encodeURIComponent).join("/") + "?ref=main&_=" + Date.now(),
       {
         Authorization: "Bearer " + accessToken,
@@ -355,7 +355,7 @@ async function loadEditorFormatManifest(path) {
     if (!teacher) throw new Error("Преподаватель не определён");
     const configPath = "_data/comment-editor-" + teacher + ".yml";
     const configFile = await fetchEditorManifestJson(
-      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+      "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
         configPath + "?ref=main&_=" + Date.now(),
       {
         Authorization: "Bearer " + accessToken,

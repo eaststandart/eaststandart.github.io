@@ -78,7 +78,7 @@ async function submitEditorFormatTarget() {
   }
 
   const action = checkbox.checked ? "add" : "remove";
-  const url = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+  const url = "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
     manifest.configPath.split("/").map(encodeURIComponent).join("/");
   const headers = {
     Authorization: "Bearer " + accessToken,
@@ -177,7 +177,7 @@ async function submitEditorFormatFolderCleanup() {
   }
 
   const directoryPath = "_prepublish";
-  const directoryUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+  const directoryUrl = "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
     directoryPath + "?ref=main&_=" + Date.now();
   const headers = {
     Authorization: "Bearer " + accessToken,
@@ -205,7 +205,7 @@ async function submitEditorFormatFolderCleanup() {
     const targetChanged = targetCheckbox?.checked !== selectedEditorFormatTargetIncluded;
     const selectedManifest = selectedEditorFormatManifest;
     if (targetChanged && selectedManifest) {
-      const configUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+      const configUrl = "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
         selectedManifest.configPath.split("/").map(encodeURIComponent).join("/");
       let configFile = await fetchEditorManifestJson(configUrl + "?ref=main&_=" + Date.now(), headers);
       let configContent = decodeEditorManifestContent(configFile.content);
@@ -244,7 +244,7 @@ async function submitEditorFormatFolderCleanup() {
 
     let deletedCount = 0;
     for (const file of files) {
-      const fileUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+      const fileUrl = "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
         directoryPath + "/" + encodeURIComponent(file.name);
       const response = await fetch(fileUrl, {
         method: "DELETE",
@@ -313,7 +313,7 @@ async function submitEditorFormatManifestDelete() {
     return;
   }
 
-  const url = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+  const url = "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
     manifest.path.split("/").map(encodeURIComponent).join("/");
   const processStartedAt = Date.now();
   setEditorFormLock(true);

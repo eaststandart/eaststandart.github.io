@@ -100,7 +100,7 @@ def load_preparation_files(teacher):
         )
     ]
     print(
-        f"[dee_format_comment] Preparation listing: entries={len(entries)}, "
+        f"[ce_format_comment] Preparation listing: entries={len(entries)}, "
         f"teacher={teacher}, matching_files={len(matching_entries)}",
         file=sys.stderr,
     )
@@ -135,7 +135,7 @@ def load_preparation_files(teacher):
         ).hexdigest()
         sha_matches = downloaded_blob_sha == file_sha
         print(
-            f"[dee_format_comment] Downloaded {name}: "
+            f"[ce_format_comment] Downloaded {name}: "
             f"listed_sha={file_sha}, downloaded_blob_sha={downloaded_blob_sha}, "
             f"sha_match={sha_matches}, listed_size={entry.get('size')}, "
             f"downloaded_bytes={len(raw_content)}",
@@ -262,7 +262,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
     source_hash = hashlib.sha256(item["body"].encode("utf-8")).hexdigest()
     formatted_hash = hashlib.sha256(updated.encode("utf-8")).hexdigest()
     print(
-        f"[dee_format_comment] Format target #{number}/{comment_id}: "
+        f"[ce_format_comment] Format target #{number}/{comment_id}: "
         f"source_sha256={source_hash}, formatted_sha256={formatted_hash}, "
         f"proposed_change={updated != item['body']}"
     )
@@ -279,7 +279,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
         else:
             section_state = "heading_filled"
         print(
-            f"[dee_format_comment] Existing file {path.name}: "
+            f"[ce_format_comment] Existing file {path.name}: "
             f"chars={len(existing)}, after_processing={section_state}"
         )
 
@@ -288,7 +288,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
             current_display_status = "пересоздано"
             after_processing_status = "пересоздано"
             print(
-                f"[dee_format_comment] Recreate decision for {path.name}: "
+                f"[ce_format_comment] Recreate decision for {path.name}: "
                 f"reason={section_state}"
             )
             print(f"Recreated: {path}")
@@ -297,7 +297,7 @@ def editor_create_change_file(item, updated, teacher, request_timestamp, file_re
                 existing, item["body"]
             )
             print(
-                f"[dee_format_comment] Current display comparison for {path.name}: "
+                f"[ce_format_comment] Current display comparison for {path.name}: "
                 f"matches={display_matches}"
             )
             if display_matches:

@@ -47,7 +47,7 @@ def _fetch_request_file(token, request_file):
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "EastLab-Discussions-Editor",
+        "User-Agent": "EastLab-Comment-Editor",
     }
     url = (
         f"{API_BASE}/contents/_output/{quote(request_file, safe='')}"

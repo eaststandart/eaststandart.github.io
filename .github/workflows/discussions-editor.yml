@@ -62,7 +62,7 @@ jobs:
           REQUEST_FILE: ${{ steps.editor-dispatcher.outputs.request_file }}
           REQUEST_SHA: ${{ steps.editor-dispatcher.outputs.request_sha }}
           RESULT_PATH: ${{ steps.editor-dispatcher.outputs.result_path }}
-        run: python _actions/discussions_editor/de_gate_closer.py
+        run: python _actions/discussions_editor/ce_gate_closer.py
 
   publish-publication-comment:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'editor-notify' && github.event.client_payload.manifest_file != ''

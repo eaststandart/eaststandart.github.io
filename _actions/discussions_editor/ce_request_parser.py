@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  de_request_parser.py
+@module  ce_request_parser.py
 @about   Модуль получения и проверки запроса Редактора дискуссий.
 @purpose Получает JSON-запрос из _output репозитория Редактора через GitHub REST API и сверяет его с сигналом repository_dispatch.
 @author  EastLab

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  de_result_saver.py
+@module  ce_result_saver.py
 @about   Модуль сохранения результатов подсистем Редактора.
 @purpose Проверяет результат управляющего модуля, сохраняет его в _report и подготавливает GitHub Actions Artifact.
 @author  EastLab

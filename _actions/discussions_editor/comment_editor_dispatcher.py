@@ -18,8 +18,8 @@ import dee_read_comment
 import dee_format_comment
 import der_preview
 import der_replace
-import de_request_parser
-import de_result_saver
+import ce_request_parser
+import ce_result_saver
 import der_mapper
 
 
@@ -173,7 +173,7 @@ def run_dispatcher():
     """Выполняет запрос до сохранения Artifact; закрытие очереди выполняется отдельно."""
     logger.info("Запуск обработки запроса.")
     logger.info("Этап 1/3: получение и проверка JSON-запроса.")
-    request_data = de_request_parser.collect_request()
+    request_data = ce_request_parser.collect_request()
 
     logger.info(
         "Запрос получен: группа=%s, режим=%s, файл=%s.",
@@ -192,7 +192,7 @@ def run_dispatcher():
     )
 
     logger.info("Этап 3/3: проверка и сохранение результата.")
-    saved = de_result_saver.save_result(
+    saved = ce_result_saver.save_result(
         request_data["group"],
         request_data["mode"],
         request_data["parameters"],

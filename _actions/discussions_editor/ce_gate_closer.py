@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  de_gate_closer.py
+@module  ce_gate_closer.py
 @about   Модуль закрытия шлюза запросов Редактора дискуссий.
 @purpose После успешной обработки и загрузки Artifact атомарно сохраняет результат и удаляет обработанный JSON-запрос из _output через GitHub Git Database API.
 @author  EastLab

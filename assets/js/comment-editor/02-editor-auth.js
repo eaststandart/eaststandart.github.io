@@ -11,7 +11,7 @@ const repo_owner = "eaststandart";
 const repo_name = "eastlab-discussions-editor";
 const allowedTeachers = ["eaststandart", "eastemitting"];
 
-let accessToken = localStorage.getItem("github_discussions_editor_token");
+let accessToken = localStorage.getItem("github_comment_editor_token");
 
 // Автоматический вход, если ключ уже сохранен в браузере
 document.addEventListener("DOMContentLoaded", () => {
@@ -48,11 +48,11 @@ function submitToken() {
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
 
     if (response.ok) {
-      localStorage.setItem("github_discussions_editor_token", tokenValue);
+      localStorage.setItem("github_comment_editor_token", tokenValue);
       accessToken = tokenValue;
 
       response.json().then(userData => {
-        localStorage.setItem("github_discussions_editor_logged_user", userData.login);
+        localStorage.setItem("github_comment_editor_logged_user", userData.login);
         showEditor();
       });
     } else {
@@ -93,8 +93,8 @@ async function showEditor() {
 // НАЗНАЧЕНИЕ: Завершает сеанс и удаляет сохранённые данные авторизации.
 function logoutTeacher() {
   if (confirm("Вы уверены, что хотите выйти из редактора и сменить ключ доступа?")) {
-    localStorage.removeItem("github_discussions_editor_token");
-    localStorage.removeItem("github_discussions_editor_logged_user");
+    localStorage.removeItem("github_comment_editor_token");
+    localStorage.removeItem("github_comment_editor_logged_user");
     accessToken = null;
 
     window.location.reload();
@@ -121,12 +121,12 @@ function checkTeacherAuthorization() {
 
     if (!allowedTeachers.includes(userLogin)) {
       showNotify("Доступ заблокирован", "error");
-      localStorage.removeItem("github_discussions_editor_token");
+      localStorage.removeItem("github_comment_editor_token");
       setEditorFormLock(false);
       return;
     }
 
-    localStorage.setItem("github_discussions_editor_logged_user", userLogin);
+    localStorage.setItem("github_comment_editor_logged_user", userLogin);
 
     showNotify("👨‍🎓 Преподаватель: " + userLogin, "info");
     setEditorFormLock(false);

@@ -163,7 +163,7 @@ function appendEditorFormatContentBlock() {
 
   const heading = document.createElement("h3");
   heading.className = "section-title-clean";
-  heading.textContent = "3. Редактирование";
+  heading.textContent = "3. Предпросмотр";
   block.appendChild(heading);
 
   block.appendChild(createEditorContentField(

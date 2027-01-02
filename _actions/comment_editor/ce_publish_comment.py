@@ -22,7 +22,7 @@ import ce_github_api
 
 OWNER = "eaststandart"
 SITE_REPOSITORY = "eaststandart.github.io"
-SOURCE_REPOSITORY = "eastlab-discussions-editor"
+SOURCE_REPOSITORY = "eastlab-comment-editor"
 BRANCH = "main"
 GRAPHQL_URL = "https://api.github.com/graphql"
 SOURCE_API = f"https://api.github.com/repos/{OWNER}/{SOURCE_REPOSITORY}"

@@ -59,7 +59,6 @@ function appendEditorFormatManifestField() {
       return;
     }
     selectedEditorFormatManifest = null;
-    selectedEditorFormatTargetIncluded = false;
     removeEditorContentBlock();
     select.innerHTML = "";
     const resetOption = document.createElement("option");
@@ -73,7 +72,6 @@ function appendEditorFormatManifestField() {
     ["editor-field-format-target", "editor-field-format-delete", "editor-field-format-cleanup"].forEach(id => {
       const flag = document.getElementById(id);
       if (flag) {
-        flag.checked = false;
         flag.disabled = true;
       }
     });

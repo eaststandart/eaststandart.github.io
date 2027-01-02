@@ -455,10 +455,6 @@ function setEditorReadCommentMode(enabled) {
   });
 
   if (enabled) {
-    ["editor-field-format-target", "editor-field-format-delete", "editor-field-format-cleanup"].forEach(id => {
-      const checkbox = document.getElementById(id);
-      if (checkbox) checkbox.checked = false;
-    });
     const button = document.getElementById("submit-btn");
     if (button) {
       button.textContent = "📤 Отправить запрос";

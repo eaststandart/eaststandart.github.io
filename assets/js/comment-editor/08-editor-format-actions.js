@@ -170,7 +170,7 @@ async function submitEditorFormatFolderCleanup() {
   const button = document.getElementById("submit-btn");
   const checkbox = document.getElementById("editor-field-format-cleanup");
   if (!button || button.disabled || !checkbox?.checked || !accessToken) return;
-  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  const teacher = localStorage.getItem("github_comment_editor_logged_user");
   if (!teacher) {
     showNotify("Преподаватель не определён", "error");
     return;

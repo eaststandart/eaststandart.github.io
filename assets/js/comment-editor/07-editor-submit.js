@@ -7,7 +7,7 @@
  */
 
 const editorRequestOwner = "eaststandart";
-const editorRequestRepository = "eastlab-discussions-editor";
+const editorRequestRepository = "eastlab-comment-editor";
 
 const editorRequestButton = document.getElementById("submit-btn");
 if (editorRequestButton) {
@@ -102,7 +102,7 @@ async function submitEditorRequest() {
     try {
       const configPath = "_data/comment-editor-" + teacher + ".yml";
       const configFile = await fetchEditorManifestJson(
-        "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
           configPath + "?ref=main&_=" + Date.now(),
         {
           Authorization: "Bearer " + accessToken,

@@ -64,7 +64,7 @@ async function fetchEditorManifestJson(url, headers) {
 async function saveEditorManifestOnce(manifest, markdown, knownSha) {
   const encodedPath = manifest.path.split("/").map(encodeURIComponent).join("/");
   const url =
-    "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+    "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
     encodedPath;
   const headers = {
     Authorization: "Bearer " + accessToken,

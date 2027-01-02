@@ -49,7 +49,7 @@ async function loadEditorServiceFiles() {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     if (!loadCheckbox.checked || document.getElementById("editor-field-value")?.value !== folder) return;
-    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    const teacher = localStorage.getItem("github_comment_editor_logged_user");
     if (!teacher) throw new Error("Преподаватель не определён");
     const teacherSuffix = "-" + teacher + ".md";
     const numberPattern = discussionNumber ? new RegExp("^discussion-" + discussionNumber + "-") : null;
@@ -100,7 +100,7 @@ async function submitEditorServiceCleanup(fullCleanup = false) {
   const button = document.getElementById("submit-btn");
   const checkbox = document.getElementById("editor-field-service-cleanup");
   const folder = document.getElementById("editor-field-value")?.value;
-  const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
+  const teacher = localStorage.getItem("github_comment_editor_logged_user") || "";
   if (!button || button.disabled || (!fullCleanup && !folder) || !accessToken) return;
   if (!teacher) {
     showNotify("Преподаватель не определён", "error");

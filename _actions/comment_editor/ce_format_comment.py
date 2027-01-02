@@ -30,7 +30,7 @@ SOURCE_REPOSITORY = "eastlab-discussions-editor"
 BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{SOURCE_REPOSITORY}"
 PREPUBLISH_PATH = "_prepublish"
-CONFIG_PREFIX = "discussions-editor-"
+CONFIG_PREFIX = "comment-editor-"
 TIMEOUT = 30
 WORK_DIR = Path("_editor/working")
 

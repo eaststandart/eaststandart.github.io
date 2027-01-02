@@ -29,7 +29,7 @@ let selectedEditorFormatTargetIncluded = false;
 let editorPublishBaselinePublished = false;
 let editorPublishBotBeforeDelete = null;
 
-function initDiscussionsEditor() {
+function initCommentEditor() {
   const modeSelect = document.getElementById("editor-mode");
   if (modeSelect && !modeSelect.dataset.optionsLoaded) {
     Object.values(editorModeDefinitions).flat().forEach(mode => {

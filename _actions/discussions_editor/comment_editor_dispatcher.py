@@ -14,7 +14,7 @@ import os
 import sys
 from pathlib import Path
 
-import dee_read_comment
+import ce_format_read_comment
 import ce_format_comment
 import ce_replace_preview
 import ce_replace
@@ -133,7 +133,7 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
                 comment_id=parameters.get("comment_id"),
             )
         elif mode == "read-comment":
-            result = dee_read_comment.run_read_comment(token, **parameters)
+            result = ce_format_read_comment.run_read_comment(token, **parameters)
         else:
             result = ce_format_comment.run_format(
                 teacher,
@@ -158,7 +158,7 @@ def run_editor_subsystem(group, mode, parameters, teacher, request_timestamp):
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error
-    except dee_read_comment.EditorError as error:
+    except ce_format_read_comment.EditorError as error:
         raise DispatcherError(
             f"Операция {group}/{mode} завершилась с ошибкой: {error}"
         ) from error

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  dee_read_comment.py
+@module  ce_format_read_comment.py
 @about   Самостоятельный модуль режима Editor / read-comment.
 @purpose Проверяет параметры запроса, получает Markdown комментария GitHub Discussion и формирует результат для редактора.
 @author  EastLab

@@ -28,7 +28,7 @@ def update_report_links(directory, file_results, report_filename, teacher):
     report_name = Path(report_filename).stem
     report_block = (
         "> [!notes]- **Отчет**\n"
-        f"> ![[../report/{report_name}|{report_name}]]"
+        f"> ![[../_report/{report_name}|{report_name}]]"
     )
     directory = Path(directory)
     updated_files = []
@@ -56,7 +56,7 @@ def update_report_links(directory, file_results, report_filename, teacher):
         content = path.read_text(encoding="utf-8")
         block_pattern = re.compile(
             r"(?m)^(> \[!notes\]- \*\*Отчет\*\*[ \t]*\r?\n> )"
-            r"!\[\[\.\./report/[^|\]\r\n]+(?:\|[^\]\r\n]+)?\]\]([ \t]*)$"
+            r"!\[\[\.\./_report/[^|\]\r\n]+(?:\|[^\]\r\n]+)?\]\]([ \t]*)$"
         )
         matches = list(block_pattern.finditer(content))
         if len(matches) > 1:
@@ -69,7 +69,7 @@ def update_report_links(directory, file_results, report_filename, teacher):
             refreshed = (
                 content[:match.start()]
                 + match.group(1)
-                + f"![[../report/{report_name}|{report_name}]]"
+                + f"![[../_report/{report_name}|{report_name}]]"
                 + match.group(2)
                 + content[match.end():]
             )

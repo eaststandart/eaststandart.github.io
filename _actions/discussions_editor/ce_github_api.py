@@ -49,7 +49,7 @@ def request(method, url, token=None, *, retry_safe=None, **kwargs):
         headers["Authorization"] = f"Bearer {token}"
     headers.setdefault("Accept", "application/vnd.github+json")
     headers.setdefault("X-GitHub-Api-Version", "2022-11-28")
-    headers.setdefault("User-Agent", "EastLab-Discussions-Editor")
+    headers.setdefault("User-Agent", "EastLab-Comment-Editor")
 
     timeout = kwargs.pop("timeout", REQUEST_TIMEOUT)
     attempts = MAX_ATTEMPTS if retry_safe else 1

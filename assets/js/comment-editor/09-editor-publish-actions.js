@@ -37,7 +37,7 @@ async function submitEditorPublishManifest() {
 
   const publishRequested =
     document.getElementById("editor-field-published")?.checked === true;
-  const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
+  const teacher = localStorage.getItem("github_comment_editor_logged_user") || "";
   let publishAsBot =
     document.getElementById("editor-field-publish_as_bot")?.checked === true;
   if (!["eaststandart", "EastLab"].includes(teacher)) publishAsBot = true;

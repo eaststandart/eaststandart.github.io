@@ -119,7 +119,7 @@ async function loadEditorServicePreview(path) {
         "#notification .notify-flex-content span"
       )?.textContent || "";
       if (currentMessage !== "Файл загружен") return;
-      const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+      const teacher = localStorage.getItem("github_comment_editor_logged_user");
       if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
     }, 2000);
   } catch (error) {

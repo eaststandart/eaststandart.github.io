@@ -88,7 +88,7 @@ async function submitEditorRequest() {
     invalidField.reportValidity();
     return;
   }
-  const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+  const teacher = localStorage.getItem("github_comment_editor_logged_user");
   if (!teacher) {
     showNotify("Преподаватель не определён", "error");
     return;

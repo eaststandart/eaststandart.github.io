@@ -69,7 +69,7 @@ function appendEditorPublishManifestField() {
       }
     });
     updateEditorPublishButton();
-    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    const teacher = localStorage.getItem("github_comment_editor_logged_user");
     if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
   });
 
@@ -320,7 +320,7 @@ async function loadEditorPublishManifests() {
     const remaining = 2000 - (Date.now() - processStartedAt);
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
 
-    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    const teacher = localStorage.getItem("github_comment_editor_logged_user");
     if (!teacher) throw new Error("Преподаватель не определён");
     const suffix = "-" + teacher + ".md";
     if (!loadCheckbox.checked || document.getElementById("editor-field-manifest") !== select) return;
@@ -412,7 +412,7 @@ async function loadEditorPublishManifest(path) {
       publishFlag.disabled = false;
     }
     if (botFlag) {
-      const teacher = localStorage.getItem("github_discussions_editor_logged_user") || "";
+      const teacher = localStorage.getItem("github_comment_editor_logged_user") || "";
       const canPublishAsAdmin = ["eaststandart", "EastLab"].includes(teacher);
       botFlag.checked = canPublishAsAdmin
         ? (parsedMarkdown.values.publish_as_bot || "").toLowerCase() === "true"
@@ -432,7 +432,7 @@ async function loadEditorPublishManifest(path) {
         "#notification .notify-flex-content span"
       )?.textContent || "";
       if (currentMessage !== "Комментарий загружен") return;
-      const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+      const teacher = localStorage.getItem("github_comment_editor_logged_user");
       if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
     }, 2000);
   } catch (error) {

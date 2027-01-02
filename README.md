@@ -4,7 +4,7 @@
 [![CHANGELOG](https://img.shields.io/badge/История-Changelog-orange.svg?style=flat-square)](CHANGELOG.md)
 [![ROADMAP](https://img.shields.io/badge/Планы-Roadmap-yellow.svg?style=flat-square)](ROADMAP.md)
 [![Лицензия проекта](https://img.shields.io/github/license/eaststandart/eaststandart.github.io?label=Лицензия&style=flat-square&color=teal)](LICENSE)
-[![Редактор дискуссий](https://img.shields.io/badge/EastLab-Discussions_Editor-blue.svg?style=flat-square)](https://eaststandart.github.io/discussions-editor/)
+[![Редактор комментариев](https://img.shields.io/badge/EastLab-Comment_Editor-blue.svg?style=flat-square)](https://eaststandart.github.io/comment-editor/)
 
 <h1 align="center"><!--
     <picture>
@@ -106,8 +106,10 @@
   * 🖥️ [Клиентские скрипты Журнала посещений](./assets/js/journal-attendance/README.md) — интерфейс журнала.
 * 💬 [Конструктор комментариев](./_actions/comment_builder/README.md) — обработка и публикация комментариев.
   * 🖥️ [Клиентские скрипты Конструктора комментариев](./assets/js/comment-builder/README.md) — интерфейс конструктора.
-* ✒️ [Редактор дискуссий](./_actions/discussions_editor/README.md) — обработка запросов, работа с GitHub Discussions и публикация подготовленных комментариев.
-  * 🖥️ [Клиентские скрипты Редактора дискуссий](./assets/js/discussions-editor/README.md) — авторизация, формы, запросы и работа с Markdown-файлами.
+* ✒️ [Редактор комментариев](./_actions/comment_editor/README.md) — обработка запросов, работа с GitHub Discussions и публикация подготовленных комментариев.
+  * 🖥️ [Клиентские скрипты Редактора комментариев](./assets/js/comment-editor/README.md) — авторизация, формы, запросы и работа с Markdown-файлами.
+
+!!!Не хватает ссылки на Редактор комментариев и подразделов ссылок на скрипты питон инструментов!!!! и их рабочие процессы
 
 ### ⚖️ Лицензирование и правообладание
 

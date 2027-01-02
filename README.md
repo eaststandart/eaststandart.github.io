@@ -4,7 +4,7 @@
 [![CHANGELOG](https://img.shields.io/badge/История-Changelog-orange.svg?style=flat-square)](CHANGELOG.md)
 [![ROADMAP](https://img.shields.io/badge/Планы-Roadmap-yellow.svg?style=flat-square)](ROADMAP.md)
 [![Лицензия проекта](https://img.shields.io/github/license/eaststandart/eaststandart.github.io?label=Лицензия&style=flat-square&color=teal)](LICENSE)
-[![Редактор дискуссий](https://img.shields.io/badge/EastLab-Discussions_Editor-blue.svg?style=flat-square)](https://eaststandart.github.io/discussions-editor/)
+[![Редактор дискуссий](https://img.shields.io/badge/EastLab-Discussions_Editor-blue.svg?style=flat-square)](https://eaststandart.github.io/comment-editor/)
 
 <h1 align="center"><!--
     <picture>

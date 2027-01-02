@@ -26,7 +26,7 @@ import ce_format_report
 import ce_format_report_links
 
 OWNER = "eaststandart"
-SOURCE_REPOSITORY = "eastlab-discussions-editor"
+SOURCE_REPOSITORY = "eastlab-comment-editor"
 BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{SOURCE_REPOSITORY}"
 PREPUBLISH_PATH = "_prepublish"

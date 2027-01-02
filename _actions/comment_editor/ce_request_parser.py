@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 @module  ce_request_parser.py
-@about   Модуль получения и проверки запроса Редактора дискуссий.
+@about   Модуль получения и проверки запроса Редактора комментариев.
 @purpose Получает JSON-запрос из _output репозитория Редактора через GitHub REST API и сверяет его с сигналом repository_dispatch.
 @author  EastLab
 @version 1.1.0

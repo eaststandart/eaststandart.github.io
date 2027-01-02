@@ -46,7 +46,7 @@ jobs:
         env:
           REQUEST_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python _actions/discussions_editor/discussions_editor.py
+        run: python _actions/discussions_editor/comment_editor_dispatcher.py
 
       - name: Upload request result
         uses: actions/upload-artifact@v4

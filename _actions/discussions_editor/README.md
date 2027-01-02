@@ -8,7 +8,7 @@
 [eaststandart.github.io]
 └── _actions/
     └── discussions_editor/
-        ├── discussions_editor.py       # Общий диспетчер JSON-запросов
+        ├── comment_editor_dispatcher.py       # Общий диспетчер JSON-запросов
         ├── der_mapper.py               # Построение карты совпадений
         ├── der_mapper_data.py          # Получение данных Discussions для поиска совпадений
         ├── der_mapper_report.py        # Формирование отчёта поиска совпадений
@@ -40,7 +40,7 @@ Workflow `.github/workflows/discussions-editor.yml` запускается по 
         +-- JSON-запрос
         |      |
         |      v
-        |  [discussions_editor.py]
+        |  [comment_editor_dispatcher.py]
         |      |
         |      v
         |  [de_request_parser.py]
@@ -65,7 +65,7 @@ Workflow `.github/workflows/discussions-editor.yml` запускается по 
 
 ### Спецификация модулей подсистемы
 
-* **`discussions_editor.py` (Общий диспетчер JSON-запросов)**
+* **`comment_editor_dispatcher.py` (Общий диспетчер JSON-запросов)**
   * **Назначение:** Принимает запрос, проверяет его параметры и напрямую вызывает рабочий модуль выбранной операции.
   * **Логика работы:** Получает данные события `repository_dispatch`, запускает парсер запроса, определяет группу и режим, вызывает соответствующий обработчик, затем передаёт результат модулю сохранения. Промежуточные диспетчеры групп не используются.
 

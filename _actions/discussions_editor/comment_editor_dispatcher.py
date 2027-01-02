@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  discussions_editor.py
+@module  comment_editor_dispatcher.py
 @about   Модуль диспетчера обработки запросов Редактора дискуссий на стороне сайта.
 @purpose Получает JSON-запрос из отдельного репозитория через GitHub REST API, запускает соответствующую подсистему Редактора и сохраняет результат для GitHub Actions Artifact.
 @author  EastLab

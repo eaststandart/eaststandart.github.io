@@ -15,8 +15,8 @@ let accessToken = localStorage.getItem("github_comment_editor_token");
 
 // Автоматический вход, если ключ уже сохранен в браузере
 document.addEventListener("DOMContentLoaded", () => {
-  if (typeof initDiscussionsEditor === "function") {
-    initDiscussionsEditor();
+  if (typeof initCommentEditor === "function") {
+    initCommentEditor();
   }
   const modeSelect = document.getElementById("editor-mode");
   if (modeSelect) modeSelect.disabled = true;
@@ -130,8 +130,8 @@ function checkTeacherAuthorization() {
 
     showNotify("👨‍🎓 Преподаватель: " + userLogin, "info");
     setEditorFormLock(false);
-    if (typeof initDiscussionsEditor === "function") {
-      initDiscussionsEditor();
+    if (typeof initCommentEditor === "function") {
+      initCommentEditor();
     }
   })
   .catch(err => {

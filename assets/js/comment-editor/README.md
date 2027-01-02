@@ -4,7 +4,7 @@
 
 ### Подключаемые файлы страницы
 
-Страница подключает следующие файлы в порядке, заданном в `_includes/discussions-editor.liquid`:
+Страница подключает следующие файлы в порядке, заданном в `_includes/comment-editor.liquid`:
 
 ```text
 [eaststandart.github.io]

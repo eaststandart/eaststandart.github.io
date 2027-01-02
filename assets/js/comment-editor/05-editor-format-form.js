@@ -79,7 +79,7 @@ function appendEditorFormatManifestField() {
     });
     updateEditorFormatButton();
     updateEditorSubmitAvailability();
-    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    const teacher = localStorage.getItem("github_comment_editor_logged_user");
     if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
   });
 
@@ -226,7 +226,7 @@ async function loadEditorFormatManifests() {
     if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
     if (!loadCheckbox.checked || document.getElementById("editor-field-format-manifest") !== select) return;
 
-    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    const teacher = localStorage.getItem("github_comment_editor_logged_user");
     if (!teacher) throw new Error("Преподаватель не определён");
     const suffix = "-" + teacher + ".md";
     const manifests = files.filter(file =>
@@ -351,7 +351,7 @@ async function loadEditorFormatManifest(path) {
       throw new Error("В файле комментария отсутствуют корректные идентификаторы.");
     }
 
-    const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+    const teacher = localStorage.getItem("github_comment_editor_logged_user");
     if (!teacher) throw new Error("Преподаватель не определён");
     const configPath = "_data/comment-editor-" + teacher + ".yml";
     const configFile = await fetchEditorManifestJson(
@@ -394,7 +394,7 @@ async function loadEditorFormatManifest(path) {
         "#notification .notify-flex-content span"
       )?.textContent || "";
       if (currentMessage !== "Комментарий загружен") return;
-      const teacher = localStorage.getItem("github_discussions_editor_logged_user");
+      const teacher = localStorage.getItem("github_comment_editor_logged_user");
       if (teacher) showNotify("👨‍🎓 Преподаватель: " + teacher, "info");
     }, 2000);
   } catch (error) {

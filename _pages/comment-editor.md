@@ -1,7 +1,7 @@
 ---
 author: "EastLab"
 layout: page
-title: Редактор дискуссий
+title: Редактор комментариев
 permalink: /comment-editor/
 emoji: "✒️"
 custom_css: ["/assets/css/comment-editor.css"]
@@ -9,7 +9,7 @@ custom_css: ["/assets/css/comment-editor.css"]
 
 {% include comment-editor.liquid %}
 
-<div id="instructions-section" class="discussions-editor" markdown="1">
+<div id="instructions-section" class="comment-editor" markdown="1">
   <details class="auth-box margin-top-15 regulation">
     <summary class="regulation-summary"><h4>📋 Инструкция для преподавателей</h4></summary>
 <div class="regulation-content" markdown="1">

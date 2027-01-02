@@ -42,7 +42,7 @@ async function loadEditorServiceFiles() {
   try {
     const directoryPath = "_" + folder;
     const entries = await fetchEditorManifestJson(
-      "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+      "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
         directoryPath + "?ref=main&_=" + Date.now(),
       { Authorization: "Bearer " + accessToken, Accept: "application/vnd.github+json" }
     );
@@ -134,7 +134,7 @@ async function submitEditorServiceCleanup(fullCleanup = false) {
 
   try {
     for (const folderName of folders) {
-      const directoryUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/_" +
+      const directoryUrl = "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/_" +
         folderName + "?ref=main&_=" + Date.now();
       const entries = await fetchEditorManifestJson(directoryUrl, headers);
       const files = entries.filter(entry =>
@@ -148,7 +148,7 @@ async function submitEditorServiceCleanup(fullCleanup = false) {
       );
 
       for (const file of files) {
-        const fileUrl = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+        const fileUrl = "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
           file.path.split("/").map(encodeURIComponent).join("/");
         const response = await fetch(fileUrl, {
           method: "DELETE",

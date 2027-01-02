@@ -21,7 +21,7 @@ import requests
 
 
 OWNER = "eaststandart"
-REPOSITORY = "eastlab-discussions-editor"
+REPOSITORY = "eastlab-comment-editor"
 BRANCH = "main"
 EDITOR_DIR = Path("_editor")
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"

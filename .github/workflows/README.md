@@ -37,10 +37,10 @@
   * **Права и секреты:** Запрашивает разрешения `contents: write` и `discussions: write`. В окружение диспетчера передаются `GITHUB_TOKEN`, `MY_ADMIN_TOKEN`, `TELEGRAM_BOT_TOKEN`, `GREEN_API_ID` и `GREEN_API_TOKEN` из GitHub Secrets.
 
 * **`comment-editor.yml` (Приём запросов и выполнение операций Редактора комментариев)**
-  * **Когда запускается:** При получении события `repository_dispatch` с типом `editor-notify` от репозитория `eaststandart/eastlab-discussions-editor`.
+  * **Когда запускается:** При получении события `repository_dispatch` с типом `editor-notify` от репозитория `eaststandart/eastlab-comment-editor`.
   * **Что делает:** Обрабатывает два самостоятельных потока. Для JSON-запроса запускает общий диспетчер `_actions/comment_editor/comment_editor_dispatcher.py`; для публикации получает `manifest_file` и запускает `_actions/comment_editor/ce_publish_comment.py`.
   * **Последовательность обработки JSON-запроса:** Диспетчер проверяет запрос, вызывает модуль выбранной операции, формирует результат и передаёт его для загрузки как GitHub Actions Artifact. После успешной загрузки запускается `ce_gate_closer.py`, который сохраняет результат в рабочем репозитории Редактора и закрывает обработанный запрос.
-  * **Последовательность публикации:** Отдельный модуль проверяет подготовленный манифест и обновляет существующий комментарий или ответ в Discussions сайта. После успешного обновления комментария подготовленный манифест сохраняется в архиве `_published/` репозитория `eaststandart/eastlab-discussions-editor`.
+  * **Последовательность публикации:** Отдельный модуль проверяет подготовленный манифест и обновляет существующий комментарий или ответ в Discussions сайта. После успешного обновления комментария подготовленный манифест сохраняется в архиве `_published/` репозитория `eaststandart/eastlab-comment-editor`.
   * **Защита от параллельной работы:** Использует группу concurrency `comment-editor-receiver` с параметром `cancel-in-progress: false`.
   * **Среда выполнения:** Ubuntu, Python 3.10; для JSON-потока устанавливаются `requests` и `pyyaml`, для публикации — `requests`.
   * **Права workflow:** На уровне workflow указаны `contents: write` и `discussions: write`; оба задания переопределяют права на `contents: read` и `discussions: write`. Запись в репозиторий Editor выполняется через `MY_ADMIN_TOKEN`, а не через права записи workflow в репозитории сайта.

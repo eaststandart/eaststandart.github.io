@@ -529,7 +529,7 @@ function updateEditorSubmitAvailability() {
     !readCommentRequested && formatCheckbox?.checked && !selectedEditorFormatManifest;
   const selectionRequired = selectedEditorGroup === "replacer" ||
     (selectedEditorGroup === "editor" && selectedEditorMode === "format");
-  const selectionMissing = selectionRequired &&
+  const selectionMissing = !readCommentRequested && selectionRequired &&
     !document.getElementById("editor-field-value")?.value;
   button.disabled = Boolean(selectionMissing) || (!cleanupRequested && (
     !selectedEditorGroup || !selectedEditorMode ||

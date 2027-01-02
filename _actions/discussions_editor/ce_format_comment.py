@@ -43,7 +43,7 @@ def api_get(url):
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "EastLab-Discussions-Editor",
+        "User-Agent": "EastLab-Comment-Editor",
     }
     try:
         response = ce_github_api.request(

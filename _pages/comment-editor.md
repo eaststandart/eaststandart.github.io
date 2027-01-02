@@ -14,7 +14,7 @@ custom_css: ["/assets/css/comment-editor.css"]
     <summary class="regulation-summary"><h4>📋 Инструкция для преподавателей</h4></summary>
 <div class="regulation-content" markdown="1">
 
-Для получения доступа к Редактору дискуссий вам понадобится личный персональный ключ (токен) GitHub. Полный исходный код системы автоматизации Редактора доступен в официальном репозитории: [eastlab-discussions-editor](https://github.com/eaststandart/eastlab-discussions-editor/).
+Для получения доступа к Редактору комментариев вам понадобится личный персональный ключ (токен) GitHub. Полный исходный код системы автоматизации Редактора доступен в официальном репозитории: [eastlab-discussions-editor](https://github.com/eaststandart/eastlab-discussions-editor/).
 
 #### Шаг 1. Регистрация аккаунта
 1. Войдите в свой аккаунт на сайте [github.com](https://github.com) (или зарегистрируйтесь, если у вас ещё нет аккаунта).

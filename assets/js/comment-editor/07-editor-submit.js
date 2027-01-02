@@ -182,7 +182,7 @@ async function submitEditorRequest() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          message: "Discussions Editor " + filename,
+          message: "Comment Editor " + filename,
           content: encodeEditorRequest(JSON.stringify(request, null, 2)),
           branch: "main"
         })
@@ -201,7 +201,7 @@ async function submitEditorRequest() {
     showNotify("Запрос отправлен", "success");
     requestSent = true;
   } catch (error) {
-    console.error("[DISCUSSIONS EDITOR] Ошибка отправки запроса:", error);
+    console.error("[COMMENT EDITOR] Ошибка отправки запроса:", error);
     const errorMessage = error instanceof TypeError && error.message === "Failed to fetch"
       ? "Запрос не отправлен"
       : error.message || "Запрос не отправлен";

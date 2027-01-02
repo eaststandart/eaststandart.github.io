@@ -42,7 +42,7 @@ async function submitEditorPublishManifest() {
     document.getElementById("editor-field-publish_as_bot")?.checked === true;
   if (!["eaststandart", "EastLab"].includes(teacher)) publishAsBot = true;
 
-  const url = "https://api.github.com/repos/eaststandart/eastlab-discussions-editor/contents/" +
+  const url = "https://api.github.com/repos/eaststandart/eastlab-comment-editor/contents/" +
     manifest.path.split("/").map(encodeURIComponent).join("/");
   setEditorFormLock(true);
   const processStartedAt = Date.now();

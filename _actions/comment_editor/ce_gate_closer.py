@@ -267,7 +267,7 @@ def close_gate(
             "POST",
             f"{API_BASE}/git/commits",
             json={
-                "message": f"Complete Discussions Editor {request_file}",
+                "message": f"Complete Comment Editor {request_file}",
                 "tree": new_tree_sha,
                 "parents": [parent_sha],
             },

@@ -42,7 +42,7 @@ jobs:
         run: python -m pip install requests pyyaml
 
       - name: Run Discussions Editor Dispatcher
-        id: editor-dispatcher
+        id: comment-editor-dispatcher
         env:
           REQUEST_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -51,17 +51,17 @@ jobs:
       - name: Upload request result
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.editor-dispatcher.outputs.artifact_name }}
-          path: ${{ steps.editor-dispatcher.outputs.artifact_path }}
+          name: ${{ steps.comment-editor-dispatcher.outputs.artifact_name }}
+          path: ${{ steps.comment-editor-dispatcher.outputs.artifact_path }}
           if-no-files-found: error
           retention-days: 7
 
       - name: Close processed request gate
         env:
           MY_ADMIN_TOKEN: ${{ secrets.MY_ADMIN_TOKEN }}
-          REQUEST_FILE: ${{ steps.editor-dispatcher.outputs.request_file }}
-          REQUEST_SHA: ${{ steps.editor-dispatcher.outputs.request_sha }}
-          RESULT_PATH: ${{ steps.editor-dispatcher.outputs.result_path }}
+          REQUEST_FILE: ${{ steps.comment-editor-dispatcher.outputs.request_file }}
+          REQUEST_SHA: ${{ steps.comment-editor-dispatcher.outputs.request_sha }}
+          RESULT_PATH: ${{ steps.comment-editor-dispatcher.outputs.result_path }}
         run: python _actions/discussions_editor/ce_gate_closer.py
 
   publish-publication-comment:

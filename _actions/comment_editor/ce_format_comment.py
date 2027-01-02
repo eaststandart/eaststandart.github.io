@@ -39,7 +39,7 @@ class EditorError(Exception):
     """Ошибка выполнения режима Editor."""
 
 
-def api_get(url):
+def api_get(url, token):
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -47,7 +47,7 @@ def api_get(url):
     }
     try:
         response = ce_github_api.request(
-            "GET", url, headers=headers, check_status=False
+            "GET", url, token=token, headers=headers, check_status=False
         )
     except requests.RequestException as error:
         raise EditorError(f"Ошибка GitHub API GET: {error}") from error
@@ -61,11 +61,11 @@ def api_get(url):
     return response
 
 
-def load_teacher_config(teacher):
+def load_teacher_config(teacher, token):
     if not isinstance(teacher, str) or not re.fullmatch(r"[A-Za-z0-9-]+", teacher):
         raise EditorError("В запросе указан недопустимый логин преподавателя.")
     path = f"_data/{CONFIG_PREFIX}{teacher}.yml"
-    response = api_get(f"{API_BASE}/contents/{path}?ref={BRANCH}")
+    response = api_get(f"{API_BASE}/contents/{path}?ref={BRANCH}", token)
     try:
         payload = response.json()
         content = base64.b64decode(payload["content"]).decode("utf-8")
@@ -161,7 +161,7 @@ def run_format(teacher, token, parameters, request_timestamp):
         raise EditorError("Укажите номер обсуждения.")
     if scope == "targets" and (discussion_number not in (None, "") or comment_id not in (None, "")):
         raise EditorError("Для выбора targets очистите поля номера дискуссии и комментария.")
-    config = load_teacher_config(teacher)
+    config = load_teacher_config(teacher, token)
     targets = parse_targets(config) if scope == "targets" else None
     excluded_comments, excluded_discussions = parse_format_exclusions(config)
     discussion = None

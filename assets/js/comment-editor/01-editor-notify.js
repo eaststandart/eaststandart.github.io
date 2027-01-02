@@ -196,7 +196,7 @@ async function finishEditorFormOperation(preserveSelection = false) {
 
   showEditorTeacherStatus();
 
-  if (typeof initDiscussionsEditor === "function") initDiscussionsEditor();
+  if (typeof initCommentEditor === "function") initCommentEditor();
 
   const modeSelect = document.getElementById("editor-mode");
   if (completedMode && modeSelect) {

@@ -7,7 +7,7 @@ emoji: "✒️"
 custom_css: ["/assets/css/comment-editor.css"]
 ---
 
-{% include comment-editor.liquid %}
+{% include comment-editor.liquid %} 
 
 <div id="instructions-section" class="comment-editor" markdown="1">
   <details class="auth-box margin-top-15 regulation">

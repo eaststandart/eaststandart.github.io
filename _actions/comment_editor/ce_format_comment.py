@@ -200,7 +200,7 @@ def run_format(teacher, token, parameters, request_timestamp):
 
     log_lines = log_stream.getvalue().strip().splitlines()
     diagnostic_lines = [
-        line for line in log_lines if line.startswith("[dee_format_comment]")
+        line for line in log_lines if line.startswith("[ce_format_comment]")
     ]
     file_log_prefixes = (
         "Created: ",
@@ -210,7 +210,7 @@ def run_format(teacher, token, parameters, request_timestamp):
     )
     formatter_lines = [
         line for line in log_lines
-        if not line.startswith("[dee_format_comment]")
+        if not line.startswith("[ce_format_comment]")
         and not line.startswith(file_log_prefixes)
     ]
     log_text = "\n".join(formatter_lines)

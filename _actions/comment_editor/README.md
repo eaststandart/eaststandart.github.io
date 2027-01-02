@@ -7,7 +7,7 @@
 ```text
 [eaststandart.github.io]
 └── _actions/
-    └── discussions_editor/
+    └── comment_editor/
         ├── comment_editor_dispatcher.py       # Общий диспетчер JSON-запросов
         ├── ce_replace_mapper.py               # Построение карты совпадений
         ├── ce_replace_mapper_data.py          # Получение данных Discussions для поиска совпадений

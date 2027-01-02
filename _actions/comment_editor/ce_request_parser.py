@@ -19,7 +19,7 @@ import requests
 
 
 OWNER = "eaststandart"
-REPOSITORY = "eastlab-discussions-editor"
+REPOSITORY = "eastlab-comment-editor"
 BRANCH = "main"
 API_BASE = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 REQUEST_NAME_PATTERN = re.compile(

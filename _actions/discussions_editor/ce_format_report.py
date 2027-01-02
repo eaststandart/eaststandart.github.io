@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  dee_format_report.py
+@module  ce_format_report.py
 @about   Формирование отчёта Editor Format.
 @purpose Переводит журнал форматтера и собирает итоговый Markdown-отчёт.
 @author  EastLab

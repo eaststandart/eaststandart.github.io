@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  dee_format_comment.py
+@module  ce_format_comment.py
 @about   Управление операцией Editor Format.
 @purpose Проверяет параметры и настройки, запускает форматтер и координирует работу модулей файлов и отчёта.
 @author  EastLab
@@ -20,10 +20,10 @@ import requests
 import ce_github_api
 import yaml
 
-import dee_format_markdown as formatter
-import dee_format_files
-import dee_format_report
-import dee_format_report_links
+import ce_format_markdown as formatter
+import ce_format_files
+import ce_format_report
+import ce_format_report_links
 
 OWNER = "eaststandart"
 SOURCE_REPOSITORY = "eastlab-discussions-editor"
@@ -176,7 +176,7 @@ def run_format(teacher, token, parameters, request_timestamp):
                 raise EditorError("ID комментария должен быть положительным числом.")
             selected_comment = int(comment_id)
 
-    directory, originals, original_shas = dee_format_files.load_preparation_files(teacher)
+    directory, originals, original_shas = ce_format_files.load_preparation_files(teacher)
     file_results = []
     args = argparse.Namespace(
         target_comment=targets or [],
@@ -191,7 +191,7 @@ def run_format(teacher, token, parameters, request_timestamp):
             formatter.create_change_files(
                 token,
                 args,
-                lambda item, updated: dee_format_files.editor_create_change_file(
+                lambda item, updated: ce_format_files.editor_create_change_file(
                     item, updated, teacher, request_timestamp, file_results
                 ),
             )
@@ -214,12 +214,12 @@ def run_format(teacher, token, parameters, request_timestamp):
         and not line.startswith(file_log_prefixes)
     ]
     log_text = "\n".join(formatter_lines)
-    report_content = dee_format_report.build_report(
+    report_content = ce_format_report.build_report(
         scope,
         discussion,
         selected_comment,
         file_results,
-        dee_format_report.translate_formatter_log(log_text),
+        ce_format_report.translate_formatter_log(log_text),
     )
 
     report_identifiers = []
@@ -232,13 +232,13 @@ def run_format(teacher, token, parameters, request_timestamp):
         ["editor", "format", *report_identifiers, str(request_timestamp), teacher]
     ) + ".md"
     try:
-        updated_report_links = dee_format_report_links.update_report_links(
+        updated_report_links = ce_format_report_links.update_report_links(
             directory,
             file_results,
             report_filename,
             teacher,
         )
-    except dee_format_report_links.FormatReportLinksError as error:
+    except ce_format_report_links.FormatReportLinksError as error:
         raise EditorError(str(error)) from error
     if updated_report_links:
         print(

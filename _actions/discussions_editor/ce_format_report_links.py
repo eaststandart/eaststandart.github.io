@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  dee_format_report_links.py
+@module  ce_format_report_links.py
 @about   Обновление ссылок на отчёты в подготовленных файлах Editor Format.
 @purpose Обновляет только блок ссылки на отчёт в файлах, перечисленных в отчёте Format.
 @author  EastLab

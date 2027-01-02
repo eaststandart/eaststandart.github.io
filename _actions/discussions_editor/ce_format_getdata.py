@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  dee_format_getdata.py
+@module  ce_format_getdata.py
 @about   Получение данных GitHub Discussions для Editor Format.
 @purpose Загружает дискуссии, комментарии и ответы, выбранные для обработки.
 @author  EastLab

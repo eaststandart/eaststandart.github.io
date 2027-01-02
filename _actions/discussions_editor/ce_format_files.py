@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  dee_format_files.py
+@module  ce_format_files.py
 @about   Работа с подготовленными файлами Editor Format.
 @purpose Загружает, создаёт и обновляет файлы предварительной подготовки комментариев.
 @author  EastLab
@@ -13,7 +13,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
-from dee_format_getdata import FormatError
+from ce_format_getdata import FormatError
 
 def markdown_code_block(value):
     text = value or ""
@@ -70,7 +70,7 @@ def update_current_display(existing, body):
     return refreshed
 
 def load_preparation_files(teacher):
-    import dee_format_comment as operation
+    import ce_format_comment as operation
     EditorError = operation.EditorError
     api_get = operation.api_get
     API_BASE = operation.API_BASE
@@ -150,7 +150,7 @@ def load_preparation_files(teacher):
 
 def set_frontmatter_timestamp(content, request_timestamp, teacher):
     """Обновляет timestamp и teacher во Front Matter существующего файла."""
-    import dee_format_comment as operation
+    import ce_format_comment as operation
     EditorError = operation.EditorError
     if isinstance(request_timestamp, bool) or not isinstance(request_timestamp, int) or request_timestamp < 1:
         raise EditorError("Timestamp исходного запроса должен быть положительным целым числом.")
@@ -216,7 +216,7 @@ def set_frontmatter_timestamp(content, request_timestamp, teacher):
 
 def editor_create_change_file(item, updated, teacher, request_timestamp, file_results):
     """Создаёт подготовленный файл с метаданными для Editor."""
-    import dee_format_comment as operation
+    import ce_format_comment as operation
     EditorError = operation.EditorError
     WORK_DIR = operation.WORK_DIR
     OWNER = operation.OWNER

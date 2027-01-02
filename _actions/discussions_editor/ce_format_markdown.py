@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-@module  dee_format_markdown.py
+@module  ce_format_markdown.py
 @about   Анализ и преобразование содержимого комментариев GitHub Discussions.
 @purpose Обрабатывает Markdown, HTML, изображения и видеоссылки, формируя предлагаемое содержимое.
 @author  EastLab
@@ -10,7 +10,7 @@
 
 import html
 import re
-import dee_format_getdata as getdata
+import ce_format_getdata as getdata
 
 FormatError = getdata.FormatError
 VIDEO_EXTENSIONS = ("mp4", "mov", "webm", "m4v", "avi", "mkv", "ogv")
